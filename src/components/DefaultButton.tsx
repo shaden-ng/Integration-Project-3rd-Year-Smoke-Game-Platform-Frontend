@@ -9,6 +9,6 @@ export const DefaultButton = styled(Button)({
     backgroundColor: '#115293',
     borderRadius: '8px',
     '&:hover': {
-        backgroundColor: '#1f4f7e',
+        backgroundColor: '#3181cd',
     },
 });

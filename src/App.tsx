@@ -26,7 +26,6 @@ function App() {
 }
 
 function AppContent() {
-
     return (
         <div>
             <Routes>
