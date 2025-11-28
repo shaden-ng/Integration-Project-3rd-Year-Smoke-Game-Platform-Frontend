@@ -35,7 +35,7 @@ function LoginPageContent() {
 
     return (
         <div className="background">
-            <h1>Welcome to <strong>Zebbi!</strong></h1>
+            <h1>Welcome to <strong>Smoke!</strong></h1>
             <h3>A Brand New Game Library AND Launcher that supports <strong>1 000 000+</strong> games.</h3>
             <DefaultButton onClick={handleLoginClick}>Login</DefaultButton>
         </div>
