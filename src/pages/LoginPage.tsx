@@ -1,9 +1,10 @@
 import {ErrorBoundary} from "react-error-boundary";
-import {Suspense} from "react";
+import {Suspense, useEffect} from "react";
 import {Alert, Box, Skeleton} from "@mui/material";
 import "../App.css"
 import {DefaultButton} from "../components/DefaultButton.tsx";
 import {useNavigate} from "react-router";
+import {useSecurity} from "../hooks/useSecurity.ts";
 
 export function LoginPage() {
     return (
@@ -17,19 +18,18 @@ export function LoginPage() {
 
 
 function LoginPageContent() {
-    const navigate = useNavigate(); //TODO reverse proxy
-    const redirectUri = encodeURIComponent("http://localhost:5173/login");
-    // const redirectUri = `http://localhost:8180/realms/smoke/account`
+    const navigate = useNavigate();
+    const { login, isAuthenticated } = useSecurity(); // Use the security context
+
+    // If already logged in, redirect to store
+    useEffect(() => {
+        if (isAuthenticated()) {
+            navigate("/store");
+        }
+    }, [isAuthenticated, navigate]);
 
     const handleLoginClick = () => {
-        navigate(
-            `http://localhost:8180/realms/smoke/protocol/openid-connect/auth` +
-            `?client_id=smoke` +
-            `&redirect_uri=${redirectUri}` +
-            `&response_type=code` +
-            `&scope=openid`);
-
-        // navigate(redirectUri)
+        login();
     }
 
 

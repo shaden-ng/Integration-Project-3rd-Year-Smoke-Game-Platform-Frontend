@@ -3,27 +3,29 @@ import {ErrorBoundary} from "react-error-boundary";
 // import {useNavigate} from "react-router";
 import {Alert, Box, Skeleton} from "@mui/material";
 
-export function LibraryPage(){
+export function StorePage(){
     return (
         <ErrorBoundary fallback={<ErrorFallback/>}>
-            <Suspense fallback={<LibraryFallback/>}>
-                <LibraryPageContent/>
+            <Suspense fallback={<StoreFallback/>}>
+                <StorePageContent/>
             </Suspense>
         </ErrorBoundary>
     )
 }
 
-function LibraryPageContent() {
+function StorePageContent() {
     // const navigate = useNavigate();
 
     return (
         <div>
-
+            <Card>
+                
+            </Card>
         </div>
     )
 }
 
-function LibraryFallback() {
+function StoreFallback() {
     return (
         <Box display="flex" flexDirection="column" gap={2} justifyContent="center" flexWrap="wrap"
              sx={{minHeight: 250}}>

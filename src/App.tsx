@@ -1,5 +1,5 @@
 import './App.css'
-import {BrowserRouter, Navigate, Route, Routes} from "react-router";
+import {BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate} from "react-router";
 import {
     alpha,
     Badge,
@@ -7,18 +7,16 @@ import {
     createTheme,
     IconButton,
     InputBase,
-    Menu,
-    MenuItem,
     styled,
     ThemeProvider,
-    Typography
+    Typography,
+    Button
 } from "@mui/material";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {LoginPage} from "./pages/LoginPage.tsx";
-import {LibraryPage} from "./pages/LibraryPage.tsx";
+import {StorePage} from "./pages/StorePage.tsx";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
-import * as React from "react";
 import SearchIcon from '@mui/icons-material/Search';
 import AccountCircle from '@mui/icons-material/AccountCircle';
 import MailIcon from '@mui/icons-material/Mail';
@@ -26,6 +24,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import MoreIcon from '@mui/icons-material/MoreVert';
 import {RouteGuard} from "./components/RouteGuard.tsx";
 import SecurityContextProvider from "./context/SecurityContextProvider.tsx";
+import { useSecurity } from "./hooks/useSecurity.ts"; // ✅ ADDED
 
 const queryClient = new QueryClient()
 
@@ -66,7 +65,6 @@ const StyledInputBase = styled(InputBase)(({theme}) => ({
     color: 'inherit',
     '& .MuiInputBase-input': {
         padding: theme.spacing(1, 1, 1, 0),
-        // vertical padding + font size from searchIcon
         paddingLeft: `calc(1em + ${theme.spacing(4)})`,
         transition: theme.transitions.create('width'),
         width: '100%',
@@ -76,9 +74,14 @@ const StyledInputBase = styled(InputBase)(({theme}) => ({
     },
 }));
 
+const pages = [
+    { name: 'Store', path: '/store' },
+    { name: 'Library', path: '/library' },
+    { name: 'Community', path: '/community' },
+    { name: 'Lobby', path: '/lobby' }
+];
 
 function App() {
-
     return (
         <QueryClientProvider client={queryClient}>
             <SecurityContextProvider>
@@ -94,117 +97,123 @@ function App() {
 
 
 function AppContent() {
-    const [anchorEl, setAnchorEl] = React.useState<null | HTMLElement>(null);
-    React.useState<null | HTMLElement>(null);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const { isAuthenticated, isInitialised, logout } = useSecurity();
 
-    const isMenuOpen = Boolean(anchorEl);
-    const handleProfileMenuOpen = (event: React.MouseEvent<HTMLElement>) => {
-        setAnchorEl(event.currentTarget);
-    };
+    const isLoggedIn = isAuthenticated();
+    const showNavbar = location.pathname !== "/login";
 
-    const handleMenuClose = () => {
-        setAnchorEl(null);
-    };
-
-    const menuId = 'primary-search-account-menu';
-    const renderMenu = (
-        <Menu
-            anchorEl={anchorEl}
-            anchorOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-            }}
-            id={menuId}
-            keepMounted
-            transformOrigin={{
-                vertical: 'top',
-                horizontal: 'right',
-            }}
-            open={isMenuOpen}
-            onClose={handleMenuClose}
-        >
-            <MenuItem onClick={handleMenuClose}>Profile</MenuItem>
-            <MenuItem onClick={handleMenuClose}>My account</MenuItem>
-        </Menu>
-    );
-
+    if (!isInitialised) {
+        return <div>Loading...</div>;
+    }
 
     return (
         <div>
-            <Box sx={{flexGrow: 1}}>
-                <AppBar position="static">
-                    <Toolbar>
-                        <Typography
-                            variant="h6"
-                            noWrap
-                            component="div"
-                            sx={{display: {xs: 'none', sm: 'block'}}}
-                        >
-                            Smoke
-                        </Typography>
-                        <Search>
-                            <SearchIconWrapper>
-                                <SearchIcon/>
-                            </SearchIconWrapper>
-                            <StyledInputBase
-                                placeholder="Search…"
-                                inputProps={{'aria-label': 'search'}}
-                            />
-                        </Search>
-                        <Box sx={{flexGrow: 1}}/>
-                        <Box sx={{display: {xs: 'none', md: 'flex'}}}>
-                            <IconButton size="large" aria-label="show 4 new mails" color="inherit">
-                                <Badge badgeContent={4} color="error">
-                                    <MailIcon/>
-                                </Badge>
-                            </IconButton>
-                            <IconButton
-                                size="large"
-                                aria-label="show 17 new notifications"
-                                color="inherit"
+            {showNavbar && (
+                <Box sx={{flexGrow: 1}}>
+                    <AppBar position="static">
+                        <Toolbar>
+                            <Typography
+                                variant="h6"
+                                noWrap
+                                component="div"
+                                sx={{display: {xs: 'none', sm: 'block'}}}
                             >
-                                <Badge badgeContent={17} color="error">
-                                    <NotificationsIcon/>
-                                </Badge>
-                            </IconButton>
-                            <IconButton
-                                size="large"
-                                edge="end"
-                                aria-label="account of current user"
-                                aria-controls={menuId}
-                                aria-haspopup="true"
-                                onClick={handleProfileMenuOpen}
-                                color="inherit"
-                            >
-                                <AccountCircle/>
-                            </IconButton>
-                        </Box>
-                        <Box sx={{display: {xs: 'flex', md: 'none'}}}>
-                            <IconButton
-                                size="large"
-                                aria-label="show more"
-                                // aria-controls={mobileMenuId}
-                                aria-haspopup="true"
-                                // onClick={handleMobileMenuOpen}
-                                color="inherit"
-                            >
-                                <MoreIcon/>
-                            </IconButton>
-                        </Box>
-                    </Toolbar>
-                </AppBar>
-                {renderMenu}
-            </Box>
-            );
+                                Smoke
+                            </Typography>
+                            <Search>
+                                <SearchIconWrapper>
+                                    <SearchIcon/>
+                                </SearchIconWrapper>
+                                <StyledInputBase
+                                    placeholder="Search…"
+                                    inputProps={{'aria-label': 'search'}}
+                                />
+                            </Search>
+                            {/*spacer*/}
+                            <Box sx={{flexGrow: 1}}/>
+
+                            <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
+                                {pages.map((page) => {
+                                    const isActive = location.pathname === page.path;
+                                    return (
+                                        <Button
+                                            key={page.name}
+                                            onClick={() => navigate(page.path)}
+                                            sx={{
+                                                my: 2,
+                                                color: 'white',
+                                                display: 'block',
+                                                borderBottom: isActive ? '2px solid white' : '2px solid transparent',
+                                                borderRadius: 0,
+                                                '&:hover': {
+                                                    backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                                }
+                                            }}
+                                        >
+                                            {page.name}
+                                        </Button>
+                                    );
+                                })}
+                            </Box>
+                            {/*spacer*/}
+                            <Box sx={{flexGrow: 1}}/>
+
+                            {isLoggedIn && (
+                                <>
+                                    <Box sx={{display: {xs: 'none', md: 'flex'}}}>
+                                        <IconButton size="large" aria-label="show 4 new mails" color="inherit">
+                                            <Badge badgeContent={4} color="error">
+                                                <MailIcon/>
+                                            </Badge>
+                                        </IconButton>
+                                        <IconButton
+                                            size="large"
+                                            aria-label="show 17 new notifications"
+                                            color="inherit"
+                                        >
+                                            <Badge badgeContent={17} color="error">
+                                                <NotificationsIcon/>
+                                            </Badge>
+                                        </IconButton>
+                                        <IconButton
+                                            size="large"
+                                            edge="end"
+                                            aria-label="account of current user"
+                                            onClick={logout}
+                                            color="inherit"
+                                        >
+                                            <AccountCircle/>
+                                        </IconButton>
+                                    </Box>
+                                    <Box sx={{display: {xs: 'flex', md: 'none'}}}>
+                                        <IconButton
+                                            size="large"
+                                            aria-label="show more"
+                                            onClick={logout}
+                                            color="inherit"
+                                        >
+                                            <MoreIcon/>
+                                        </IconButton>
+                                    </Box>
+                                </>
+                            )}
+                        </Toolbar>
+                    </AppBar>
+                </Box>
+            )}
 
             <Routes>
-                <Route path="/library/" element={<RouteGuard><LibraryPage/></RouteGuard>}></Route>
+                <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
+                <Route path="/library" element={<RouteGuard><div>Library Page</div></RouteGuard>}/>
+                <Route path="/community" element={<RouteGuard><div>Community Page</div></RouteGuard>}/>
+                <Route path="/lobby" element={<RouteGuard><div>Lobby Page</div></RouteGuard>}/>
                 <Route path="/login" element={<LoginPage/>}/>
-                <Route path="/" element={<Navigate to="/login"/>}/>
+                <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
             </Routes>
         </div>
     );
 }
-
 
 export default App

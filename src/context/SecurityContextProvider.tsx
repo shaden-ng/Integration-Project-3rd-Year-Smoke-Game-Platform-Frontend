@@ -1,9 +1,9 @@
 import {type PropsWithChildren, useEffect, useState} from 'react'
+import SecurityContext from './SecurityContext'
+import {addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader} from '../services/auth'
+import {isExpired} from 'react-jwt'
 import Keycloak from 'keycloak-js'
 import type {User} from "../model/User.ts";
-import {addAccessTokenToAuthHeader, removeAccessTokenFromAuthHeader} from "../services/auth.ts";
-import SecurityContext from "./SecurityContext.ts";
-import {isExpired} from 'react-jwt'
 
 const keycloakConfig = {
     url: import.meta.env.VITE_KC_URL,
@@ -18,12 +18,20 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
     const [isInitialised, setIsInitialised] = useState(false)
 
     useEffect(() => {
-        keycloak.init({onLoad: 'check-sso'})
+        keycloak.init({
+            onLoad: 'check-sso',
+            pkceMethod: 'S256',
+            checkLoginIframe: false
+        }).then((authenticated) => {
+            setIsInitialised(true)
+            if (authenticated) {
+                addAccessTokenToAuthHeader(keycloak.token)
+                updateUserFromToken()
+            }
+        }).catch(() => {
+            setIsInitialised(true)
+        })
     }, [])
-
-    keycloak.onReady = () => {
-        setIsInitialised(true)
-    }
 
     keycloak.onAuthSuccess = () => {
         addAccessTokenToAuthHeader(keycloak.token)
@@ -32,10 +40,12 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
 
     keycloak.onAuthLogout = () => {
         removeAccessTokenFromAuthHeader()
+        setLoggedInUser(undefined)
     }
 
     keycloak.onAuthError = () => {
         removeAccessTokenFromAuthHeader()
+        setLoggedInUser(undefined)
     }
 
     keycloak.onTokenExpired = () => {
@@ -49,6 +59,10 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
         keycloak.login()
     }
 
+    function logout() {
+        keycloak.logout()
+    }
+
     function isAuthenticated() {
         if (keycloak.token) return !isExpired(keycloak.token)
         else return false
@@ -57,16 +71,14 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
     function updateUserFromToken() {
         if (!keycloak.idTokenParsed || !keycloak.tokenParsed) return
 
-        const username = keycloak.idTokenParsed.given_name
-        const realmRoles =
-            keycloak.tokenParsed.realm_access?.roles ?? []
+        const username = keycloak.idTokenParsed.given_name || keycloak.idTokenParsed.preferred_username
+        const realmRoles = keycloak.tokenParsed.realm_access?.roles ?? []
 
         setLoggedInUser({
             username,
             roles: realmRoles,
         })
     }
-
 
     return (
         <SecurityContext.Provider
@@ -75,6 +87,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
                 isAuthenticated,
                 loggedInUser,
                 login,
+                logout,
             }}
         >
             {children}
