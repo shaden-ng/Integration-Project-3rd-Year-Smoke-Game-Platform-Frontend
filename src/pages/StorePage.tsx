@@ -1,7 +1,7 @@
 import {Suspense} from "react";
 import {ErrorBoundary} from "react-error-boundary";
 // import {useNavigate} from "react-router";
-import {Alert, Box, Skeleton} from "@mui/material";
+import {Alert, Box, Skeleton, Card, CardMedia, CardContent, CardActions, Typography, Button} from "@mui/material";
 
 export function StorePage(){
     return (
@@ -17,12 +17,31 @@ function StorePageContent() {
     // const navigate = useNavigate();
 
     return (
-        <div>
-            <Card>
-                
-            </Card>
-        </div>
-    )
+        <Card sx={{ maxWidth: 400 }}>
+            <CardMedia
+                component="img"
+                alt="green iguana"
+                height="140"
+                image="https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"
+            />
+            <div style={{display: "flex", justifyContent: "flex-start" }}>
+            <CardContent >
+                <Typography gutterBottom variant="h5">
+                    Tic Tac Toe
+                </Typography>
+                <Typography variant="body2">
+                    1,234 players online
+                </Typography>
+                <Typography gutterBottom variant="h5" fontWeight={"bolder"}>
+                    Free
+                </Typography>
+            </CardContent>
+            </div>
+            <CardActions>
+                <Button fullWidth >Buy Now</Button>
+            </CardActions>
+        </Card>
+    );
 }
 
 function StoreFallback() {
