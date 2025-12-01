@@ -1,9 +1,12 @@
 import {Suspense} from "react";
 import {ErrorBoundary} from "react-error-boundary";
+import {GameView} from "../components/GameView.tsx";
+
 // import {useNavigate} from "react-router";
 import {Alert, Box, Skeleton, Card, CardMedia, CardContent, CardActions, Typography, Button} from "@mui/material";
+import {useGetAllGames} from "../hooks/useGames.ts";
 
-export function StorePage(){
+export function StorePage() {
     return (
         <ErrorBoundary fallback={<ErrorFallback/>}>
             <Suspense fallback={<StoreFallback/>}>
@@ -15,32 +18,39 @@ export function StorePage(){
 
 function StorePageContent() {
     // const navigate = useNavigate();
+    const {games} = useGetAllGames();
 
     return (
-        <Card sx={{ maxWidth: 400 }}>
-            <CardMedia
-                component="img"
-                alt="green iguana"
-                height="140"
-                image="https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"
-            />
-            <div style={{display: "flex", justifyContent: "flex-start" }}>
-            <CardContent >
-                <Typography gutterBottom variant="h5">
-                    Tic Tac Toe
-                </Typography>
-                <Typography variant="body2">
-                    1,234 players online
-                </Typography>
-                <Typography gutterBottom variant="h5" fontWeight={"bolder"}>
-                    Free
-                </Typography>
-            </CardContent>
-            </div>
-            <CardActions>
-                <Button fullWidth >Buy Now</Button>
-            </CardActions>
-        </Card>
+        <div>
+            <Card sx={{maxWidth: 400}}>
+                <CardMedia
+                    component="img"
+                    alt="green iguana"
+                    height="140"
+                    image="https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"
+                />
+                <div style={{display: "flex", justifyContent: "flex-start"}}>
+                    <CardContent>
+                        <Typography gutterBottom variant="h5">
+                            Tic Tac Toe
+                        </Typography>
+                        <Typography variant="body2">
+                            1,234 players online
+                        </Typography>
+                        <Typography gutterBottom variant="h5" fontWeight={"bolder"}>
+                            Free
+                        </Typography>
+                    </CardContent>
+                </div>
+                <CardActions>
+                    <Button fullWidth>Buy Now</Button>
+                </CardActions>
+            </Card>
+            {games.map((game) => (
+                <GameView game={game}>
+                </GameView>
+            ))}
+        </div>
     );
 }
 
@@ -62,7 +72,7 @@ function ErrorFallback() {
         <div>
             <Box display="flex" justifyContent="center">
                 <Alert severity="error">
-                    <strong>Server Error. Try again later. (Server Might Be Down)</strong><br/>
+                    <strong>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</strong><br/>
                 </Alert>
             </Box>
         </div>

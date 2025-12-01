@@ -1,9 +1,8 @@
-export type User = {
+export type User = { // TODO maybe rename to player for backend
     id: string;
     username: string;
     email: string;
-    // password: string;
-    // profile_pic: string;
+    // profile_pic: string; // TODO
     points: number;
     roles: string[];
 }
