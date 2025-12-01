@@ -6,7 +6,7 @@
 }
 
 /* Full-screen background */
-.background {
+.fullscreen {
     height: 100vh; /* full viewport height */
     width: 100vw;  /* full viewport width */
 
@@ -15,8 +15,15 @@
     justify-content: center; /* vertical center */
     align-items: center;     /* horizontal center */
 
-    background-image: url("/src/assets/images/loginBackgroundImage.png");
     background-size: cover;       /* cover whole viewport */
     background-repeat: no-repeat;
     background-position: center;
+}
+
+.background {
+    background-image: url("/src/assets/images/loginBackgroundImage.png");
+}
+
+.error-image{
+    background-image: url("/src/assets/images/errorImage.png");
 }

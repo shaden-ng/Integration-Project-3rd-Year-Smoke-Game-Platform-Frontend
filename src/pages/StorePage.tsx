@@ -5,6 +5,7 @@ import {GameView} from "../components/GameView.tsx";
 // import {useNavigate} from "react-router";
 import {Alert, Box, Skeleton, Card, CardMedia, CardContent, CardActions, Typography, Button} from "@mui/material";
 import {useGetAllGames} from "../hooks/useGames.ts";
+import {useNavigate} from "react-router";
 
 export function StorePage() {
     return (
@@ -19,6 +20,11 @@ export function StorePage() {
 function StorePageContent() {
     // const navigate = useNavigate();
     const {games} = useGetAllGames();
+    const navigate = useNavigate();
+
+    function handleOnBuy(){
+        navigate("http://localhost:5174")
+    }
 
     return (
         <div>
@@ -43,7 +49,7 @@ function StorePageContent() {
                     </CardContent>
                 </div>
                 <CardActions>
-                    <Button fullWidth>Buy Now</Button>
+                    <Button fullWidth onClick={handleOnBuy}>Buy Now</Button>
                 </CardActions>
             </Card>
             {games.map((game) => (
@@ -54,7 +60,7 @@ function StorePageContent() {
     );
 }
 
-function StoreFallback() {
+function StoreFallback() { //TODO
     return (
         <Box display="flex" flexDirection="column" gap={2} justifyContent="center" flexWrap="wrap"
              sx={{minHeight: 250}}>
@@ -69,7 +75,7 @@ function StoreFallback() {
 
 function ErrorFallback() {
     return (
-        <div>
+        <div className={"fullscreen error-image"}>
             <Box display="flex" justifyContent="center">
                 <Alert severity="error">
                     <strong>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</strong><br/>

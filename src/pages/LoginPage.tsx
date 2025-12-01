@@ -9,7 +9,7 @@ import {useSecurity} from "../hooks/useSecurity.ts";
 export function LoginPage() {
     return (
         <ErrorBoundary fallback={<ErrorFallback/>}>
-            <Suspense fallback={<FloorsFallback/>}>
+            <Suspense fallback={<LoginFallback/>}>
                 <LoginPageContent/>
             </Suspense>
         </ErrorBoundary>
@@ -34,7 +34,7 @@ function LoginPageContent() {
 
 
     return (
-        <div className="background">
+        <div className="fullscreen background">
             <h1>Welcome to <strong>Smoke!</strong></h1>
             <h3>A Brand New Game Library AND Launcher that supports <strong>1 000 000+</strong> games.</h3>
             <DefaultButton onClick={handleLoginClick}>Login</DefaultButton>
@@ -42,7 +42,7 @@ function LoginPageContent() {
     )
 }
 
-function FloorsFallback() {
+function LoginFallback() { //TODO
     return (
         <Box display="flex" flexDirection="column" gap={2} justifyContent="center" flexWrap="wrap"
              sx={{minHeight: 250}}>
@@ -57,10 +57,10 @@ function FloorsFallback() {
 
 function ErrorFallback() {
     return (
-        <div>
+        <div className={"fullscreen error-image"}>
             <Box display="flex" justifyContent="center">
                 <Alert severity="error">
-                    <strong>Server Error. Try again later. (Server Might Be Down)</strong><br/>
+                    <strong>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</strong><br/>
                 </Alert>
             </Box>
         </div>

@@ -6,3 +6,8 @@ export async function getAllGames() {
     return games;
 }
 
+// export async function startGame(game: Game) {
+//     const {data: games} = await axios.get<Game[]>(`/ttt`);
+//     return games;
+// }
+
