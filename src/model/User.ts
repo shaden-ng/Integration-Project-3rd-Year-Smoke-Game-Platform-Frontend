@@ -1,9 +1,9 @@
 export type User = {
-    // id: number;
+    id: string;
     username: string;
-    // email: string;
+    email: string;
     // password: string;
     // profile_pic: string;
-    // points: number;
+    points: number;
     roles: string[];
 }
