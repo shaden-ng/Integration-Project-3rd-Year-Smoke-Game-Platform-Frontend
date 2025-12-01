@@ -15,7 +15,7 @@
     justify-content: center; /* vertical center */
     align-items: center;     /* horizontal center */
 
-    background-image: url("/src/assets/images/Background.png");
+    background-image: url("/src/assets/images/loginBackgroundImage.png");
     background-size: cover;       /* cover whole viewport */
     background-repeat: no-repeat;
     background-position: center;
