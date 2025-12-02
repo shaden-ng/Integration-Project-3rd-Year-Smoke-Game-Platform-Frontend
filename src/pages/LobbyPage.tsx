@@ -1,4 +1,4 @@
-import {Alert, Box, Skeleton } from "@mui/material";
+import {Alert, Box, Skeleton, Typography} from "@mui/material";
 import { Suspense } from "react";
 import {ErrorBoundary} from "react-error-boundary";
 
@@ -38,8 +38,8 @@ function ErrorFallback() {
     return (
         <div className={"fullscreen error-image"}>
             <Box display="flex" justifyContent="center">
-                <Alert severity="error">
-                    <strong>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</strong><br/>
+                <Alert severity="error" variant={"filled"}>
+                    <Typography variant={"h5"}>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</Typography>
                 </Alert>
             </Box>
         </div>

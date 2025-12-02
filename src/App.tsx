@@ -26,15 +26,12 @@ import SecurityContextProvider from "./context/SecurityContextProvider.tsx";
 import {useSecurity} from "./hooks/useSecurity.ts";
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import {LobbyPage} from "./pages/LobbyPage.tsx";
+import {darkThemeOptions, lightThemeOptions} from "./components/theme.ts";
 
 const queryClient = new QueryClient()
 
-const theme = createTheme({
-    colorSchemes: {
-        dark: true,
-        light: true,
-    }
-})
+const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+const theme = createTheme(prefersDark ? darkThemeOptions : lightThemeOptions);
 
 const Search = styled('div')(({theme}) => ({
     position: 'relative',
@@ -116,7 +113,7 @@ function AppContent() {
                     <AppBar position="static">
                         <Toolbar sx={{flexWrap: 'wrap'}}>
                             <Typography
-                                variant="h6"
+                                variant="h4"
                                 sx={{display: {xs: 'none', sm: 'block'}}}
                             >
                                 Smoke

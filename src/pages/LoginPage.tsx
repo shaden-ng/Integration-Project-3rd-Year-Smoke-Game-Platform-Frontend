@@ -1,8 +1,7 @@
 import {ErrorBoundary} from "react-error-boundary";
 import {Suspense, useEffect} from "react";
-import {Alert, Box, Skeleton} from "@mui/material";
+import {Alert, Box, Skeleton, Button, Typography} from "@mui/material";
 import "../App.css"
-import {DefaultButton} from "../components/DefaultButton.tsx";
 import {useNavigate} from "react-router";
 import {useSecurity} from "../hooks/useSecurity.ts";
 
@@ -35,9 +34,9 @@ function LoginPageContent() {
 
     return (
         <div className="fullscreen background">
-            <h1>Welcome to <strong>Smoke!</strong></h1>
-            <h3>A Brand New Game Library AND Launcher that supports <strong>1 000 000+</strong> games.</h3>
-            <DefaultButton onClick={handleLoginClick}>Login</DefaultButton>
+            <Typography variant={"h1"} fontWeight={"bold"}>Welcome to Smoke!</Typography>
+            <Typography variant={"h5"}> A Brand New Game Library AND Launcher that supports 1 000 000+ games.</Typography>
+            <Button sx={{width: 200, mt: "1rem"}} variant={"contained"} onClick={handleLoginClick}><Typography variant={"h6"}>Login</Typography></Button>
         </div>
     )
 }
@@ -59,8 +58,8 @@ function ErrorFallback() {
     return (
         <div className={"fullscreen error-image"}>
             <Box display="flex" justifyContent="center">
-                <Alert severity="error">
-                    <strong>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</strong><br/>
+                <Alert severity="error" variant={"filled"}>
+                    <Typography variant={"h5"}>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</Typography>
                 </Alert>
             </Box>
         </div>

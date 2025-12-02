@@ -1,5 +1,5 @@
 import type {Game} from "../model/Game.ts";
-import {Button, Card, CardActions, CardContent, CardMedia, Typography} from "@mui/material";
+import {Button, Card, CardActions, CardContent, CardMedia, Typography, Box} from "@mui/material";
 
 interface GameProps {
     game: Game;
@@ -14,21 +14,21 @@ export function GameView({game}: GameProps) {
                 height="140"
                 image="https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg" //TODO moet veranderen naar game.banner?
             />
-            <div style={{display: "flex", justifyContent: "flex-start"}}>
+            <Box sx={{display: "flex", justifyContent: "flex-start"}}>
                 <CardContent>
-                    <Typography gutterBottom variant="h5">
+                    <Typography gutterBottom variant="h3" fontSize={"1.5rem"} fontWeight={"bolder"}>
                         {game.name}
                     </Typography>
                     <Typography variant="body2">
                         1,234 players online
                     </Typography>
-                    <Typography gutterBottom variant="h5" fontWeight={"bolder"}>
+                    <Typography gutterBottom variant="h6" fontWeight={"bolder"} style={{textAlign: "end", paddingLeft: "9rem", }}>
                         {game.price === 0 ? "Free" : `$${game.price}`}
                     </Typography>
                 </CardContent>
-            </div>
+            </Box>
             <CardActions>
-                <Button fullWidth>Buy Now</Button>
+                <Button variant={"contained"} fullWidth>Buy Now</Button>
             </CardActions>
         </Card>
     );
