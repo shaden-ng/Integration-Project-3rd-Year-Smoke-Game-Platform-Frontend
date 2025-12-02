@@ -47,7 +47,7 @@ export const lightThemeOptions: ThemeOptions = {
             fontFamily: 'Permanent Marker',
         },
         button: {
-            fontFamily: 'Permanent Marker',
+            fontFamily: 'Arapey',
         },
         caption: {
             fontFamily: 'Newsreader',

@@ -110,7 +110,7 @@ export function MenuBar() {
                                     }
                                 }}
                             >
-                                {page.name}
+                                <Typography variant={"h5"} fontSize={"1rem"}>{page.name}</Typography>
                             </Button>
                         );
                     })}

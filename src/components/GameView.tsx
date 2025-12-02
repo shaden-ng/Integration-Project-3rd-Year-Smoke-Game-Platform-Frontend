@@ -20,7 +20,7 @@ export function GameView({game}: GameProps) {
                         {game.name}
                     </Typography>
                     <Typography variant="body2" >
-                        1,234 players online
+                        {game.description}
                     </Typography>
                     <Typography gutterBottom variant="h6" fontWeight={"bolder"} style={{textAlign: "end", paddingLeft: "9rem", }}>
                         {game.price === 0 ? "Free" : `$${game.price}`}
@@ -28,7 +28,9 @@ export function GameView({game}: GameProps) {
                 </CardContent>
             </Box>
             <CardActions>
-                <Button variant={"contained"} fullWidth>Buy Now</Button>
+                <Button variant={"contained"} fullWidth>
+                    {game.price === 0 ? "Add To Library" : `Buy Now`}
+                </Button>
             </CardActions>
         </Card>
     );

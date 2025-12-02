@@ -36,7 +36,7 @@ function LoginPageContent() {
         <div className="fullscreen background">
             <Typography variant={"h1"} fontWeight={"bold"}>Welcome to Smoke!</Typography>
             <Typography variant={"h5"}> A Brand New Game Library AND Launcher that supports 1 000 000+ games.</Typography>
-            <Button sx={{width: 200, mt: "1rem"}} variant={"contained"} onClick={handleLoginClick}><Typography variant={"h6"}>Login</Typography></Button>
+            <Button sx={{width: 200, mt: "1rem"}} variant={"contained"} onClick={handleLoginClick}>Login / Sign up</Button>
         </div>
     )
 }
