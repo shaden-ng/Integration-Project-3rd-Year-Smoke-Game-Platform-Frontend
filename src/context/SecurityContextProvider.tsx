@@ -60,7 +60,8 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
     }
 
     function logout() {
-        keycloak.logout()
+        // keycloak.logout({ redirectUri: window.location.origin })
+        window.location.href = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account`;
     }
 
     function isAuthenticated() {
@@ -75,7 +76,10 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
         const realmRoles = keycloak.tokenParsed.realm_access?.roles ?? []
 
         setLoggedInUser({
-            username,
+            id: keycloak.idTokenParsed.sub!,
+            username: username,
+            email: keycloak.idTokenParsed.email,
+            points: keycloak.idTokenParsed.points,
             roles: realmRoles,
         })
     }

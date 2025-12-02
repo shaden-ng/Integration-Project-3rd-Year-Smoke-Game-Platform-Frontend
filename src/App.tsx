@@ -18,13 +18,14 @@ import {StorePage} from "./pages/StorePage.tsx";
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import SearchIcon from '@mui/icons-material/Search';
-import AccountCircle from '@mui/icons-material/AccountCircle';
-import MailIcon from '@mui/icons-material/Mail';
+// import AccountCircle from '@mui/icons-material/AccountCircle';
+// import MailIcon from '@mui/icons-material/Mail';
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import MoreIcon from '@mui/icons-material/MoreVert';
 import {RouteGuard} from "./components/RouteGuard.tsx";
 import SecurityContextProvider from "./context/SecurityContextProvider.tsx";
-import { useSecurity } from "./hooks/useSecurity.ts"; // ✅ ADDED
+import {useSecurity} from "./hooks/useSecurity.ts";
+import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import {LobbyPage} from "./pages/LobbyPage.tsx";
 
 const queryClient = new QueryClient()
 
@@ -75,10 +76,10 @@ const StyledInputBase = styled(InputBase)(({theme}) => ({
 }));
 
 const pages = [
-    { name: 'Store', path: '/store' },
-    { name: 'Library', path: '/library' },
-    { name: 'Community', path: '/community' },
-    { name: 'Lobby', path: '/lobby' }
+    {name: 'Store', path: '/store'},
+    {name: 'Library', path: '/library'},
+    {name: 'Community', path: '/community'},
+    {name: 'Lobby', path: '/lobby'}
 ];
 
 function App() {
@@ -99,7 +100,7 @@ function App() {
 function AppContent() {
     const location = useLocation();
     const navigate = useNavigate();
-    const { isAuthenticated, isInitialised, logout } = useSecurity();
+    const {loggedInUser, isAuthenticated, isInitialised, logout} = useSecurity();
 
     const isLoggedIn = isAuthenticated();
     const showNavbar = location.pathname !== "/login";
@@ -113,11 +114,9 @@ function AppContent() {
             {showNavbar && (
                 <Box sx={{flexGrow: 1}}>
                     <AppBar position="static">
-                        <Toolbar>
+                        <Toolbar sx={{flexWrap: 'wrap'}}>
                             <Typography
                                 variant="h6"
-                                noWrap
-                                component="div"
                                 sx={{display: {xs: 'none', sm: 'block'}}}
                             >
                                 Smoke
@@ -128,13 +127,12 @@ function AppContent() {
                                 </SearchIconWrapper>
                                 <StyledInputBase
                                     placeholder="Search…"
-                                    inputProps={{'aria-label': 'search'}}
                                 />
                             </Search>
                             {/*spacer*/}
                             <Box sx={{flexGrow: 1}}/>
 
-                            <Box sx={{ flexGrow: 1, display: { xs: 'none', md: 'flex' } }}>
+                            <Box sx={{flexGrow: 1, display: 'flex'}}>
                                 {pages.map((page) => {
                                     const isActive = location.pathname === page.path;
                                     return (
@@ -146,7 +144,7 @@ function AppContent() {
                                                 color: 'white',
                                                 display: 'block',
                                                 borderBottom: isActive ? '2px solid white' : '2px solid transparent',
-                                                borderRadius: 0,
+                                                borderRadius: 1,
                                                 '&:hover': {
                                                     backgroundColor: 'rgba(255, 255, 255, 0.1)',
                                                 }
@@ -162,39 +160,27 @@ function AppContent() {
 
                             {isLoggedIn && (
                                 <>
-                                    <Box sx={{display: {xs: 'none', md: 'flex'}}}>
-                                        <IconButton size="large" aria-label="show 4 new mails" color="inherit">
-                                            <Badge badgeContent={4} color="error">
-                                                <MailIcon/>
+                                    <Box sx={{display: 'flex'}}>
+                                        <IconButton color="inherit">
+                                            <Badge badgeContent={4} color="error"> {/*TODO get amount of chats*/}
+                                                <ChatBubbleOutlineOutlinedIcon/>
                                             </Badge>
                                         </IconButton>
                                         <IconButton
-                                            size="large"
-                                            aria-label="show 17 new notifications"
                                             color="inherit"
                                         >
-                                            <Badge badgeContent={17} color="error">
+                                            <Badge badgeContent={17}
+                                                   color="error"> {/*TODO get amount of notifications*/}
                                                 <NotificationsIcon/>
                                             </Badge>
                                         </IconButton>
                                         <IconButton
-                                            size="large"
-                                            edge="end"
-                                            aria-label="account of current user"
                                             onClick={logout}
                                             color="inherit"
                                         >
-                                            <AccountCircle/>
-                                        </IconButton>
-                                    </Box>
-                                    <Box sx={{display: {xs: 'flex', md: 'none'}}}>
-                                        <IconButton
-                                            size="large"
-                                            aria-label="show more"
-                                            onClick={logout}
-                                            color="inherit"
-                                        >
-                                            <MoreIcon/>
+                                            <Typography variant={"h6"}>
+                                                {loggedInUser?.username}
+                                            </Typography>
                                         </IconButton>
                                     </Box>
                                 </>
@@ -206,9 +192,15 @@ function AppContent() {
 
             <Routes>
                 <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
-                <Route path="/library" element={<RouteGuard><div>Library Page</div></RouteGuard>}/>
-                <Route path="/community" element={<RouteGuard><div>Community Page</div></RouteGuard>}/>
-                <Route path="/lobby" element={<RouteGuard><div>Lobby Page</div></RouteGuard>}/>
+                <Route path="/library" element={<RouteGuard>
+                    <div>Library Page</div>
+                </RouteGuard>}/>
+                <Route path="/community" element={<RouteGuard>
+                    <div>Community Page</div>
+                </RouteGuard>}/>
+                <Route path="/lobby" element={<RouteGuard>
+                    <LobbyPage/>
+                </RouteGuard>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
             </Routes>
