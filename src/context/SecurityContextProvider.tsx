@@ -65,8 +65,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
     // }
 
     function goToAccount() {
-        const accountUrl = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account?referrer=${import.meta.env.VITE_KC_CLIENT_ID}&referrer_uri=${window.location.origin}/store`;
-        window.location.href = accountUrl;
+        window.location.href = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account?referrer=${import.meta.env.VITE_KC_CLIENT_ID}&referrer_uri=${window.location.origin}/store`;
     }
 
     function isAuthenticated() {
