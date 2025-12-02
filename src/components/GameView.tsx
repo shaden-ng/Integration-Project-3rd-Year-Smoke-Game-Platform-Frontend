@@ -19,7 +19,7 @@ export function GameView({game}: GameProps) {
                     <Typography gutterBottom variant="h3" fontSize={"1.5rem"} fontWeight={"bolder"}>
                         {game.name}
                     </Typography>
-                    <Typography variant="body2">
+                    <Typography variant="body2" >
                         1,234 players online
                     </Typography>
                     <Typography gutterBottom variant="h6" fontWeight={"bolder"} style={{textAlign: "end", paddingLeft: "9rem", }}>

@@ -59,9 +59,14 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
         keycloak.login()
     }
 
-    function logout() {
-        // keycloak.logout({ redirectUri: window.location.origin })
-        window.location.href = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account`;
+    // function logout() {
+    //     // keycloak.logout({ redirectUri: window.location.origin })
+    //     window.location.href = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account`;
+    // }
+
+    function goToAccount() {
+        const accountUrl = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account?referrer=${import.meta.env.VITE_KC_CLIENT_ID}&referrer_uri=${window.location.origin}/store`;
+        window.location.href = accountUrl;
     }
 
     function isAuthenticated() {
@@ -91,7 +96,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
                 isAuthenticated,
                 loggedInUser,
                 login,
-                logout,
+                goToAccount,
             }}
         >
             {children}
