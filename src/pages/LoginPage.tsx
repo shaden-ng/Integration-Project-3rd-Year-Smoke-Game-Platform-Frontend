@@ -56,12 +56,16 @@ function LoginFallback() { //TODO
 
 function ErrorFallback() {
     return (
-        <div className={"fullscreen error-image"}>
-            <Box display="flex" justifyContent="center">
-                <Alert severity="error" variant={"filled"}>
-                    <Typography variant={"h5"}>Server Error. Couldn't Get Games. Try again later. (Server Might Be Down)</Typography>
-                </Alert>
-            </Box>
-        </div>
+        <Box display="flex" alignItems="center">
+            <img src="/src/assets/images/errorImage.png" alt="Something Went Wrong"
+                 style={{maxHeight: 800, marginLeft: 200}}/>
+
+            <Alert severity="error" variant={"standard"}>
+                <Typography variant={"body1"}
+                >
+                    Couldn't Get Games. (Server Might Be Down)
+                </Typography>
+            </Alert>
+        </Box>
     )
 }

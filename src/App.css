@@ -16,7 +16,3 @@
 .background {
     background-image: url("/src/assets/images/loginBackgroundImage.png");
 }
-
-.error-image{
-    background-image: url("/src/assets/images/errorImage.png");
-}
