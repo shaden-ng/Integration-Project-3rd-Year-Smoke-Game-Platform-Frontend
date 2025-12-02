@@ -1,8 +1,6 @@
 import {Suspense} from "react";
 import {ErrorBoundary} from "react-error-boundary";
 import {GameView} from "../components/GameView.tsx";
-
-// import {useNavigate} from "react-router";
 import {Alert, Box, Skeleton, Card, CardMedia, CardContent, CardActions, Typography, Button} from "@mui/material";
 import {useGetAllGames} from "../hooks/useGames.ts";
 import {useNavigate} from "react-router";
@@ -18,12 +16,11 @@ export function StorePage() {
 }
 
 function StorePageContent() {
-    // const navigate = useNavigate();
     const {games} = useGetAllGames();
     const navigate = useNavigate();
 
     function handleOnBuy(){
-        navigate("http://localhost:5174")
+        navigate("/lobby")
     }
 
     return (
@@ -52,10 +49,15 @@ function StorePageContent() {
                     <Button fullWidth onClick={handleOnBuy}>Buy Now</Button>
                 </CardActions>
             </Card>
-            {games.map((game) => (
-                <GameView game={game}>
-                </GameView>
-            ))}
+            <Box
+                display="flex"
+                flexWrap="wrap"
+                gap={2}
+            >
+                {games.map((game) => (
+                    <GameView key={game.gameId} game={game} />
+                ))}
+            </Box>
         </div>
     );
 }

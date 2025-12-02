@@ -25,6 +25,7 @@ import {RouteGuard} from "./components/RouteGuard.tsx";
 import SecurityContextProvider from "./context/SecurityContextProvider.tsx";
 import {useSecurity} from "./hooks/useSecurity.ts";
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
+import {LobbyPage} from "./pages/LobbyPage.tsx";
 
 const queryClient = new QueryClient()
 
@@ -198,7 +199,7 @@ function AppContent() {
                     <div>Community Page</div>
                 </RouteGuard>}/>
                 <Route path="/lobby" element={<RouteGuard>
-                    <div>Lobby Page</div>
+                    <LobbyPage/>
                 </RouteGuard>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
