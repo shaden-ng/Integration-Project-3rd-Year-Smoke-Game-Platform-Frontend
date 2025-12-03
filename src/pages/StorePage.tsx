@@ -3,6 +3,7 @@ import {ErrorBoundary} from "react-error-boundary";
 import {GameView} from "../components/GameView.tsx";
 import {Alert, Box, Skeleton, Typography} from "@mui/material";
 import {useGetAllGames} from "../hooks/useGames.ts";
+import {SideBar} from "../components/SideBar.tsx";
 
 // import {useNavigate} from "react-router";
 
@@ -25,7 +26,7 @@ function StorePageContent() {
     // }
 
     return (
-        <div style={{padding: "2rem"}}>
+        <Box display={"flex"} gap={4}>
             {/*<Card sx={{maxWidth: 400}} >*/}
             {/*    <CardMedia*/}
             {/*        component="img"*/}
@@ -50,21 +51,23 @@ function StorePageContent() {
             {/*        <Button fullWidth onClick={handleOnBuy}>Buy Now</Button>*/}
             {/*    </CardActions>*/}
             {/*</Card>*/}
+            <SideBar/>
+                <Box>
+                <Typography variant="h4" color={"primary"} marginY={4}>
+                    Popular Games
+                </Typography>
 
-            <Typography variant="h4" color={"primary"} marginY={4}>
-                Popular Games
-            </Typography>
-
-            <Box
-                display="flex"
-                flexWrap="wrap"
-                gap={3}
-            >
-                {games.map((game) => (
-                    <GameView key={game.gameId} game={game}/>
-                ))}
+                <Box
+                    display="flex"
+                    flexWrap="wrap"
+                    gap={3}
+                >
+                    {games.map((game) => (
+                        <GameView key={game.gameId} game={game}/>
+                    ))}
+                </Box>
             </Box>
-        </div>
+        </Box>
     );
 }
 
