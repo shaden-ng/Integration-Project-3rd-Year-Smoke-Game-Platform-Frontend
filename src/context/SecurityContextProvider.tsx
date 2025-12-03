@@ -61,11 +61,13 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
 
     // function logout() {
     //     // keycloak.logout({ redirectUri: window.location.origin })
-    //     window.location.href = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account`;
+    //     // keycloak.logout().then(() => {
+    //     //     window.location.href = `${window.location.origin}/login`
+    //     // })
     // }
 
     function goToAccount() {
-        window.location.href = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account?referrer=${import.meta.env.VITE_KC_CLIENT_ID}&referrer_uri=${window.location.origin}/store`;
+        window.location.href = `${import.meta.env.VITE_KC_URL}/realms/${import.meta.env.VITE_KC_REALM}/account?referrer=${import.meta.env.VITE_KC_CLIENT_ID}&referrer_uri=${window.location.origin}/login`;
     }
 
     function isAuthenticated() {
