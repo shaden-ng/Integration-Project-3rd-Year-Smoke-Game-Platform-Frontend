@@ -73,16 +73,41 @@ function StorePageContent() {
 
 function StoreFallback() {
     return (
-        <Box sx={{m: "3rem"}}>
-            <Typography sx={{width: 260}}>
-                <Skeleton width={260} height={80}/>
-            </Typography>
-            <Box display="flex" gap={3} sx={{mt: "2rem"}}>
-                {Array.from({length: 5}).map((_, i) => (
-                    <Box key={i} sx={{width: 250}}>
-                        <Skeleton variant="rounded" width={250} height={300}/>
-                    </Box>
-                ))}
+        <Box display={"flex"} gap={4}>
+            {/* Sidebar Skeleton */}
+            <Box sx={{backgroundColor: "#004d50", paddingTop: 3, paddingX: 3, minWidth: 200}}>
+                {/* First Section */}
+                <Typography mb={2} variant={"h1"} fontSize={"0.90rem"}>
+                    <Skeleton width={125} height={50}/>
+                </Typography>
+                <Box sx={{display: "flex", flexDirection: "column", gap: 2, mb: 5}}>
+                    {Array.from({length: 4}).map((_, i) => (
+                        <Skeleton key={i} variant="rounded" width="100%" height={50}/>
+                    ))}
+                </Box>
+
+                {/* Second Section */}
+                <Typography mb={2} variant={"h1"} fontSize={"0.90rem"}>
+                    <Skeleton width={125} height={50}/>
+                </Typography>
+                <Box sx={{display: "flex", flexDirection: "column", gap: 2}}>
+                    {Array.from({length: 4}).map((_, i) => (
+                        <Skeleton key={i} variant="rounded" width="100%" height={50}/>
+                    ))}
+                </Box>
+            </Box>
+
+            <Box>
+                <Typography sx={{width: 260, marginY: 4}}>
+                    <Skeleton width={260} height={80}/>
+                </Typography>
+                <Box display="flex" flexWrap="wrap" gap={3}>
+                    {Array.from({length: 5}).map((_, i) => (
+                        <Box key={i} sx={{width: 250}}>
+                            <Skeleton variant="rounded" width={250} height={300}/>
+                        </Box>
+                    ))}
+                </Box>
             </Box>
         </Box>
     )
