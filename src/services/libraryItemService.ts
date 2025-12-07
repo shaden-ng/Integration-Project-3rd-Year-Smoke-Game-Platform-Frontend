@@ -9,7 +9,7 @@ export async function getPlayerLibrary(playerId: string) {
 
 export async function toggleFavourite(playerId: string, itemId: string) {
     const { data } = await axios.put<LibraryItem>(
-        `$/api/players/33333333-3333-3333-3333-333333333333/library/with-games/${itemId}/favourite`
+        `$/api/players/33333333-3333-3333-3333-333333333333/library/${itemId}/favourite`
     );
     return data;
 }

@@ -7,4 +7,5 @@ export interface LibraryItem {
     playTime: number;
     isFavourite: boolean;
     gameName: string;
+    screenshots?: string[];
 }
