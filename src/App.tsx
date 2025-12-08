@@ -13,7 +13,7 @@ import SecurityContextProvider from "./context/SecurityContextProvider.tsx";
 import {useSecurity} from "./hooks/useSecurity.ts";
 import {LobbyPage} from "./pages/LobbyPage.tsx";
 import {darkThemeOptions, lightThemeOptions} from "./components/theme.ts";
-import {MenuBar} from "./components/MenuBar.tsx";
+import {MenuBar} from "./components/bars/MenuBar.tsx";
 import {LibraryPage} from "./pages/LibraryPage.tsx";
 
 const queryClient = new QueryClient()

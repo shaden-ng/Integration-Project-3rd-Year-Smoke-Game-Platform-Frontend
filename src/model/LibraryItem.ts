@@ -1,4 +1,6 @@
 export interface LibraryItem {
+    isAvailable: boolean;
+    isMultiplayer: boolean;
     id: string;
     gameId: string;
     playerId: string;
@@ -7,5 +9,6 @@ export interface LibraryItem {
     playTime: number;
     isFavourite: boolean;
     gameName: string;
+    mainImage?: string;
     screenshots?: string[];
 }

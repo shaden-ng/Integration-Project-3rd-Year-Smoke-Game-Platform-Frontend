@@ -1,4 +1,4 @@
-import type {Game} from "../model/Game.ts";
+import type {Game} from "../../model/Game.ts";
 import {Button, Card, CardActions, CardContent, CardMedia, Typography, Box} from "@mui/material";
 
 interface GameProps {

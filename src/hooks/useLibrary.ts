@@ -20,7 +20,7 @@ export function useToggleFavourite() {
 
     return useMutation({
         mutationFn: (itemId: string) =>
-            libraryService.toggleFavourite(playerId!, itemId),
+            libraryService.toggleFavourite(playerId, itemId),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ["library", playerId] });
         },
