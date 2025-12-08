@@ -70,7 +70,7 @@ export function LibrarySideBar({ libraryStats, filters, onFilterChange }: Librar
     ];
 
     return (
-        <Box sx={{ backgroundColor: "#004d50", minWidth: 230 }} paddingTop={3} paddingX={3}>
+        <Box sx={{ backgroundColor: "#004d50", minWidth: 230 , minHeight: "100vh"}} paddingTop={3} paddingX={3}>
             <SideBarSection sectionName="Collections" buttons={collectionButtons} />
             <SideBarSection sectionName="Play Mode" buttons={playModeButtons} />
         </Box>
