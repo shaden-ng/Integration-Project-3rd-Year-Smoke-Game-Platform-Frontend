@@ -11,7 +11,7 @@ import {
     Toolbar,
     Typography
 } from "@mui/material";
-import {useSecurity} from "../hooks/useSecurity.ts";
+import {useSecurity} from "../../hooks/useSecurity.ts";
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import SearchIcon from '@mui/icons-material/Search';

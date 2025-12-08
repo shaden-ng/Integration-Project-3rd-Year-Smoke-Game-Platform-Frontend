@@ -1,9 +1,9 @@
 import {Suspense} from "react";
 import {ErrorBoundary} from "react-error-boundary";
-import {GameView} from "../components/GameView.tsx";
+import {GameView} from "../components/cards/GameView.tsx";
 import {Alert, Box, Skeleton, Typography} from "@mui/material";
 import {useGetAllGames} from "../hooks/useGames.ts";
-import {SideBar} from "../components/SideBar.tsx";
+import {SideBar} from "../components/bars/SideBar.tsx";
 
 // import {useNavigate} from "react-router";
 

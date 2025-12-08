@@ -13,7 +13,8 @@ import SecurityContextProvider from "./context/SecurityContextProvider.tsx";
 import {useSecurity} from "./hooks/useSecurity.ts";
 import {LobbyPage} from "./pages/LobbyPage.tsx";
 import {darkThemeOptions, lightThemeOptions} from "./components/theme.ts";
-import {MenuBar} from "./components/MenuBar.tsx";
+import {MenuBar} from "./components/bars/MenuBar.tsx";
+import {LibraryPage} from "./pages/LibraryPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -49,7 +50,7 @@ function AppContent() {
             )}
             <Routes>
                 <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
-                <Route path="/library" element={<RouteGuard><div>Library Page</div></RouteGuard>}/>
+                <Route path="/library" element={<RouteGuard><LibraryPage/></RouteGuard>}/>
                 <Route path="/community" element={<RouteGuard><div>Community Page</div></RouteGuard>}/>
                 <Route path="/lobby" element={<RouteGuard><LobbyPage/></RouteGuard>}/>
                 <Route path="/login" element={<LoginPage/>}/>

@@ -1,4 +1,4 @@
-import type {Game} from "../model/Game.ts";
+import type {Game} from "../../model/Game.ts";
 import {Button, Card, CardActions, CardContent, CardMedia, Typography, Box} from "@mui/material";
 
 interface GameProps {
@@ -8,7 +8,16 @@ interface GameProps {
 export function GameView({game}: GameProps) {
 
     return (
-        <Card sx={{maxWidth: 400}}>
+        <Card sx={{
+            maxWidth: 400,
+            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2)",
+            borderRadius: 2,
+            transition: "transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out",
+            "&:hover": {
+                transform: "translateY(-4px)",
+                boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
+            },
+        }}>
             <CardMedia
                 component="img"
                 height="140"
