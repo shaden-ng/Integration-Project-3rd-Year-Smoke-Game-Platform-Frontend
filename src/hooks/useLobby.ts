@@ -1,0 +1,59 @@
+import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
+import * as lobbyService from '../services/lobbyService';
+import {getLobbyDetails} from "../services/lobbyService";
+
+export function useAvailableLobbies(gameId?: string) {
+    return useQuery({
+        queryKey: ['lobbies', 'available', gameId],
+        queryFn: () => lobbyService.getAvailableLobbies(gameId),
+        refetchInterval: 3000,
+    });
+}
+
+export function useLobbyDetails(lobbyId: string) {
+    const { isLoading, isError, data: lobby } = useQuery({
+        queryKey: ['lobbyDetails', lobbyId],
+        queryFn: () => getLobbyDetails(lobbyId),
+        enabled: !!lobbyId,
+    });
+
+    return {
+        isLoading,
+        isError,
+        lobby,
+    };
+}
+
+export function useCreateLobby() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ playerId, gameId }: { playerId: string; gameId: string }) =>
+            lobbyService.createLobby(playerId, gameId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
+        },
+    });
+}
+
+export function useJoinLobby() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (lobbyId: string) => lobbyService.joinLobby(lobbyId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
+        },
+    });
+}
+
+export function useLeaveLobby() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: (lobbyId: string) => lobbyService.leaveLobby(lobbyId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
+        },
+    });
+}
