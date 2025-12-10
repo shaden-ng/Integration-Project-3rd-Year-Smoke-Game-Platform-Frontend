@@ -7,6 +7,7 @@ import {
     Button,
     Skeleton,
     Typography,
+    Grid,
     Paper,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
@@ -17,6 +18,7 @@ import {
     useJoinLobby,
 } from '../hooks/useLobby';
 import { usePlayerLibrary } from '../hooks/useLibrary';
+import { LobbyCard } from '../components/cards/LobbyCard';
 import {LobbyDialog} from "../components/dialogs/LobbyDialog.tsx";
 import {useSecurity} from "../hooks/useSecurity.ts";
 
@@ -121,9 +123,13 @@ function LobbyPageContent() {
                     </Button>
                 </Paper>
             ) : (
-                <>
-
-                </>
+                <Grid container spacing={3}>
+                    {lobbies.map((lobby) => (
+                        <Box sx={{xs: 12, sm: 6, md: 4}}>
+                            <LobbyCard lobby={lobby} onJoin={handleJoinLobby} />
+                        </Box>
+                    ))}
+                </Grid>
             )}
 
             <LobbyDialog
