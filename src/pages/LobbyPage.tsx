@@ -1,37 +1,139 @@
-import {Alert, Box, Skeleton, Typography} from "@mui/material";
-import { Suspense } from "react";
-import {ErrorBoundary} from "react-error-boundary";
+import { Suspense, useState } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
+import { useNavigate } from 'react-router';
+import {
+    Alert,
+    Box,
+    Button,
+    Skeleton,
+    Typography,
+    Paper,
+} from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import {
+    useAvailableLobbies,
+    useCreateLobby,
+    useJoinLobby,
+} from '../hooks/useLobby';
+import { usePlayerLibrary } from '../hooks/useLibrary';
+import {LobbyDialog} from "../components/dialogs/LobbyDialog.tsx";
+import {useSecurity} from "../hooks/useSecurity.ts";
 
 export function LobbyPage() {
     return (
-        <ErrorBoundary fallback={<ErrorFallback/>}>
-            <Suspense fallback={<LobbyFallback/>}>
-                <LobbyPageContent/>
+        <ErrorBoundary fallback={<ErrorFallback />}>
+            <Suspense fallback={<LobbyFallback />}>
+                <LobbyPageContent />
             </Suspense>
         </ErrorBoundary>
-    )
-}
-
-function LobbyPageContent() {
-    return (
-        <div>
-            <iframe src="http://localhost:5174/" title={"tic tac toe"} width="500"
-                    height="600"/>
-        </div>
     );
 }
 
-function LobbyFallback() { //TODO
+function LobbyPageContent() {
+    const navigate = useNavigate();
+    const [createDialogOpen, setCreateDialogOpen] = useState(false);
+
+    const { data: lobbies = [], isLoading, refetch } = useAvailableLobbies();
+    const { data: libraryItems = [] } = usePlayerLibrary();
+    const { mutate: createLobbyMutation } = useCreateLobby();
+    const { mutate: joinLobby } = useJoinLobby();
+    const {loggedInUser} = useSecurity();
+
+    const availableGames = libraryItems
+        .filter(item => !item.isAvailable)
+        .map(item => ({
+            id: item.gameId,
+            name: item.gameName,
+        }));
+
+    const handleCreateLobby = (gameId: string) => {
+        if (!loggedInUser?.id) {
+            console.error('User not logged in');
+            return;
+        }
+        createLobbyMutation(
+            { playerId: loggedInUser?.id, gameId },
+            {
+                onSuccess: (lobby) => {
+                    navigate(`/lobby/${lobby.id}`);
+                },
+            }
+        );
+    };
+
+    const handleJoinLobby = (lobbyId: string) => {
+        joinLobby(lobbyId, {
+            onSuccess: () => {
+                navigate(`/lobby/${lobbyId}`);
+            },
+        });
+    };
+
+    if (isLoading) {
+        return <LobbyFallback />;
+    }
+
     return (
-        <Box display="flex" flexDirection="column" gap={2} justifyContent="center" flexWrap="wrap"
-             sx={{minHeight: 250}}>
-            {Array.from({length: 3}).map((_, i) => (
-                <Box key={i} sx={{width: 260}}>
-                    <Skeleton variant="rounded" width={260} height={80}/>
+        <Box sx={{ p: 4 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
+                <Typography variant="h4" component="h1" sx={{ fontWeight: 600 }}>
+                    Game Lobbies
+                </Typography>
+                <Box sx={{ display: 'flex', gap: 2 }}>
+                    <Button
+                        variant="outlined"
+                        startIcon={<RefreshIcon />}
+                        onClick={() => refetch()}
+                    >
+                        Refresh
+                    </Button>
+                    <Button
+                        variant="contained"
+                        startIcon={<AddIcon />}
+                        onClick={() => setCreateDialogOpen(true)}
+                    >
+                        Create Lobby
+                    </Button>
                 </Box>
-            ))}
+            </Box>
+
+            {lobbies.length === 0 ? (
+                <Paper
+                    sx={{
+                        p: 6,
+                        textAlign: 'center',
+                        backgroundColor: 'background.default',
+                    }}
+                >
+                    <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
+                        No active lobbies
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+                        Be the first to create a lobby and invite others to join!
+                    </Typography>
+                    <Button
+                        variant="contained"
+                        startIcon={<AddIcon />}
+                        onClick={() => setCreateDialogOpen(true)}
+                    >
+                        Create First Lobby
+                    </Button>
+                </Paper>
+            ) : (
+                <>
+
+                </>
+            )}
+
+            <LobbyDialog
+                open={createDialogOpen}
+                onClose={() => setCreateDialogOpen(false)}
+                onConfirm={handleCreateLobby}
+                availableGames={availableGames}
+            />
         </Box>
-    )
+    );
 }
 
 function ErrorFallback() {
@@ -46,6 +148,19 @@ function ErrorFallback() {
                     Couldn't Get Games. (Server Might Be Down)
                 </Typography>
             </Alert>
+        </Box>
+    )
+}
+
+function LobbyFallback() { //TODO
+    return (
+        <Box display="flex" flexDirection="column" gap={2} justifyContent="center" flexWrap="wrap"
+             sx={{minHeight: 250}}>
+            {Array.from({length: 3}).map((_, i) => (
+                <Box key={i} sx={{width: 260}}>
+                    <Skeleton variant="rounded" width={260} height={80}/>
+                </Box>
+            ))}
         </Box>
     )
 }
