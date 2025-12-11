@@ -1,4 +1,4 @@
-import { Suspense, useEffect } from 'react';
+import { Suspense } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useNavigate, useParams } from 'react-router';
 import {
@@ -20,7 +20,7 @@ import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
-import { useLeaveLobby } from '../hooks/useLobby';
+import { useLeaveLobby, useJoinLobby } from '../hooks/useLobby';
 import * as lobbyService from '../services/lobbyService';
 import {useGame} from "../hooks/useGames.ts";
 
@@ -39,6 +39,7 @@ function LobbyDetailPageContent() {
     const navigate = useNavigate();
     const { loggedInUser } = useSecurity();
     const { mutate: leaveLobby } = useLeaveLobby();
+    const { mutate: joinLobby } = useJoinLobby();
 
     const { data: lobby, isLoading, error } = useQuery({
         queryKey: ['lobby', lobbyId],
@@ -47,23 +48,31 @@ function LobbyDetailPageContent() {
         refetchIntervalInBackground: true
     });
 
+    if (!loggedInUser?.id) {
+        console.error('User not logged in');
+        return;
+    }
+
 
     const { game } = useGame(lobby?.gameId);
 
-    useEffect(() => {
-        if (lobby && loggedInUser) {
-            const isPlayerInLobby = lobby.players.some(
-                (p) => p.playerId === loggedInUser.id
-            );
-            if (!isPlayerInLobby) {
-                navigate('/lobby');
-            }
+    const isPlayerInLobby = lobby?.players.some(
+        (p) => p.playerId === loggedInUser?.id
+    ) ?? false;
+
+    const handleJoinLobby = () => {
+        if (lobbyId && loggedInUser?.id) {
+            joinLobby({ playerId: loggedInUser.id, lobbyId }, {
+                onSuccess: () => {
+
+                },
+            });
         }
-    }, [lobby, loggedInUser, navigate]);
+    };
 
     const handleLeaveLobby = () => {
         if (lobbyId) {
-            leaveLobby(lobbyId, {
+            leaveLobby({ playerId: loggedInUser?.id, lobbyId }, {
                 onSuccess: () => {
                     navigate('/lobby');
                 },
@@ -215,30 +224,45 @@ function LobbyDetailPageContent() {
                     <Divider sx={{ my: 3 }} />
 
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        {isHost && (
+                        {isPlayerInLobby ? (
+                            <>
+                                {isHost && (
+                                    <Button
+                                        variant="contained"
+                                        color="primary"
+                                        size="large"
+                                        startIcon={<PlayArrowIcon />}
+                                        onClick={handleStartGame}
+                                        disabled={!canStartGame}
+                                        fullWidth
+                                    >
+                                        {canStartGame ? 'Start Game' : `Need ${2 - lobby.players.length} more player(s)`}
+                                    </Button>
+                                )}
+
+                                <Button
+                                    variant="outlined"
+                                    color="error"
+                                    size="large"
+                                    startIcon={<ExitToAppIcon />}
+                                    onClick={handleLeaveLobby}
+                                    fullWidth
+                                >
+                                    Leave Lobby
+                                </Button>
+                            </>
+                        ) : (
                             <Button
                                 variant="contained"
                                 color="primary"
                                 size="large"
-                                startIcon={<PlayArrowIcon />}
-                                onClick={handleStartGame}
-                                disabled={!canStartGame}
+                                onClick={handleJoinLobby}
+                                disabled={lobby.players.length >= (game?.maxPlayers ?? 0)}
                                 fullWidth
                             >
-                                {canStartGame ? 'Start Game' : `Need ${2 - lobby.players.length} more player(s)`}
+                                {lobby.players.length >= (game?.maxPlayers ?? 0) ? 'Lobby Full' : 'Join Lobby'}
                             </Button>
                         )}
-
-                        <Button
-                            variant="outlined"
-                            color="error"
-                            size="large"
-                            startIcon={<ExitToAppIcon />}
-                            onClick={handleLeaveLobby}
-                            fullWidth
-                        >
-                            Leave Lobby
-                        </Button>
                     </Box>
                 </Paper>
             </Box>

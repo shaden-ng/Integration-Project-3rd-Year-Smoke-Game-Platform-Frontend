@@ -12,6 +12,7 @@ import GroupIcon from '@mui/icons-material/Group';
 import PersonIcon from '@mui/icons-material/Person';
 import type { Lobby } from '../../model/Lobby';
 import type {Game} from "../../model/Game.ts";
+import { useNavigate } from "react-router";
 
 interface LobbyCardProps {
     game: Game;
@@ -20,7 +21,9 @@ interface LobbyCardProps {
 }
 
 export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
+
     const isFullLobby = lobby.players.length >= game.maxPlayers;
+    const navigate = useNavigate();
 
     return (
         <Card
@@ -36,6 +39,7 @@ export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
                     boxShadow: 6,
                 },
             }}
+            onClick={() => navigate(`/lobby/${lobby.id}`)}
         >
             <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>
@@ -75,7 +79,10 @@ export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
                     <Button
                         variant="contained"
                         size="small"
-                        onClick={() => onJoin(lobby.id)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onJoin(lobby.id);
+                        }}
                         disabled={isFullLobby}
                     >
                         {isFullLobby ? 'Full' : 'Join'}

@@ -117,7 +117,7 @@ export function LibraryGameCardPopover({
                         infiniteLoop
                         autoPlay={open}
                         stopOnHover={false}
-                        interval={3000}
+                        interval={2900}
                         transitionTime={500}
                         thumbWidth={80}
                         renderThumbs={() =>

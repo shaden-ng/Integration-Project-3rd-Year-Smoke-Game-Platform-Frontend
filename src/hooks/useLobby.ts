@@ -40,7 +40,7 @@ export function useJoinLobby() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (lobbyId: string) => lobbyService.joinLobby(lobbyId),
+        mutationFn: ({ playerId, lobbyId }: { playerId: string; lobbyId: string }) => lobbyService.joinLobby(playerId ,lobbyId),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
         },
@@ -51,7 +51,7 @@ export function useLeaveLobby() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: (lobbyId: string) => lobbyService.leaveLobby(lobbyId),
+        mutationFn: ({ playerId, lobbyId }: { playerId: string; lobbyId: string }) => lobbyService.leaveLobby(playerId ,lobbyId),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
         },

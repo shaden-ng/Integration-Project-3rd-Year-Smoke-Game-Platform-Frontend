@@ -44,6 +44,11 @@ function LobbyPageContent() {
     const { mutate: joinLobby } = useJoinLobby();
     const {loggedInUser} = useSecurity();
 
+    if (!loggedInUser?.id) {
+        console.error('User not logged in');
+        return;
+    }
+
     const availableGames = libraryItems
         .filter(item => !item.isAvailable)
         .map(item => ({
@@ -52,10 +57,7 @@ function LobbyPageContent() {
         }));
 
     const handleCreateLobby = (gameId: string) => {
-        if (!loggedInUser?.id) {
-            console.error('User not logged in');
-            return;
-        }
+
         createLobbyMutation(
             { playerId: loggedInUser?.id, gameId },
             {
@@ -66,10 +68,11 @@ function LobbyPageContent() {
         );
     };
 //TODO
-    const handleJoinLobby = (id: string) => {
-        joinLobby(id, {
+    const handleJoinLobby = (lobbyId: string) => {
+
+        joinLobby({ playerId: loggedInUser?.id, lobbyId }, {
             onSuccess: () => {
-                navigate(`/lobby/${id}`);
+                navigate(`/lobby/${lobbyId}`);
             },
         });
     };
