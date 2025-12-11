@@ -13,6 +13,7 @@ import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import type { LibraryItem } from "../../model/LibraryItem.ts";
 import { Carousel } from "react-responsive-carousel";
 import "react-responsive-carousel/lib/styles/carousel.min.css";
+import {useNavigate} from "react-router";
 
 interface LibraryGameCardPopoverProps {
     item: LibraryItem;
@@ -35,9 +36,12 @@ export function LibraryGameCardPopover({
     onMouseEnter,
     onMouseLeave,
 }: LibraryGameCardPopoverProps) {
+
     const screenshots = item.screenshots && item.screenshots.length > 0
         ? item.screenshots
         : ["https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"];
+
+    const navigate = useNavigate();
 
     return (
         <Popover
@@ -113,7 +117,7 @@ export function LibraryGameCardPopover({
                         infiniteLoop
                         autoPlay={open}
                         stopOnHover={false}
-                        interval={3200}
+                        interval={2900}
                         transitionTime={500}
                         thumbWidth={80}
                         renderThumbs={() =>
@@ -197,7 +201,7 @@ export function LibraryGameCardPopover({
                         onClick={(e) => {
                             e.stopPropagation();
                             onClose();
-                            onClick();
+                            navigate(`/lobby`);
                         }}
                         fullWidth
                         sx={{

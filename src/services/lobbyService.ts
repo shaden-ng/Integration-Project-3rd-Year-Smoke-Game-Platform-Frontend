@@ -25,12 +25,36 @@ export async function createLobby(playerId: string, gameId: string): Promise<Lob
     return data;
 }
 
-export async function joinLobby(lobbyId: string): Promise<Lobby> {
-    const { data } = await axios.post<Lobby>(`/api/lobbies/${lobbyId}/join`, {});
+export async function joinLobby(playerId: string, lobbyId: string): Promise<Lobby> {
+    const { data } = await axios.post<Lobby>(`/api/lobbies/${lobbyId}/join`,
+        { lobbyId },
+        { headers: {
+                'X-Player-Id': playerId
+            }
+        }
+    );
     return data;
 }
 
-export async function leaveLobby(lobbyId: string): Promise<void> {
-    await axios.post(`/api/lobbies/${lobbyId}/leave`, {});
+export async function leaveLobby(playerId: string, lobbyId: string): Promise<void> {
+    await axios.post(`/api/lobbies/${lobbyId}/leave`,
+        { lobbyId },
+        { headers: {
+                'X-Player-Id': playerId
+            }
+        }
+    );
 }
+
+export async function setPlayerReady(playerId: string,lobbyId: string): Promise<void> {
+    await axios.post<Lobby>(`/api/lobbies/${lobbyId}/ready`, {lobbyId},
+    {
+        headers: {
+            'X-Player-Id': playerId
+        }
+    }
+    );
+}
+
+
 

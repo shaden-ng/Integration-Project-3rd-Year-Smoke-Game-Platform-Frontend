@@ -1,4 +1,4 @@
-export interface LibraryItem {
+export type LibraryItem = {
     isAvailable: boolean;
     isMultiplayer: boolean;
     id: string;

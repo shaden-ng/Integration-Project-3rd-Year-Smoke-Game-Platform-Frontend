@@ -63,7 +63,7 @@ function StorePageContent() {
                     gap={3}
                 >
                     {games.map((game) => (
-                        <GameView key={game.gameId} game={game}/>
+                        <GameView key={game.id} game={game}/>
                     ))}
                 </Box>
             </Box>

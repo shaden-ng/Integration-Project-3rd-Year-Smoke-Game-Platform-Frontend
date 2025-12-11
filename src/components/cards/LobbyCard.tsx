@@ -11,14 +11,19 @@ import {
 import GroupIcon from '@mui/icons-material/Group';
 import PersonIcon from '@mui/icons-material/Person';
 import type { Lobby } from '../../model/Lobby';
+import type {Game} from "../../model/Game.ts";
+import { useNavigate } from "react-router";
 
 interface LobbyCardProps {
+    game: Game;
     lobby: Lobby;
     onJoin: (lobbyId: string) => void;
 }
 
-export function LobbyCard({ lobby, onJoin }: LobbyCardProps) {
-    const isFullLobby = lobby.players.length >= lobby.maxPlayers;
+export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
+
+    const isFullLobby = lobby.players.length >= game.maxPlayers;
+    const navigate = useNavigate();
 
     return (
         <Card
@@ -34,11 +39,12 @@ export function LobbyCard({ lobby, onJoin }: LobbyCardProps) {
                     boxShadow: 6,
                 },
             }}
+            onClick={() => navigate(`/lobby/${lobby.id}`)}
         >
             <CardContent sx={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'start', mb: 2 }}>
                     <Typography variant="h6" component="div" sx={{ fontWeight: 600 }}>
-                        {lobby.gameName}
+                        {game.name}
                     </Typography>
                     <Chip
                         label={lobby.state}
@@ -50,7 +56,7 @@ export function LobbyCard({ lobby, onJoin }: LobbyCardProps) {
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
                     <GroupIcon fontSize="small" color="action" />
                     <Typography variant="body2" color="text.secondary">
-                        {lobby.players.length} / {lobby.maxPlayers} players
+                        {lobby.players.length} / {game.maxPlayers} players
                     </Typography>
                 </Box>
 
@@ -68,12 +74,15 @@ export function LobbyCard({ lobby, onJoin }: LobbyCardProps) {
                 <Box sx={{ mt: 'auto', display: 'flex', gap: 1, alignItems: 'center' }}>
                     <PersonIcon fontSize="small" color="action" />
                     <Typography variant="caption" color="text.secondary" sx={{ flex: 1 }}>
-                        Host: {lobby.players.find(p => p.playerId === lobby.hostId)?.userName}
+                        Host: {lobby.players.find(p => p.playerId === lobby.host)?.userName}
                     </Typography>
                     <Button
                         variant="contained"
                         size="small"
-                        onClick={() => onJoin(lobby.lobbyId)}
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            onJoin(lobby.id);
+                        }}
                         disabled={isFullLobby}
                     >
                         {isFullLobby ? 'Full' : 'Join'}
