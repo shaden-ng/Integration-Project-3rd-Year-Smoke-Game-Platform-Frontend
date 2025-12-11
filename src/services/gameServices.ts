@@ -7,7 +7,7 @@ export async function getAllGames() {
 }
 
 export async function getGameById(id: string): Promise<Game> {
-    const { data } = await axios.get<Game>(`/games/${id}`);
+    const { data } = await axios.get<Game>(`/api/games/${id}`);
     return data;
 }
 

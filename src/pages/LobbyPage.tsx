@@ -7,8 +7,8 @@ import {
     Button,
     Skeleton,
     Typography,
-    Grid,
     Paper,
+    Grid,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -21,6 +21,7 @@ import { usePlayerLibrary } from '../hooks/useLibrary';
 import { LobbyCard } from '../components/cards/LobbyCard';
 import {LobbyDialog} from "../components/dialogs/LobbyDialog.tsx";
 import {useSecurity} from "../hooks/useSecurity.ts";
+import {useGetAllGames} from "../hooks/useGames.ts";
 
 export function LobbyPage() {
     return (
@@ -31,13 +32,14 @@ export function LobbyPage() {
         </ErrorBoundary>
     );
 }
-
+//TODO I should make this a view
 function LobbyPageContent() {
     const navigate = useNavigate();
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
     const { data: lobbies = [], isLoading, refetch } = useAvailableLobbies();
     const { data: libraryItems = [] } = usePlayerLibrary();
+    const { games } = useGetAllGames();
     const { mutate: createLobbyMutation } = useCreateLobby();
     const { mutate: joinLobby } = useJoinLobby();
     const {loggedInUser} = useSecurity();
@@ -63,11 +65,11 @@ function LobbyPageContent() {
             }
         );
     };
-
-    const handleJoinLobby = (lobbyId: string) => {
-        joinLobby(lobbyId, {
+//TODO
+    const handleJoinLobby = (id: string) => {
+        joinLobby(id, {
             onSuccess: () => {
-                navigate(`/lobby/${lobbyId}`);
+                navigate(`/lobby/${id}`);
             },
         });
     };
@@ -124,11 +126,19 @@ function LobbyPageContent() {
                 </Paper>
             ) : (
                 <Grid container spacing={3}>
-                    {lobbies.map((lobby) => (
-                        <Box sx={{xs: 12, sm: 6, md: 4}}>
-                            <LobbyCard lobby={lobby} onJoin={handleJoinLobby} />
-                        </Box>
-                    ))}
+                    {lobbies.map((lobby) => {
+                        const game = games.find(g => g.id === lobby.gameId)
+
+                        if (!game) {
+                            return null;
+                        }
+
+                        return (
+                            <Box sx={{xs: 12, sm: 6, md: 4}}>
+                                <LobbyCard game={game} lobby={lobby} onJoin={handleJoinLobby} />
+                            </Box>
+                        );
+                    })}
                 </Grid>
             )}
 

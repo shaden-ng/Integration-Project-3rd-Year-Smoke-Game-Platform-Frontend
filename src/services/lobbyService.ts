@@ -35,3 +35,15 @@ export async function leaveLobby(lobbyId: string): Promise<void> {
     await axios.post(`/api/lobbies/${lobbyId}/leave`, {});
 }
 
+export async function setPlayerReady(playerId: string,lobbyId: string): Promise<void> {
+    await axios.post<Lobby>(`/api/lobbies/${lobbyId}/ready`, {lobbyId},
+    {
+        headers: {
+            'X-Player-Id': playerId
+        }
+    }
+    );
+}
+
+
+

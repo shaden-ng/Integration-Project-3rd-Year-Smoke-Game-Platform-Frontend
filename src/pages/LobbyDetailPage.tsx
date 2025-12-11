@@ -47,7 +47,8 @@ function LobbyDetailPageContent() {
         refetchIntervalInBackground: true
     });
 
-    const { game, isLoading: gameLoading } = useGame(lobby?.gameId!);
+
+    const { game } = useGame(lobby?.gameId);
 
     useEffect(() => {
         if (lobby && loggedInUser) {
@@ -71,7 +72,7 @@ function LobbyDetailPageContent() {
     };
 
     const handleStartGame = () => {
-        // TODO: Implement start game logic
+        // TODO implement start game logic
         console.log('Start game clicked');
     };
 
@@ -83,9 +84,15 @@ function LobbyDetailPageContent() {
         return <ErrorFallback />;
     }
 
+
+    //TODO in the backend lobbyplayers/readyplayers ophalen?
+    //const lobbyisReady = players.stream().allMatch(LobbyPlayer::isReady);
+
     const isHost = loggedInUser?.id === lobby.host;
     //const currentPlayer = lobby.players.find((p) => p.playerId === loggedInUser?.id);
     const canStartGame = isHost && lobby.players.length >= 2 && lobby.state === 'WAITING';
+
+
 
     return (
         <Box sx={{ p: 4, maxWidth: 1200, mx: 'auto' }}>

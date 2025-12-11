@@ -1,5 +1,5 @@
 export type Game = {
-    gameId: string;
+    id: string;
     name: string;
     description: string;
     url: string;

@@ -3,7 +3,7 @@ import {BrowserRouter, Navigate, Route, Routes, useLocation} from "react-router"
 import {
     Box,
     createTheme,
-    ThemeProvider,
+    ThemeProvider
 } from "@mui/material";
 import {QueryClient, QueryClientProvider} from "@tanstack/react-query";
 import {LoginPage} from "./pages/LoginPage.tsx";
@@ -57,7 +57,11 @@ function AppContent() {
                 <Route path="/lobby/:lobbyId" element={<RouteGuard><LobbyDetailPage/></RouteGuard>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
-            </Routes>
+                <Route path="*" element={<Box display="flex" alignItems="center">
+                    <img src="/src/assets/images/errorImage.png" alt="Something Went Wrong"
+                         style={{maxHeight: 800, marginLeft: 200}}/>
+                </Box>}/>
+            </Routes>//TODO
         </div>
     );
 }
