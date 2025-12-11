@@ -4,6 +4,7 @@ import {GameView} from "../components/cards/GameView.tsx";
 import {Alert, Box, Skeleton, Typography} from "@mui/material";
 import {useGetAllGames} from "../hooks/useGames.ts";
 import {SideBar} from "../components/bars/SideBar.tsx";
+import {useNavigate} from "react-router";
 
 // import {useNavigate} from "react-router";
 
@@ -19,11 +20,16 @@ export function StorePage() {
 
 function StorePageContent() {
     const {games} = useGetAllGames();
+    const navigate = useNavigate();
+
     // const navigate = useNavigate();
 
     // function handleOnBuy(){
     //     navigate("/lobby")
     // }
+    const handleGameClick = (gameId: string) => {
+        navigate(`/library/game/${gameId}`);
+    };
 
     return (
         <Box display={"flex"} gap={4}>
@@ -63,7 +69,7 @@ function StorePageContent() {
                     gap={3}
                 >
                     {games.map((game) => (
-                        <GameView key={game.gameId} game={game}/>
+                        <GameView key={game.gameId} game={game} onClick={() => handleGameClick(game.gameId)}/>
                     ))}
                 </Box>
             </Box>
