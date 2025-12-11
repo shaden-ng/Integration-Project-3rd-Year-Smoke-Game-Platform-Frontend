@@ -1,4 +1,3 @@
-// src/services/lobbyService.ts
 import axios from 'axios';
 import type { Lobby } from '../model/Lobby';
 
