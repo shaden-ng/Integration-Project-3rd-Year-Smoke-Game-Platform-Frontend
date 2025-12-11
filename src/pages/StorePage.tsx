@@ -68,9 +68,20 @@ function StorePageContent() {
                     flexWrap="wrap"
                     gap={3}
                 >
-                    {games.map((game) => (
-                        <GameView key={game.gameId} game={game} onClick={() => handleGameClick(game.gameId)}/>
-                    ))}
+
+
+                    {games.map((game) => {
+                        console.log("Game object:", game);
+                        console.log("game.gameId:", game.id);
+
+                        return (
+                            <GameView
+                                key={game.id}
+                                game={game}
+                                onClick={() => handleGameClick(game.id)}
+                            />
+                        );
+                    })}
                 </Box>
             </Box>
         </Box>
