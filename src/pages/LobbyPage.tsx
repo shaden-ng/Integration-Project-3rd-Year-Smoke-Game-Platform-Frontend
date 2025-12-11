@@ -16,6 +16,7 @@ import {
     useAvailableLobbies,
     useCreateLobby,
     useJoinLobby,
+    useLeaveLobby,
 } from '../hooks/useLobby';
 import { usePlayerLibrary } from '../hooks/useLibrary';
 import { LobbyCard } from '../components/cards/LobbyCard';
@@ -42,6 +43,7 @@ function LobbyPageContent() {
     const { games } = useGetAllGames();
     const { mutate: createLobbyMutation } = useCreateLobby();
     const { mutate: joinLobby } = useJoinLobby();
+    const { mutate: leaveLobby } = useLeaveLobby();
     const {loggedInUser} = useSecurity();
 
     if (!loggedInUser?.id) {
@@ -57,24 +59,61 @@ function LobbyPageContent() {
         }));
 
     const handleCreateLobby = (gameId: string) => {
+        if (!loggedInUser?.id) return;
 
-        createLobbyMutation(
-            { playerId: loggedInUser?.id, gameId },
-            {
-                onSuccess: (lobby) => {
-                    navigate(`/lobby/${lobby.id}`);
-                },
-            }
+        const currentLobby = lobbies.find(lobby =>
+            lobby.players.some(player => player.playerId === loggedInUser.id)
         );
-    };
-//TODO
-    const handleJoinLobby = (lobbyId: string) => {
 
-        joinLobby({ playerId: loggedInUser?.id, lobbyId }, {
-            onSuccess: () => {
-                navigate(`/lobby/${lobbyId}`);
-            },
-        });
+        if (currentLobby) {
+            leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
+                onSuccess: () => {
+                    createLobbyMutation(
+                        { playerId: loggedInUser.id, gameId },
+                        {
+                            onSuccess: (lobby) => {
+                                navigate(`/lobby/${lobby.id}`);
+                            },
+                        }
+                    );
+                },
+            });
+        } else {
+            createLobbyMutation(
+                { playerId: loggedInUser.id, gameId },
+                {
+                    onSuccess: (lobby) => {
+                        navigate(`/lobby/${lobby.id}`);
+                    },
+                }
+            );
+        }
+    };
+    const handleJoinLobby = (lobbyId: string) => {
+        if (!loggedInUser?.id) return;
+
+        const currentLobby = lobbies.find(lobby =>
+            lobby.players.some(player => player.playerId === loggedInUser.id)
+        );
+
+        if (currentLobby && currentLobby.id !== lobbyId) {
+            leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
+                onSuccess: () => {
+
+                    joinLobby({ playerId: loggedInUser.id, lobbyId }, {
+                        onSuccess: () => {
+                            navigate(`/lobby/${lobbyId}`);
+                        },
+                    });
+                },
+            });
+        } else {
+            joinLobby({ playerId: loggedInUser.id, lobbyId }, {
+                onSuccess: () => {
+                    navigate(`/lobby/${lobbyId}`);
+                },
+            });
+        }
     };
 
     if (isLoading) {

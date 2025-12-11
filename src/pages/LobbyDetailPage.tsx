@@ -20,7 +20,7 @@ import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
-import { useLeaveLobby, useJoinLobby } from '../hooks/useLobby';
+import { useLeaveLobby, useJoinLobby, useAvailableLobbies } from '../hooks/useLobby';
 import * as lobbyService from '../services/lobbyService';
 import {useGame} from "../hooks/useGames.ts";
 
@@ -40,6 +40,7 @@ function LobbyDetailPageContent() {
     const { loggedInUser } = useSecurity();
     const { mutate: leaveLobby } = useLeaveLobby();
     const { mutate: joinLobby } = useJoinLobby();
+    const { data: allLobbies = [] } = useAvailableLobbies();
 
     const { data: lobby, isLoading, error } = useQuery({
         queryKey: ['lobby', lobbyId],
@@ -60,11 +61,27 @@ function LobbyDetailPageContent() {
         (p) => p.playerId === loggedInUser?.id
     ) ?? false;
 
+    //TODO code dupli?
     const handleJoinLobby = () => {
-        if (lobbyId && loggedInUser?.id) {
+        if (!lobbyId || !loggedInUser?.id) return;
+
+        const currentLobby = allLobbies.find(l =>
+            l.players.some(player => player.playerId === loggedInUser.id)
+        );
+
+        if (currentLobby && currentLobby.id !== lobbyId) {
+            leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
+                onSuccess: () => {
+                    joinLobby({ playerId: loggedInUser.id, lobbyId }, {
+                        onSuccess: () => {
+                        },
+                    });
+                },
+            });
+        } else {
+
             joinLobby({ playerId: loggedInUser.id, lobbyId }, {
                 onSuccess: () => {
-
                 },
             });
         }
