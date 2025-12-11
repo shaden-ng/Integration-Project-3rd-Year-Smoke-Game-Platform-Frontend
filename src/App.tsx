@@ -61,7 +61,7 @@ function AppContent() {
                     <img src="/src/assets/images/errorImage.png" alt="Something Went Wrong"
                          style={{maxHeight: 800, marginLeft: 200}}/>
                 </Box>}/>
-            </Routes>//TODO
+            </Routes>
         </div>
     );
 }
