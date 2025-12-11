@@ -1,6 +1,8 @@
 import {ErrorBoundary} from "react-error-boundary";
 import {Suspense} from "react";
 import {Alert, Box} from "@mui/material";
+import { useParams } from "react-router";
+import {useGetGame} from "../hooks/useGames.ts";
 
 export function GameDetailPage() {
     return (
@@ -14,11 +16,14 @@ export function GameDetailPage() {
 
 
 function GameDetailPageContent() {
+    const { gameId } = useParams<{ gameId: string }>();
+    const { game } = useGetGame(gameId!);
 
     return (
         <>
+            <h1> {game.name}</h1>
         </>
-    )
+    );
 }
 
 

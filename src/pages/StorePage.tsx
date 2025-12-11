@@ -71,9 +71,6 @@ function StorePageContent() {
 
 
                     {games.map((game) => {
-                        console.log("Game object:", game);
-                        console.log("game.gameId:", game.id);
-
                         return (
                             <GameView
                                 key={game.id}

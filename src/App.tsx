@@ -15,6 +15,7 @@ import {LobbyPage} from "./pages/LobbyPage.tsx";
 import {darkThemeOptions, lightThemeOptions} from "./components/theme.ts";
 import {MenuBar} from "./components/bars/MenuBar.tsx";
 import {LibraryPage} from "./pages/LibraryPage.tsx";
+import { GameDetailPage } from "./pages/GameDetailPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -55,6 +56,7 @@ function AppContent() {
                 <Route path="/lobby" element={<RouteGuard><LobbyPage/></RouteGuard>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
+                <Route path="/library/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
             </Routes>
         </div>
     );

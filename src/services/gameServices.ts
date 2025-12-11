@@ -5,6 +5,10 @@ export async function getAllGames() {
     const {data: games} = await axios.get<Game[]>(`/api/games`);
     return games;
 }
+export async function getGame(id: string) {
+    const {data: game} = await axios.get<Game>(`/api/games/${id}`);
+    return game;
+}
 
 // export async function startGame(game: Game) {
 //     const {data: games} = await axios.get<Game[]>(`/ttt`);
