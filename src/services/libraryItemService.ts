@@ -29,3 +29,8 @@ export async function addPlayTime(playerId: string, itemId: string, time: number
     );
     return data;
 }
+export function addGameToLibrary(playerId: string, gameId: string) {
+    return axios
+        .post(`/api/players/${playerId}/library/games/${gameId}`)
+        .then(res => res.data);
+}

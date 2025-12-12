@@ -5,7 +5,7 @@ import {useParams} from "react-router";
 import {useGetGame} from "../hooks/useGames.ts";
 import {Typography, Button, Tabs, Tab} from "@mui/material";
 import './gamedetailpage.scss'
-import {usePlayerLibrary} from "../hooks/useLibrary.ts";
+import {useAddGameToLibrary, usePlayerLibrary} from "../hooks/useLibrary.ts";
 
 export function GameDetailPage() {
     return (
@@ -24,17 +24,22 @@ function GameDetailPageContent() {
     const { game, isLoading: isGameLoading } = useGetGame(gameId);
     const { data: libraryItems = [], isLoading: isLibraryLoading } = usePlayerLibrary();
 
+    const addGameMutation = useAddGameToLibrary();
 
     const isInLibrary = useMemo(
         () => libraryItems.some(item => item.gameId === gameId),
         [libraryItems, gameId]
     );
-    if (isGameLoading || isLibraryLoading) return <GameDetailPageFallback />;
 
+    const handleAddToLibrary = () => {
+        if (!game) return;
+        addGameMutation.mutate(game.id);
+    };
+
+    if (isGameLoading || isLibraryLoading) return <GameDetailPageFallback />;
     if (!game) return <p>Error loading game</p>;
 
     const isFree = game.price === 0;
-
 
     return (
         <Box sx={{maxWidth: 1200, mx: 'auto', p: 2}}>
@@ -157,6 +162,7 @@ function GameDetailPageContent() {
                     >
                         {isInLibrary ? 'ADDED TO LIBRARY' : 'ADD TO BASKET'}
                     </Button>
+
 
                     <Box sx={{border: '1px solid #ddd', p: 2, mb: 2, backgroundColor: '#b2b4c3'}}>
                         <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
