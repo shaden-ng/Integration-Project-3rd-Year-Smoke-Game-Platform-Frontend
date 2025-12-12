@@ -46,14 +46,30 @@ export async function leaveLobby(playerId: string, lobbyId: string): Promise<voi
     );
 }
 
-export async function setPlayerReady(playerId: string,lobbyId: string): Promise<void> {
-    await axios.post<Lobby>(`/api/lobbies/${lobbyId}/ready`, {lobbyId},
-    {
-        headers: {
-            'X-Player-Id': playerId
+export async function setPlayerReady(playerId: string, lobbyId: string, ready: boolean): Promise<Lobby> {
+    const { data } = await axios.put<Lobby>(
+        `/api/lobbies/${lobbyId}/ready`,
+        { ready },
+        {
+            headers: {
+                'X-Player-Id': playerId
+            }
         }
-    }
     );
+    return data;
+}
+
+export async function startGame(playerId: string, lobbyId: string): Promise<Lobby> {
+    const { data } = await axios.post<Lobby>(
+        `/api/lobbies/${lobbyId}/start`,
+        {},
+        {
+            headers: {
+                'X-Player-Id': playerId
+            }
+        }
+    );
+    return data;
 }
 
 

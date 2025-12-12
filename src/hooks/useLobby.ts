@@ -57,3 +57,27 @@ export function useLeaveLobby() {
         },
     });
 }
+
+export function useToggleReady() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ playerId, lobbyId, ready }: { playerId: string; lobbyId: string; ready: boolean }) =>
+            lobbyService.setPlayerReady(playerId, lobbyId, ready),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
+        },
+    });
+}
+
+export function useStartGame() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ playerId, lobbyId }: { playerId: string; lobbyId: string }) =>
+            lobbyService.startGame(playerId, lobbyId),
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
+        },
+    });
+}

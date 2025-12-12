@@ -29,7 +29,7 @@ export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
         <Card
             sx={{
                 width: 350,
-                height: 180,
+                height: 200,
                 display: 'flex',
                 flexDirection: 'column',
                 cursor: 'pointer',

@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect } from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useNavigate, useParams } from 'react-router';
 import {
@@ -20,7 +20,7 @@ import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
-import { useLeaveLobby, useJoinLobby, useAvailableLobbies } from '../hooks/useLobby';
+import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame } from '../hooks/useLobby';
 import * as lobbyService from '../services/lobbyService';
 import {useGame} from "../hooks/useGames.ts";
 
@@ -40,28 +40,45 @@ function LobbyDetailPageContent() {
     const { loggedInUser } = useSecurity();
     const { mutate: leaveLobby } = useLeaveLobby();
     const { mutate: joinLobby } = useJoinLobby();
+    const { mutate: toggleReady } = useToggleReady();
+    const { mutate: startGame } = useStartGame();
     const { data: allLobbies = [] } = useAvailableLobbies();
 
     const { data: lobby, isLoading, error } = useQuery({
         queryKey: ['lobby', lobbyId],
         queryFn: () => lobbyService.getLobbyDetails(lobbyId!),
+        enabled: !!lobbyId,
         refetchInterval: 2000,
         refetchIntervalInBackground: true
     });
 
-    if (!loggedInUser?.id) {
-        console.error('User not logged in');
-        return;
-    }
-
-
     const { game } = useGame(lobby?.gameId);
 
-    const isPlayerInLobby = lobby?.players.some(
-        (p) => p.playerId === loggedInUser?.id
-    ) ?? false;
+    const currentPlayer = lobby?.players.find((p) => p.playerId === loggedInUser?.id);
+    const isPlayerInLobby = !!currentPlayer;
+    const isHost = loggedInUser?.id === lobby?.host;
+    const allNonHostPlayersReady = lobby?.players.filter(p => p.playerId !== lobby.host).every(p => p.isReady) ?? false;
+    const canStartGame = isHost && (lobby?.players.length ?? 0) >= 2 && lobby?.state === 'WAITING' && allNonHostPlayersReady;
 
-    //TODO code dupli?
+    useEffect(() => {
+        if (lobby?.state === 'IN_PROGRESS' && lobbyId && isPlayerInLobby) {
+            navigate(`/game/${lobbyId}`);
+        }
+    }, [lobby?.state, lobbyId, navigate, isPlayerInLobby]);
+
+    if (!loggedInUser?.id) {
+        console.error('User not logged in');
+        return null;
+    }
+
+    if (isLoading) {
+        return <LobbyDetailFallback />;
+    }
+
+    if (error || !lobby) {
+        return <ErrorFallback />;
+    }
+
     const handleJoinLobby = () => {
         if (!lobbyId || !loggedInUser?.id) return;
 
@@ -79,10 +96,21 @@ function LobbyDetailPageContent() {
                 },
             });
         } else {
-
             joinLobby({ playerId: loggedInUser.id, lobbyId }, {
                 onSuccess: () => {
                 },
+            });
+        }
+    };
+
+    const handleToggleReady = () => {
+        if (lobbyId && loggedInUser?.id) {
+            const newReadyState = !currentPlayer?.isReady;
+
+            toggleReady({
+                playerId: loggedInUser.id,
+                lobbyId,
+                ready: newReadyState
             });
         }
     };
@@ -98,27 +126,12 @@ function LobbyDetailPageContent() {
     };
 
     const handleStartGame = () => {
-        // TODO implement start game logic
-        console.log('Start game clicked');
+        if (lobbyId && loggedInUser?.id) {
+            handleToggleReady()
+
+            startGame({ playerId: loggedInUser.id, lobbyId });
+        }
     };
-
-    if (isLoading) {
-        return <LobbyDetailFallback />;
-    }
-
-    if (error || !lobby) {
-        return <ErrorFallback />;
-    }
-
-
-    //TODO in the backend lobbyplayers/readyplayers ophalen?
-    //const lobbyisReady = players.stream().allMatch(LobbyPlayer::isReady);
-
-    const isHost = loggedInUser?.id === lobby.host;
-    //const currentPlayer = lobby.players.find((p) => p.playerId === loggedInUser?.id);
-    const canStartGame = isHost && lobby.players.length >= 2 && lobby.state === 'WAITING';
-
-
 
     return (
         <Box sx={{ p: 4, maxWidth: 1200, mx: 'auto' }}>
@@ -173,7 +186,7 @@ function LobbyDetailPageContent() {
                                     </ListItemAvatar>
                                     <ListItemText
                                         primary={
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
                                                 <Typography variant="body1">
                                                     {player.userName}
                                                 </Typography>
@@ -182,6 +195,14 @@ function LobbyDetailPageContent() {
                                                 )}
                                                 {isPlayerHost && (
                                                     <Chip label="Host" size="small" color="warning" />
+                                                )}
+
+                                                {!isPlayerHost && (
+                                                    player.isReady ? (
+                                                        <Chip label="Ready" size="small" color="success" />
+                                                    ) : (
+                                                        <Chip label="Not Ready" size="small" variant="outlined" />
+                                                    )
                                                 )}
                                             </Box>
                                         }
@@ -243,19 +264,50 @@ function LobbyDetailPageContent() {
                     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                         {isPlayerInLobby ? (
                             <>
-                                {isHost && (
+                                {lobby.state === 'WAITING' ? (
+
+                                    <>
+                                        {isHost ? (
+                                            <Button
+                                                variant="contained"
+                                                color="success"
+                                                size="large"
+                                                startIcon={<PlayArrowIcon />}
+                                                onClick={handleStartGame}
+                                                disabled={!canStartGame}
+                                                fullWidth
+                                            >
+                                                {lobby.players.length < 2
+                                                    ? `Need ${2 - lobby.players.length} more player(s)`
+                                                    : !allNonHostPlayersReady
+                                                        ? 'Waiting for players to ready up...'
+                                                        : 'Start Game'}
+                                            </Button>
+                                        ) : (
+                                            <Button
+                                                variant="contained"
+                                                color={currentPlayer?.isReady ? 'secondary' : 'primary'}
+                                                size="large"
+                                                onClick={handleToggleReady}
+                                                fullWidth
+                                            >
+                                                {currentPlayer?.isReady ? 'Unready' : 'Ready Up'}
+                                            </Button>
+                                        )}
+                                    </>
+                                ) : lobby.state === 'IN_PROGRESS' ? (
+
                                     <Button
                                         variant="contained"
                                         color="primary"
                                         size="large"
                                         startIcon={<PlayArrowIcon />}
-                                        onClick={handleStartGame}
-                                        disabled={!canStartGame}
+                                        onClick={() => navigate(`/game/${lobbyId}`)}
                                         fullWidth
                                     >
-                                        {canStartGame ? 'Start Game' : `Need ${2 - lobby.players.length} more player(s)`}
+                                        View Game
                                     </Button>
-                                )}
+                                ) : null}
 
                                 <Button
                                     variant="outlined"

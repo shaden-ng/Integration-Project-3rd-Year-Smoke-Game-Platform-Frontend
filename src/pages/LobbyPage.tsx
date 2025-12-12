@@ -169,19 +169,21 @@ function LobbyPageContent() {
             ) : (
                 <Grid container spacing={3}>
                     {lobbies.map((lobby) => {
-                        const game = games.find(g => g.id === lobby.gameId)
+                        const game = games.find(g => g.id === lobby.gameId);
 
                         if (!game) {
                             return null;
                         }
 
                         return (
-                            <Box sx={{xs: 12, sm: 6, md: 4}}>
+                            <Grid key={lobby.id}>
                                 <LobbyCard game={game} lobby={lobby} onJoin={handleJoinLobby} />
-                            </Box>
+                            </Grid>
                         );
-                    })}
+                    })
+                    }
                 </Grid>
+
             )}
 
             <LobbyDialog
