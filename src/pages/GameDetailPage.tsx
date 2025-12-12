@@ -3,7 +3,7 @@ import {Suspense} from "react";
 import {Alert, Box} from "@mui/material";
 import {useParams} from "react-router";
 import {useGetGame} from "../hooks/useGames.ts";
-import {Typography, Button} from "@mui/material";
+import {Typography, Button, Tabs, Tab} from "@mui/material";
 import './gamedetailpage.scss'
 
 export function GameDetailPage() {
@@ -14,91 +14,175 @@ export function GameDetailPage() {
             </Suspense>
         </ErrorBoundary>
     );
-}
 
+    function GameDetailPageContent() {
+        const {gameId} = useParams<{ gameId: string }>();
+        const {game, isLoading} = useGetGame(gameId);
+        if (isLoading) return <GameDetailPageFallback/>
+        if (!game) return <p>Error</p>;
+        const isFree = game.price === 0;
 
-function GameDetailPageContent() {
-    const {gameId} = useParams<{ gameId: string }>();
-    const {game, isLoading} = useGetGame(gameId);
-    if (isLoading) return <GameDetailPageFallback/>
-    if (!game) return <p>Error</p>;
-    const isFree = game.price === 0;
+        return (
+            <Box sx={{maxWidth: 1200, mx: 'auto', p: 2}}>
+                <Box sx={{display: 'flex', gap: 2}}>
+                    {/* Left column - Hero image and details */}
+                    <Box sx={{flex: 1}}>
+                        <Box
+                            sx={{
+                                width: '100%',
+                                height: 400,
+                                backgroundColor: '#ccc',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                border: '1px solid #999',
+                                mb: 2
+                            }}
+                        >
+                            <img
+                                src={game.displayImage}
+                                alt={game.name}
+                                style={{
+                                    maxWidth: "100%",
+                                    maxHeight: "100%",
+                                    objectFit: "contain"
+                                }}
+                            />
+                        </Box>
 
-    return (
-        <div className="gamedetail-box">
-            <Box
-                sx={{
-                    width: 400,
-                    height: 300,
-                    borderRadius: 3,
-                    overflow: "hidden",
-                    flexShrink: 0,
-                    boxShadow: "0 6px 18px rgba(0,0,0,0.4)",
-                }}
-            >
-                <img
-                    src={game.displayImage}
-                    alt={game.name}
-                    style={{
-                        width: "100%", height: "100%", objectFit: "contain",
-                        backgroundColor: "#000"
-                    }}
-                />
-            </Box>
+                        <Typography variant="h4" fontWeight="bold" gutterBottom>
+                            {game.name}
+                        </Typography>
 
-            <Box
-                sx={{
-                    flex: 1,
-                    display: "flex",
-                    flexDirection: "column",
-                    justifyContent: "space-between",
-                }}
-            >
-                <Box>
-                    <Typography variant="h3" fontWeight="bold" gutterBottom>
-                        {game.name}
-                    </Typography>
+                        <Typography variant="body2" color="text.secondary" sx={{mb: 2}}>
+                            {game.description}
+                        </Typography>
 
-                    <Typography variant="body1" color="text.secondary" sx={{mb: 4}}>
-                        {game.description}
-                    </Typography>
+                        <Tabs value={0} sx={{borderBottom: 1, borderColor: 'divider', mb: 2}}>
+                            <Tab label="About"/>
+                            <Tab label="Achievements"/>
+                            <Tab label="Statistics"/>
+                            <Tab label="Reviews"/>
+                        </Tabs>
 
-                    <Typography variant="h6">
-                        Price: {isFree ? "Free" : `$${game.price}`}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        Players: {game.minPlayers} – {game.maxPlayers}
-                    </Typography>
+                        <Box sx={{border: '1px solid #ddd', p: 2, mb: 2}}>
+                            <Typography variant="h6" fontWeight="bold" gutterBottom>
+                                About This Game
+                            </Typography>
+                            <Typography variant="body2">
+                                {game.description}
+                            </Typography>
+                        </Box>
+
+                        <Box sx={{border: '1px solid #ddd', p: 2, mb: 2}}>
+                            <Typography variant="h6" fontWeight="bold" gutterBottom>
+                                Features
+                            </Typography>
+                            {/* TODO map actual game features */}
+                            <Typography variant="body2">✓ Play against AI with multiple difficulty levels</Typography>
+                            <Typography variant="body2">✓ Online multiplayer matchmaking</Typography>
+                            <Typography variant="body2">✓ 20+ achievements to unlock</Typography>
+                            <Typography variant="body2">✓ Track your win/loss statistics</Typography>
+                        </Box>
+
+                        <Box sx={{border: '1px solid #ddd', p: 2}}>
+                            <Typography variant="h6" fontWeight="bold" gutterBottom>
+                                System Requirements
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Modern web browser with JavaScript enabled
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">
+                                Stable internet connection for online play
+                            </Typography>
+                        </Box>
+                    </Box>
+
+                    <Box sx={{width: 280, flexShrink: 0}}>
+                        <Box
+                            sx={{
+                                width: '100%',
+                                height: 150,
+                                backgroundColor: '#ccc',
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                border: '1px solid #999',
+                                mb: 2
+                            }}
+                        >
+                            <img
+                                src={game.displayImage}
+                                alt={game.name}
+                                style={{
+                                    maxWidth: "100%",
+                                    maxHeight: "100%",
+                                    objectFit: "contain"
+                                }}
+                            />
+                        </Box>
+
+                        <Typography variant="h5" fontWeight="bold" textAlign="center" sx={{mb: 2}}>
+                            €{game.price.toFixed(2)}
+                        </Typography>
+
+                        <Button
+                            variant="contained"
+                            fullWidth
+                            size="large"
+                            sx={{mb: 1, backgroundColor: '#000', '&:hover': {backgroundColor: '#333'}}}
+                        >
+                            ADD TO CART
+                        </Button>
+
+                        <Box sx={{border: '1px solid #ddd', p: 2, mb: 2, backgroundColor: '#b2b4c3'}}>
+                            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
+                                Game Info:
+                            </Typography>
+                            <Typography variant="body2" color="text.secondary">Developer</Typography>
+                            <Typography variant="body2" fontWeight="bold" gutterBottom> Developers hier </Typography>
+
+                            <Typography variant="body2" color="text.secondary">Release Date</Typography>
+                            <Typography variant="body2" fontWeight="bold" gutterBottom> release date here</Typography>
+
+                            <Typography variant="body2" color="text.secondary">Players</Typography>
+                            <Typography variant="body2" fontWeight="bold" gutterBottom>
+                                {game.minPlayers} – {game.maxPlayers} players
+                            </Typography>
+                        </Box>
+
+                        <Box sx={{border: '1px solid #ddd', p: 2, textAlign: 'center'}}>
+                            <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
+                                Achievements
+                            </Typography>
+                            <Typography variant="h3" fontWeight="bold">23</Typography>
+                            <Typography variant="body2" color="text.secondary" gutterBottom>
+                                Total Achievements
+                            </Typography>
+                            <Button variant="outlined" fullWidth>
+                                VIEW ALL
+                            </Button>
+                        </Box>
+                    </Box>
                 </Box>
-                <Box sx={{mt: 4}}>
-
-                    {isFree ?
-                        <Button variant="contained" size="large" sx={{mr: 2}}>
-                           Add to Library
-                        </Button> :
-                        <Button variant="contained" size="large" sx={{mr: 2}}>
-                            Buy €{game.price}
-                        </Button>}
-                </Box>
             </Box>
+        );
+    }
 
-        </div>
-    );
-}
+    function GameDetailPageFallback() {
+        //TODO
+        return "";
+    }
 
-function GameDetailPageFallback() {
-    //TODO
-    return "";
-}
-
-function ErrorFallback() {
-    return (
-        <Box display="flex" justifyContent="center" p={4}>
-            <Alert severity="error">
-                <strong>Failed to load game detail page</strong>
-                <br/>
-                Please try again later.
-            </Alert>
-        </Box>
-    );
+    function ErrorFallback() {
+        return (
+            <Box display="flex" justifyContent="center" p={4}>
+                <Alert severity="error">
+                    <strong>Failed to load game detail page</strong>
+                    <br/>
+                    Please try again later.
+                </Alert>
+            </Box>
+        );
+    }
 }
