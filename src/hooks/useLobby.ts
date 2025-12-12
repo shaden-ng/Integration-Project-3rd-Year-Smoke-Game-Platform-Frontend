@@ -10,6 +10,15 @@ export function useAvailableLobbies(gameId?: string) {
     });
 }
 
+export function usePlayerLobbies(playerId: string | undefined) {
+    return useQuery({
+        queryKey: ['lobbies', 'player', playerId],
+        queryFn: () => lobbyService.getPlayerLobbies(playerId!),
+        enabled: !!playerId,
+        refetchInterval: 3000,
+    });
+}
+
 export function useLobbyDetails(lobbyId: string) {
     const { isLoading, isError, data: lobby } = useQuery({
         queryKey: ['lobbyDetails', lobbyId],

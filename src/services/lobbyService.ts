@@ -7,6 +7,15 @@ export async function getAvailableLobbies(gameId?: string): Promise<Lobby[]> {
     return data;
 }
 
+export async function getPlayerLobbies(playerId: string): Promise<Lobby[]> {
+    const { data } = await axios.get<Lobby[]>('/api/lobbies/player', {
+        headers: {
+            'X-Player-Id': playerId
+        }
+    });
+    return data;
+}
+
 export async function getLobbyDetails(lobbyId: string): Promise<Lobby> {
     const { data } = await axios.get<Lobby>(`/api/lobbies/${lobbyId}`);
     return data;
