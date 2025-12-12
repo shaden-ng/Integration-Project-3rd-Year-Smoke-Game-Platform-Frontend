@@ -1,15 +1,16 @@
 import {ErrorBoundary} from "react-error-boundary";
 import {Suspense} from "react";
 import {Alert, Box} from "@mui/material";
-import { useParams } from "react-router";
+import {useParams} from "react-router";
 import {useGetGame} from "../hooks/useGames.ts";
-import { Typography, Button } from "@mui/material";
+import {Typography, Button} from "@mui/material";
+import './gamedetailpage.scss'
 
 export function GameDetailPage() {
     return (
-        <ErrorBoundary fallback={<ErrorFallback />}>
-            <Suspense fallback={<GameDetailPageFallback />}>
-                <GameDetailPageContent />
+        <ErrorBoundary fallback={<ErrorFallback/>}>
+            <Suspense fallback={<GameDetailPageFallback/>}>
+                <GameDetailPageContent/>
             </Suspense>
         </ErrorBoundary>
     );
@@ -17,24 +18,14 @@ export function GameDetailPage() {
 
 
 function GameDetailPageContent() {
-    const { gameId } = useParams<{ gameId: string }>();
-    const { game, isLoading } = useGetGame(gameId);
-
-    if(isLoading) return <GameDetailPageFallback/>
-
+    const {gameId} = useParams<{ gameId: string }>();
+    const {game, isLoading} = useGetGame(gameId);
+    if (isLoading) return <GameDetailPageFallback/>
     if (!game) return <p>Error</p>;
-
     const isFree = game.price === 0;
 
     return (
-        <Box
-            sx={{
-                display: "flex",
-                flexDirection: { xs: "column", md: "row" },
-                gap: 4,
-                padding: 4,
-            }}
-        >
+        <div className="gamedetail-box">
             <Box
                 sx={{
                     width: 400,
@@ -48,7 +39,8 @@ function GameDetailPageContent() {
                 <img
                     src={game.displayImage}
                     alt={game.name}
-                    style={{ width: "100%", height: "100%", objectFit: "contain" ,
+                    style={{
+                        width: "100%", height: "100%", objectFit: "contain",
                         backgroundColor: "#000"
                     }}
                 />
@@ -67,7 +59,7 @@ function GameDetailPageContent() {
                         {game.name}
                     </Typography>
 
-                    <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+                    <Typography variant="body1" color="text.secondary" sx={{mb: 4}}>
                         {game.description}
                     </Typography>
 
@@ -78,18 +70,24 @@ function GameDetailPageContent() {
                         Players: {game.minPlayers} – {game.maxPlayers}
                     </Typography>
                 </Box>
+                <Box sx={{mt: 4}}>
 
-                <Box sx={{ mt: 4 }}>
-                    <Button variant="contained" size="large" sx={{ mr: 2 }}>
-                        {isFree ? "Add to Library" : `Buy €${game.price}`}
-                    </Button>
+                    {isFree ?
+                        <Button variant="contained" size="large" sx={{mr: 2}}>
+                           Add to Library
+                        </Button> :
+                        <Button variant="contained" size="large" sx={{mr: 2}}>
+                            Buy €{game.price}
+                        </Button>}
                 </Box>
             </Box>
-        </Box>
+
+        </div>
     );
 }
 
 function GameDetailPageFallback() {
+    //TODO
     return "";
 }
 
@@ -98,7 +96,7 @@ function ErrorFallback() {
         <Box display="flex" justifyContent="center" p={4}>
             <Alert severity="error">
                 <strong>Failed to load game detail page</strong>
-                <br />
+                <br/>
                 Please try again later.
             </Alert>
         </Box>
