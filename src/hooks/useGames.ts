@@ -1,6 +1,6 @@
 import type {Game} from "../model/Game.ts";
-import {getAllGames, getGame} from "../services/gameServices.ts";
-import {useSuspenseQuery} from "@tanstack/react-query";
+import {getAllGames, getGameById} from "../services/gameServices.ts";
+import {useQuery, useSuspenseQuery} from "@tanstack/react-query";
 
 export function useGetAllGames() {
     const {data: games} = useSuspenseQuery<Game[]>({
@@ -12,12 +12,17 @@ export function useGetAllGames() {
         games: games,
     };
 }
-export function useGetGame(id: string) {
-    const {data: game} = useSuspenseQuery<Game>({
-        queryKey: ["game", id],
-        queryFn: () => getGame(id)
-    })
+
+export function useGame(gameId: string | undefined) {
+    const { isLoading, isError, data: game } = useQuery({
+        queryKey: ['games', gameId],
+        queryFn: () => getGameById(gameId!),
+        enabled: !!gameId,
+    });
+
     return {
-        game: game
-    }
+        isLoading,
+        isError,
+        game,
+    };
 }

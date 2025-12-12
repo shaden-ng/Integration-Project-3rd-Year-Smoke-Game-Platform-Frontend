@@ -15,7 +15,6 @@ import { useState } from 'react';
 import type {Game} from "../../model/Game.ts";
 
 
-
 interface CreateLobbyDialogProps {
     open: boolean;
     onClose: () => void;

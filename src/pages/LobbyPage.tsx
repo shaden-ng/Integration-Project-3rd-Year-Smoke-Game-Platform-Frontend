@@ -7,8 +7,8 @@ import {
     Button,
     Skeleton,
     Typography,
-    Grid,
     Paper,
+    Grid,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import RefreshIcon from '@mui/icons-material/Refresh';
@@ -16,11 +16,13 @@ import {
     useAvailableLobbies,
     useCreateLobby,
     useJoinLobby,
+    useLeaveLobby,
 } from '../hooks/useLobby';
 import { usePlayerLibrary } from '../hooks/useLibrary';
 import { LobbyCard } from '../components/cards/LobbyCard';
 import {LobbyDialog} from "../components/dialogs/LobbyDialog.tsx";
 import {useSecurity} from "../hooks/useSecurity.ts";
+import {useGetAllGames} from "../hooks/useGames.ts";
 
 export function LobbyPage() {
     return (
@@ -31,16 +33,23 @@ export function LobbyPage() {
         </ErrorBoundary>
     );
 }
-
+//TODO I should make this a view
 function LobbyPageContent() {
     const navigate = useNavigate();
     const [createDialogOpen, setCreateDialogOpen] = useState(false);
 
     const { data: lobbies = [], isLoading, refetch } = useAvailableLobbies();
     const { data: libraryItems = [] } = usePlayerLibrary();
+    const { games } = useGetAllGames();
     const { mutate: createLobbyMutation } = useCreateLobby();
     const { mutate: joinLobby } = useJoinLobby();
+    const { mutate: leaveLobby } = useLeaveLobby();
     const {loggedInUser} = useSecurity();
+
+    if (!loggedInUser?.id) {
+        console.error('User not logged in');
+        return;
+    }
 
     const availableGames = libraryItems
         .filter(item => !item.isAvailable)
@@ -50,26 +59,61 @@ function LobbyPageContent() {
         }));
 
     const handleCreateLobby = (gameId: string) => {
-        if (!loggedInUser?.id) {
-            console.error('User not logged in');
-            return;
-        }
-        createLobbyMutation(
-            { playerId: loggedInUser?.id, gameId },
-            {
-                onSuccess: (lobby) => {
-                    navigate(`/lobby/${lobby.id}`);
-                },
-            }
-        );
-    };
+        if (!loggedInUser?.id) return;
 
+        const currentLobby = lobbies.find(lobby =>
+            lobby.players.some(player => player.playerId === loggedInUser.id)
+        );
+
+        if (currentLobby) {
+            leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
+                onSuccess: () => {
+                    createLobbyMutation(
+                        { playerId: loggedInUser.id, gameId },
+                        {
+                            onSuccess: (lobby) => {
+                                navigate(`/lobby/${lobby.id}`);
+                            },
+                        }
+                    );
+                },
+            });
+        } else {
+            createLobbyMutation(
+                { playerId: loggedInUser.id, gameId },
+                {
+                    onSuccess: (lobby) => {
+                        navigate(`/lobby/${lobby.id}`);
+                    },
+                }
+            );
+        }
+    };
     const handleJoinLobby = (lobbyId: string) => {
-        joinLobby(lobbyId, {
-            onSuccess: () => {
-                navigate(`/lobby/${lobbyId}`);
-            },
-        });
+        if (!loggedInUser?.id) return;
+
+        const currentLobby = lobbies.find(lobby =>
+            lobby.players.some(player => player.playerId === loggedInUser.id)
+        );
+
+        if (currentLobby && currentLobby.id !== lobbyId) {
+            leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
+                onSuccess: () => {
+
+                    joinLobby({ playerId: loggedInUser.id, lobbyId }, {
+                        onSuccess: () => {
+                            navigate(`/lobby/${lobbyId}`);
+                        },
+                    });
+                },
+            });
+        } else {
+            joinLobby({ playerId: loggedInUser.id, lobbyId }, {
+                onSuccess: () => {
+                    navigate(`/lobby/${lobbyId}`);
+                },
+            });
+        }
     };
 
     if (isLoading) {
@@ -124,11 +168,19 @@ function LobbyPageContent() {
                 </Paper>
             ) : (
                 <Grid container spacing={3}>
-                    {lobbies.map((lobby) => (
-                        <Box sx={{xs: 12, sm: 6, md: 4}}>
-                            <LobbyCard lobby={lobby} onJoin={handleJoinLobby} />
-                        </Box>
-                    ))}
+                    {lobbies.map((lobby) => {
+                        const game = games.find(g => g.id === lobby.gameId)
+
+                        if (!game) {
+                            return null;
+                        }
+
+                        return (
+                            <Box sx={{xs: 12, sm: 6, md: 4}}>
+                                <LobbyCard game={game} lobby={lobby} onJoin={handleJoinLobby} />
+                            </Box>
+                        );
+                    })}
                 </Grid>
             )}
 
