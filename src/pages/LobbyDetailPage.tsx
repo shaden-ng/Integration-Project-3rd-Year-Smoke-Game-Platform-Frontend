@@ -22,7 +22,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
 import { useLeaveLobby, useJoinLobby, useAvailableLobbies } from '../hooks/useLobby';
 import * as lobbyService from '../services/lobbyService';
-import {useGame} from "../hooks/useGames.ts";
+import {useGetGame} from "../hooks/useGames.ts";
 
 export function LobbyDetailPage() {
     return (
@@ -55,7 +55,7 @@ function LobbyDetailPageContent() {
     }
 
 
-    const { game } = useGame(lobby?.gameId);
+    const { game } = useGetGame(lobby?.gameId);
 
     const isPlayerInLobby = lobby?.players.some(
         (p) => p.playerId === loggedInUser?.id
