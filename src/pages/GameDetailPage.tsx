@@ -25,7 +25,6 @@ export function GameDetailPage() {
         return (
             <Box sx={{maxWidth: 1200, mx: 'auto', p: 2}}>
                 <Box sx={{display: 'flex', gap: 2}}>
-                    {/* Left column - Hero image and details */}
                     <Box sx={{flex: 1}}>
                         <Box
                             sx={{
@@ -143,7 +142,7 @@ export function GameDetailPage() {
                             <Typography variant="body2" fontWeight="bold" gutterBottom> Developers hier </Typography>
 
                             <Typography variant="body2" color="text.secondary">Release Date</Typography>
-                            <Typography variant="body2" fontWeight="bold" gutterBottom> release date here</Typography>
+                            <Typography variant="body2" fontWeight="bold" gutterBottom> Release date here</Typography>
 
                             <Typography variant="body2" color="text.secondary">Players</Typography>
                             <Typography variant="body2" fontWeight="bold" gutterBottom>
