@@ -1,6 +1,6 @@
 import {ErrorBoundary} from "react-error-boundary";
 import {Suspense} from "react";
-import {Alert, Box, Card, CardContent, CardMedia} from "@mui/material";
+import {Alert, Box} from "@mui/material";
 import { useParams } from "react-router";
 import {useGetGame} from "../hooks/useGames.ts";
 import { Typography, Button } from "@mui/material";
@@ -27,44 +27,65 @@ function GameDetailPageContent() {
     const isFree = game.price === 0;
 
     return (
-        <Card
+        <Box
             sx={{
                 display: "flex",
-                alignItems: "center",
-                padding: 2,
-                borderRadius: 2,
-                boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
-                maxWidth: 700,
-                gap: 2,
+                flexDirection: { xs: "column", md: "row" },
+                gap: 4,
+                padding: 4,
             }}
         >
-            {/* Left side: image + text */}
-            <Box sx={{ display: "flex", flex: 1, gap: 2 }}>
-                <CardMedia
-                    component="img"
-                    image={game.banner}
+            <Box
+                sx={{
+                    width: 400,
+                    height: 300,
+                    borderRadius: 3,
+                    overflow: "hidden",
+                    flexShrink: 0,
+                    boxShadow: "0 6px 18px rgba(0,0,0,0.4)",
+                }}
+            >
+                <img
+                    src={game.displayImage}
                     alt={game.name}
-                    sx={{ width: 140, height: 140, borderRadius: 1, objectFit: "cover" }}
+                    style={{ width: "100%", height: "100%", objectFit: "contain" ,
+                        backgroundColor: "#000"
+                    }}
                 />
-                <CardContent sx={{ padding: 0 }}>
-                    <Typography variant="h6" fontWeight="bold">
-                        {game.name}
-                    </Typography>
-                    <Typography variant="body2" color="text.secondary">
-                        {game.description}
-                    </Typography>
-                </CardContent>
             </Box>
 
-            {/* Right side: add to cart button */}
-            <Box>
-                <Button
-                    variant="contained"
-                >
-                    {game.price === 0 ? "Add to Library" : `Buy $${game.price}`}
-                </Button>
+            <Box
+                sx={{
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
+                    justifyContent: "space-between",
+                }}
+            >
+                <Box>
+                    <Typography variant="h3" fontWeight="bold" gutterBottom>
+                        {game.name}
+                    </Typography>
+
+                    <Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
+                        {game.description}
+                    </Typography>
+
+                    <Typography variant="h6">
+                        Price: {isFree ? "Free" : `$${game.price}`}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                        Players: {game.minPlayers} – {game.maxPlayers}
+                    </Typography>
+                </Box>
+
+                <Box sx={{ mt: 4 }}>
+                    <Button variant="contained" size="large" sx={{ mr: 2 }}>
+                        {isFree ? "Add to Library" : `Buy €${game.price}`}
+                    </Button>
+                </Box>
             </Box>
-        </Card>
+        </Box>
     );
 }
 
