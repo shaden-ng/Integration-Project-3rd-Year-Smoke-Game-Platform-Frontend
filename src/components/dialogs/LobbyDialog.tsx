@@ -12,7 +12,11 @@ import {
     Box,
 } from '@mui/material';
 import { useState } from 'react';
-import type {Game} from "../../model/Game.ts";
+
+interface Game {
+    id: string;
+    name: string;
+}
 
 
 interface CreateLobbyDialogProps {
