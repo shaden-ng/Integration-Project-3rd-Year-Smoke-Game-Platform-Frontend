@@ -16,6 +16,7 @@ import {LobbyDetailPage} from "./pages/LobbyDetailPage.tsx";
 import {darkThemeOptions, lightThemeOptions} from "./components/theme.ts";
 import {MenuBar} from "./components/bars/MenuBar.tsx";
 import {LibraryPage} from "./pages/LibraryPage.tsx";
+import { GameDetailPage } from "./pages/GameDetailPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -61,6 +62,7 @@ function AppContent() {
                     <img src="/src/assets/images/errorImage.png" alt="Something Went Wrong"
                          style={{maxHeight: 800, marginLeft: 200}}/>
                 </Box>}/>
+                <Route path="/library/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
             </Routes>
         </div>
     );

@@ -63,11 +63,11 @@ export const darkThemeOptions: ThemeOptions = {
         mode: "dark",
         primary: {main: "#26a69a"},
         secondary: {main: "#006064"},
-        background: {default: "#0e0e0f"}, // true dark background
+        background: {default: "#0e0e0f"},
         error: {main: "#cf6679"},
         warning: {main: "#d69e5e"},
         info: {main: "#64b5f6"},
         success: {main: "#81c784"},
     },
-    typography: lightThemeOptions.typography, // reuse your fonts
+    typography: lightThemeOptions.typography,
 };

@@ -3,12 +3,15 @@ import {Button, Card, CardActions, CardContent, CardMedia, Typography, Box} from
 
 interface GameProps {
     game: Game;
+    onClick: () => void;
 }
 
-export function GameView({game}: GameProps) {
+export function GameView({game, onClick}: GameProps) {
 
     return (
-        <Card sx={{
+        <Card
+            onClick={onClick}
+            sx={{
             maxWidth: 400,
             boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2)",
             borderRadius: 2,
@@ -16,6 +19,7 @@ export function GameView({game}: GameProps) {
             "&:hover": {
                 transform: "translateY(-4px)",
                 boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
+                cursor: "pointer",
             },
         }}>
             <CardMedia

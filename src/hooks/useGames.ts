@@ -13,7 +13,7 @@ export function useGetAllGames() {
     };
 }
 
-export function useGame(gameId: string | undefined) {
+export function useGetGame(gameId: string | undefined) {
     const { isLoading, isError, data: game } = useQuery({
         queryKey: ['games', gameId],
         queryFn: () => getGameById(gameId!),
