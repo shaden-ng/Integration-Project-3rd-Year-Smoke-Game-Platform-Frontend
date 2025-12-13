@@ -213,7 +213,7 @@ export function LibraryGameCardPopover({
                         variant="outlined"
                         onClick={(e) => {
                             e.stopPropagation();
-                            navigate(`/library/game/${item.id}`);
+                            navigate(`/store/game/${item.gameId}`);
                         }}
                         fullWidth
                         sx={{
