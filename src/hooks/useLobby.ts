@@ -90,3 +90,12 @@ export function useStartGame() {
         },
     });
 }
+
+export function useLobbyMatch(lobbyId?: string) {
+    return useQuery({
+        queryKey: ['lobby', lobbyId, 'match'],
+        queryFn: () => lobbyService.getLobbyMatch(lobbyId!),
+        enabled: !!lobbyId,
+        refetchInterval: 2000,
+     });
+}//TODO

@@ -70,7 +70,8 @@ function GamePageContent() {
     }
 
     const isHost = loggedInUser?.id === lobby.host;
-    const gameUrl = `http://localhost:5174/?lobbyId=${lobbyId}`;
+    //const gameUrl = `http://localhost:5174/?lobbyId=${lobbyId}`;
+    const gameUrl = `http://localhost:5174`;
 
     return (
         <Box sx={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
@@ -110,7 +111,6 @@ function GamePageContent() {
                 </Box>
             </Box>
 
-            {/* Players Sidebar */}
             <Paper
                 sx={{
                     width: 320,

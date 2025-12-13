@@ -1,5 +1,6 @@
 import axios from 'axios';
 import type { Lobby } from '../model/Lobby';
+import type {Match} from "../model/Match.ts";
 
 export async function getAvailableLobbies(gameId?: string): Promise<Lobby[]> {
     const params = gameId ? { gameId } : {};
@@ -78,6 +79,11 @@ export async function startGame(playerId: string, lobbyId: string): Promise<Lobb
             }
         }
     );
+    return data;
+}
+
+export async function getLobbyMatch(lobbyId: string): Promise<Match> {
+    const { data } = await axios.get<Match>(`/api/lobbies/${lobbyId}/match`);
     return data;
 }
 

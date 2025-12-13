@@ -76,8 +76,8 @@ function LibraryPageContent() {
         //TODO maybe we need these attributes later
         multiplayer: libraryItems.filter(i => i.isMultiplayer).length,
         singleplayer: libraryItems.filter(i => !i.isMultiplayer).length,
-        available: libraryItems.filter(i => !i.isAvailable).length,
-        unavailable: libraryItems.filter(i => i.isAvailable).length,
+        available: libraryItems.filter(i => i.isAvailable).length,
+        unavailable: libraryItems.filter(i => !i.isAvailable).length,
 
     }), [libraryItems]);
 
