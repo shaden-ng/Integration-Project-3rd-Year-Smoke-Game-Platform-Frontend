@@ -21,7 +21,6 @@ interface LibraryGameCardPopoverProps {
     anchorEl: HTMLElement | null;
     onClose: () => void;
     onToggleFavourite: (itemId: string) => void;
-    onClick: () => void;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
 }
@@ -32,16 +31,15 @@ export function LibraryGameCardPopover({
     anchorEl,
     onClose,
     onToggleFavourite,
-    onClick,
     onMouseEnter,
     onMouseLeave,
 }: LibraryGameCardPopoverProps) {
+    const navigate = useNavigate();
 
     const screenshots = item.screenshots && item.screenshots.length > 0
         ? item.screenshots
         : ["https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"];
 
-    const navigate = useNavigate();
 
     return (
         <Popover
@@ -215,8 +213,7 @@ export function LibraryGameCardPopover({
                         variant="outlined"
                         onClick={(e) => {
                             e.stopPropagation();
-                            onClose();
-                            onClick();
+                            navigate(`/library/game/${item.id}`);
                         }}
                         fullWidth
                         sx={{

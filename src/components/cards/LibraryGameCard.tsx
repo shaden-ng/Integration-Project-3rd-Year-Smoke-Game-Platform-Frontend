@@ -7,17 +7,16 @@ import {
 } from "@mui/material";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import { useState, useRef } from "react";
+import {useState, useRef} from "react";
 import type { LibraryItem } from "../../model/LibraryItem.ts";
 import { LibraryGameCardPopover } from "../dialogs/LibraryGameCardPopover.tsx";
 
 interface LibraryGameCardProps {
     item: LibraryItem;
     onToggleFavourite: (itemId: string) => void;
-    onClick: () => void;
 }
 
-export function LibraryGameCard({ item, onToggleFavourite, onClick }: LibraryGameCardProps) {
+export function LibraryGameCard({ item, onToggleFavourite }: LibraryGameCardProps) {
     const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const cardRef = useRef<HTMLDivElement>(null);
     const hoverTimerRef = useRef<number | null>(null);
@@ -93,7 +92,6 @@ export function LibraryGameCard({ item, onToggleFavourite, onClick }: LibraryGam
                         boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
                     },
                 }}
-                onClick={onClick}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >
@@ -154,7 +152,6 @@ export function LibraryGameCard({ item, onToggleFavourite, onClick }: LibraryGam
                 anchorEl={anchorEl}
                 onClose={handleClose}
                 onToggleFavourite={onToggleFavourite}
-                onClick={onClick}
                 onMouseEnter={handlePopoverMouseEnter}
                 onMouseLeave={handlePopoverMouseLeave}
             />
