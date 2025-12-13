@@ -119,6 +119,7 @@ function LibraryPageContent() {
                                 key={item.id}
                                 item={item}
                                 onToggleFavourite={toggleFavourite}
+                                onClick={() => {}}
                             />
                         ))}
                     </Box>
