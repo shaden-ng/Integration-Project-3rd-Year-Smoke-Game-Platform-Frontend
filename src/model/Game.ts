@@ -6,6 +6,11 @@ export type Game = {
     price: number;
     minPlayers: number;
     maxPlayers: number;
+    bannerImage?: string;
     displayImage?: string;
     screenshots?: string[];
+    requirements: string[];
+    features: string[];
+    developer: string;
+    releaseDate: string;
 }

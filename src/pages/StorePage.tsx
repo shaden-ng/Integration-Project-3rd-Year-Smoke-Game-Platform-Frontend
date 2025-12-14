@@ -28,7 +28,7 @@ function StorePageContent() {
     //     navigate("/lobby")
     // }
     const handleGameClick = (gameId: string) => {
-        navigate(`/library/game/${gameId}`);
+        navigate(`/store/game/${gameId}`);
     };
 
     return (
