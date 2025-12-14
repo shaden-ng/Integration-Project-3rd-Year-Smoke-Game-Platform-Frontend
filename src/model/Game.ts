@@ -11,4 +11,6 @@ export type Game = {
     screenshots?: string[];
     requirements: string[];
     features: string[];
+    developer: string;
+    releaseDate: string;
 }

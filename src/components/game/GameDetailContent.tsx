@@ -1,4 +1,4 @@
-import {useParams} from "react-router";
+import {useNavigate, useParams} from "react-router";
 import {useGetGame} from "../../hooks/useGames.ts";
 import {usePlayerLibrary} from "../../hooks/useLibrary.ts";
 import {useMemo} from "react";
@@ -8,8 +8,8 @@ import './gamedetailpage.scss'
 import { styles } from './gameDetailPageStyles';
 
 export function GameDetailPageContent() {
+    const navigate = useNavigate();
     const {gameId} = useParams<{ gameId: string }>();
-
     const {game, isLoading: isGameLoading} = useGetGame(gameId);
     const {data: libraryItems = [], isLoading: isLibraryLoading} = usePlayerLibrary();
 
@@ -26,7 +26,16 @@ export function GameDetailPageContent() {
          addGameMutation.mutate(game.id);
      };
      */
-
+    const handleButtonClick = () => {
+        if (isInLibrary) {
+            // Navigate to player's library
+            navigate('/library');
+        } else {
+            // Add to basket logic
+            console.log('Add to basket clicked');
+            // TODO: integrate your add-to-library or add-to-cart mutation
+        }
+    };
     if (isGameLoading || isLibraryLoading) return <GameDetailPageFallback/>;
     if (!game) return <p>Error loading game</p>;
 
@@ -106,10 +115,10 @@ export function GameDetailPageContent() {
                         variant="contained"
                         fullWidth
                         size="large"
-                        disabled={isInLibrary}
+                        onClick={handleButtonClick}
                         sx={styles.priceButton(isInLibrary)}
                     >
-                        {isInLibrary ? 'ADDED TO LIBRARY' : 'ADD TO BASKET'}
+                        {isInLibrary ? 'IN LIBRARY' : 'ADD TO BASKET'}
                     </Button>
 
                     <Box sx={styles.infoBox}>
@@ -117,9 +126,15 @@ export function GameDetailPageContent() {
                             Game Info:
                         </Typography>
                         <Typography variant="body2" color="text.secondary">Developer</Typography>
-                        <Typography variant="body2" fontWeight="bold" gutterBottom>Developers hier</Typography>
+                        <Typography variant="body2" fontWeight="bold" gutterBottom>{game.developer}</Typography>
                         <Typography variant="body2" color="text.secondary">Release Date</Typography>
-                        <Typography variant="body2" fontWeight="bold" gutterBottom>Release date here</Typography>
+                        <Typography variant="body2" fontWeight="bold" gutterBottom>
+                            {new Date(game.releaseDate).toLocaleDateString('en-US', {
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric'
+                            })}
+                        </Typography>
                         <Typography variant="body2" color="text.secondary">Players</Typography>
                         <Typography variant="body2" fontWeight="bold" gutterBottom>
                             {game.minPlayers} – {game.maxPlayers} players
