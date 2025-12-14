@@ -4,7 +4,8 @@ export type Game = {
     description: string;
     url: string;
     price: number;
-    banner: string;
     minPlayers: number;
     maxPlayers: number;
+    displayImage?: string;
+    screenshots?: string[];
 }

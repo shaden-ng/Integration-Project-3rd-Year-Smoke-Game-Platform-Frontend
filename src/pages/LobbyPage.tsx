@@ -50,7 +50,7 @@ function LobbyPageContent() {
         console.error('User not logged in');
         return;
     }
-
+    //TODO mag dit?
     const availableGames = libraryItems
         .filter(item => !item.isAvailable)
         .map(item => ({
