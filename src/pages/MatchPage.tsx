@@ -7,16 +7,8 @@ import {
     Button,
     Skeleton,
     Typography,
-    Paper,
-    List,
-    ListItem,
-    ListItemAvatar,
-    ListItemText,
-    Avatar,
-    Chip,
-    Divider,
 } from '@mui/material';
-import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import { MatchView } from '../components/views/MatchView';
 import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
 import { useLeaveLobby } from '../hooks/useLobby';
@@ -55,7 +47,7 @@ function MatchPageContent() {
 
     const { game, isLoading: gameLoading } = useGetGame(lobby?.gameId);
 
-    const handleLeaveGame = () => {
+    const handleLeaveMatch = () => {
         if (lobbyId && loggedInUser?.id) {
             leaveLobby(
                 { playerId: loggedInUser.id, lobbyId },
@@ -72,129 +64,23 @@ function MatchPageContent() {
         return <MatchPageFallback />;
     }
 
-    if (lobbyError || !lobby || !game || !match) {
+    if (lobbyError || !lobby || !game || !match || !lobbyId) {
         return <ErrorFallback />;
     }
 
     const isHost = loggedInUser?.id === lobby.host;
-
     const gameUrl = `http://localhost:5174/?gameInstanceId=${match.gameInstanceId}`;
 
     return (
-        <Box sx={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
-
-            <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 2 }}>
-                <Box sx={{ mb: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Typography variant="h5" sx={{ fontWeight: 600 }}>
-                        {game.name}
-                    </Typography>
-                    <Box sx={{ display: 'flex', gap: 1 }}>
-                        <Chip
-                            label={`Match: ${match.status}`}
-                            color={match.status === 'IN_PROGRESS' ? 'success' : match.status === 'FINISHED' ? 'default' : 'warning'}
-                        />
-                    </Box>
-                </Box>
-
-                <Typography variant="caption" color="text.secondary" sx={{ mb: 1 }}>
-                    Match Time: {Math.floor(match.playTimeInSeconds / 60)}m {match.playTimeInSeconds % 60}s
-                </Typography>
-
-                <Box
-                    sx={{
-                        flex: 1,
-                        border: '2px solid',
-                        borderColor: 'divider',
-                        borderRadius: 2,
-                        overflow: 'hidden',
-                        bgcolor: 'background.paper',
-                    }}
-                >
-                    <iframe
-                        src={gameUrl}
-                        title={game.name}
-                        style={{
-                            width: '100%',
-                            height: '100%',
-                            border: 'none',
-                        }}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                    />
-                </Box>
-            </Box>
-
-            <Paper
-                sx={{
-                    width: 320,
-                    display: 'flex',
-                    flexDirection: 'column',
-                    borderLeft: 1,
-                    borderColor: 'divider',
-                }}
-            >
-                <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
-                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                        Players ({lobby.players.length}/{game.maxPlayers})
-                    </Typography>
-                    {isHost && (
-                        <Chip label="You're the host" color="primary" size="small" sx={{ mt: 1 }} />
-                    )}
-                </Box>
-
-                <List sx={{ flex: 1, overflow: 'auto', p: 2 }}>
-                    {lobby.players.map((player) => {
-                        const isCurrentPlayer = player.playerId === loggedInUser?.id;
-                        const isPlayerHost = player.playerId === lobby.host;
-
-                        return (
-                            <ListItem
-                                key={player.playerId}
-                                sx={{
-                                    bgcolor: isCurrentPlayer ? 'action.selected' : 'transparent',
-                                    borderRadius: 1,
-                                    mb: 1,
-                                }}
-                            >
-                                <ListItemAvatar>
-                                    <Avatar alt={player.userName} src={player.profilePicture} />
-                                </ListItemAvatar>
-                                <ListItemText
-                                    primary={
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                            <Typography variant="body2">
-                                                {player.userName}
-                                            </Typography>
-                                            {isCurrentPlayer && (
-                                                <Chip label="You" size="small" color="info" />
-                                            )}
-                                            {isPlayerHost && (
-                                                <Chip label="Host" size="small" color="warning" />
-                                            )}
-                                        </Box>
-                                    }
-                                />
-                            </ListItem>
-                        );
-                    })}
-                </List>
-
-                <Divider />
-
-                <Box sx={{ p: 2 }}>
-                    <Button
-                        variant="outlined"
-                        color="error"
-                        size="large"
-                        startIcon={<ExitToAppIcon />}
-                        onClick={handleLeaveGame}
-                        fullWidth
-                    >
-                        Leave Match
-                    </Button>
-                </Box>
-            </Paper>
-        </Box>
+        <MatchView
+            lobby={lobby}
+            game={game}
+            match={match}
+            currentUserId={loggedInUser?.id || ''}
+            isHost={isHost}
+            gameUrl={gameUrl}
+            onLeaveMatch={handleLeaveMatch}
+        />
     );
 }
 

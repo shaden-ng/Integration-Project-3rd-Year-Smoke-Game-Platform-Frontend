@@ -7,22 +7,13 @@ import {
     Button,
     Skeleton,
     Typography,
-    Paper,
-    List,
-    ListItem,
-    ListItemAvatar,
-    ListItemText,
-    Avatar,
-    Chip,
-    Divider,
 } from '@mui/material';
-import ExitToAppIcon from '@mui/icons-material/ExitToApp';
-import PlayArrowIcon from '@mui/icons-material/PlayArrow';
+import { LobbyDetailView } from '../components/views/LobbyDetailView';
 import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
 import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame } from '../hooks/useLobby';
 import * as lobbyService from '../services/lobbyService';
-import {useGetGame} from "../hooks/useGames.ts";
+import { useGetGame } from "../hooks/useGames.ts";
 
 export function LobbyDetailPage() {
     return (
@@ -55,7 +46,6 @@ function LobbyDetailPageContent() {
     const { game } = useGetGame(lobby?.gameId);
 
     const currentPlayer = lobby?.players.find((p) => p.playerId === loggedInUser?.id);
-    //bolean
     const isPlayerInLobby = !!currentPlayer;
     const isHost = loggedInUser?.id === lobby?.host;
     const allNonHostPlayersReady = lobby?.players.filter(p => p.playerId !== lobby.host).every(p => p.isReady) ?? false;
@@ -76,7 +66,7 @@ function LobbyDetailPageContent() {
         return <LobbyDetailFallback />;
     }
 
-    if (error || !lobby) {
+    if (error || !lobby || !game) {
         return <ErrorFallback />;
     }
 
@@ -90,24 +80,17 @@ function LobbyDetailPageContent() {
         if (currentLobby && currentLobby.id !== lobbyId) {
             leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
                 onSuccess: () => {
-                    joinLobby({ playerId: loggedInUser.id, lobbyId }, {
-                        onSuccess: () => {
-                        },
-                    });
+                    joinLobby({ playerId: loggedInUser.id, lobbyId });
                 },
             });
         } else {
-            joinLobby({ playerId: loggedInUser.id, lobbyId }, {
-                onSuccess: () => {
-                },
-            });
+            joinLobby({ playerId: loggedInUser.id, lobbyId });
         }
     };
 
     const handleToggleReady = () => {
         if (lobbyId && loggedInUser?.id) {
             const newReadyState = !currentPlayer?.isReady;
-
             toggleReady({
                 playerId: loggedInUser.id,
                 lobbyId,
@@ -128,215 +111,30 @@ function LobbyDetailPageContent() {
 
     const handleStartGame = () => {
         if (lobbyId && loggedInUser?.id) {
-            handleToggleReady()
-
+            handleToggleReady();
             startGame({ playerId: loggedInUser.id, lobbyId });
         }
     };
 
+    const handleViewGame = () => {
+        navigate(`/match/${lobbyId}`);
+    };
+
     return (
-        <Box sx={{ p: 4, maxWidth: 1200, mx: 'auto' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4 }}>
-                <Box>
-                    <Typography variant="h4" component="h1" sx={{ fontWeight: 600, mb: 1 }}>
-                        {game?.name}
-                    </Typography>
-                    <Typography variant="body1" color="text.secondary">
-                        Lobby ID: {lobby.id.substring(0, 8)}...
-                    </Typography>
-                </Box>
-                <Chip
-                    label={lobby.state}
-                    color={lobby.state === 'WAITING' ? 'success' : lobby.state === 'IN_PROGRESS' ? 'warning' : 'default'}
-                    sx={{ fontSize: '1rem', px: 2, py: 2.5 }}
-                />
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-                <Paper sx={{ flex: 1, minWidth: 300, p: 3 }}>
-                    <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 2 }}>
-                        <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                            Players ({lobby.players.length}/{game?.maxPlayers})
-                        </Typography>
-                        {isHost && (
-                            <Chip label="You're the host" color="primary" size="small" />
-                        )}
-                    </Box>
-
-                    <Divider sx={{ mb: 2 }} />
-
-                    <List>
-                        {lobby.players.map((player, index) => {
-                            const isCurrentPlayer = player.playerId === loggedInUser?.id;
-                            const isPlayerHost = player.playerId === lobby.host;
-
-                            return (
-                                <ListItem
-                                    key={player.playerId}
-                                    sx={{
-                                        bgcolor: isCurrentPlayer ? 'action.selected' : 'transparent',
-                                        borderRadius: 1,
-                                        mb: 1,
-                                    }}
-                                >
-                                    <ListItemAvatar>
-                                        <Avatar
-                                            alt={player.userName}
-                                            src={player.profilePicture}
-                                        />
-                                    </ListItemAvatar>
-                                    <ListItemText
-                                        primary={
-                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-                                                <Typography variant="body1">
-                                                    {player.userName}
-                                                </Typography>
-                                                {isCurrentPlayer && (
-                                                    <Chip label="You" size="small" color="info" />
-                                                )}
-                                                {isPlayerHost && (
-                                                    <Chip label="Host" size="small" color="warning" />
-                                                )}
-
-                                                {!isPlayerHost && (
-                                                    player.isReady ? (
-                                                        <Chip label="Ready" size="small" color="success" />
-                                                    ) : (
-                                                        <Chip label="Not Ready" size="small" variant="outlined" />
-                                                    )
-                                                )}
-                                            </Box>
-                                        }
-                                        secondary={`Joined ${index === 0 ? 'first' : `${index + 1}${index === 1 ? 'nd' : index === 2 ? 'rd' : 'th'}`}`}
-                                    />
-                                </ListItem>
-                            );
-                        })}
-                    </List>
-
-                    {lobby.players.length < game?.maxPlayers! && (
-                        <Typography variant="body2" color="text.secondary" sx={{ mt: 2, textAlign: 'center' }}>
-                            Waiting for {game?.maxPlayers! - lobby.players.length} more player(s)...
-                        </Typography>
-                    )}
-                </Paper>
-
-                <Paper sx={{ flex: 1, minWidth: 300, p: 3 }}>
-                    <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
-                        Lobby Info
-                    </Typography>
-
-                    <Divider sx={{ mb: 2 }} />
-
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        <Box>
-                            <Typography variant="caption" color="text.secondary">
-                                Game
-                            </Typography>
-                            <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                {game?.name}
-                            </Typography>
-                        </Box>
-
-                        <Box>
-                            <Typography variant="caption" color="text.secondary">
-                                Status
-                            </Typography>
-                            <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                {lobby.state === 'WAITING' && 'Waiting for players'}
-                                {lobby.state === 'READY' && 'Ready to start'}
-                                {lobby.state === 'IN_PROGRESS' && 'Game in progress'}
-                                {lobby.state === 'FINISHED' && 'Game finished'}
-                            </Typography>
-                        </Box>
-
-                        <Box>
-                            <Typography variant="caption" color="text.secondary">
-                                Host
-                            </Typography>
-                            <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                {lobby.players.find((p) => p.playerId === lobby.host)?.userName}
-                            </Typography>
-                        </Box>
-                    </Box>
-
-                    <Divider sx={{ my: 3 }} />
-
-                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                        {isPlayerInLobby ? (
-                            <>
-                                {lobby.state === 'WAITING' ? (
-
-                                    <>
-                                        {isHost ? (
-                                            <Button
-                                                variant="contained"
-                                                color="success"
-                                                size="large"
-                                                startIcon={<PlayArrowIcon />}
-                                                onClick={handleStartGame}
-                                                disabled={!canStartGame}
-                                                fullWidth
-                                            >
-                                                {lobby.players.length < 2
-                                                    ? `Need ${2 - lobby.players.length} more player(s)`
-                                                    : !allNonHostPlayersReady
-                                                        ? 'Waiting for players to ready up...'
-                                                        : 'Start Game'}
-                                            </Button>
-                                        ) : (
-                                            <Button
-                                                variant="contained"
-                                                color={currentPlayer?.isReady ? 'secondary' : 'primary'}
-                                                size="large"
-                                                onClick={handleToggleReady}
-                                                fullWidth
-                                            >
-                                                {currentPlayer?.isReady ? 'Unready' : 'Ready Up'}
-                                            </Button>
-                                        )}
-                                    </>
-                                ) : lobby.state === 'IN_PROGRESS' ? (
-
-                                    <Button
-                                        variant="contained"
-                                        color="primary"
-                                        size="large"
-                                        startIcon={<PlayArrowIcon />}
-                                        onClick={() => navigate(`/match/${lobbyId}`)}
-                                        fullWidth
-                                    >
-                                        View Game
-                                    </Button>
-                                ) : null}
-
-                                <Button
-                                    variant="outlined"
-                                    color="error"
-                                    size="large"
-                                    startIcon={<ExitToAppIcon />}
-                                    onClick={handleLeaveLobby}
-                                    fullWidth
-                                >
-                                    Leave Lobby
-                                </Button>
-                            </>
-                        ) : (
-                            <Button
-                                variant="contained"
-                                color="primary"
-                                size="large"
-                                onClick={handleJoinLobby}
-                                disabled={lobby.players.length >= (game?.maxPlayers ?? 0)}
-                                fullWidth
-                            >
-                                {lobby.players.length >= (game?.maxPlayers ?? 0) ? 'Lobby Full' : 'Join Lobby'}
-                            </Button>
-                        )}
-                    </Box>
-                </Paper>
-            </Box>
-        </Box>
+        <LobbyDetailView
+            lobby={lobby}
+            game={game}
+            currentUserId={loggedInUser.id}
+            isPlayerInLobby={isPlayerInLobby}
+            isHost={isHost}
+            canStartGame={canStartGame}
+            currentPlayerReady={currentPlayer?.isReady ?? false}
+            onJoinLobby={handleJoinLobby}
+            onLeaveLobby={handleLeaveLobby}
+            onToggleReady={handleToggleReady}
+            onStartGame={handleStartGame}
+            onViewGame={handleViewGame}
+        />
     );
 }
 
