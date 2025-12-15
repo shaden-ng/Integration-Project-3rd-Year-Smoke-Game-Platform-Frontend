@@ -43,8 +43,8 @@ export function LibraryView() {
                 const matchesUnplayed = !filters.unplayed || item.playTime === 0;
                 const matchesMultiplayer = !filters.multiplayer || item.isMultiplayer;
                 const matchesSingleplayer = !filters.singleplayer || !item.isMultiplayer;
-                const matchesAvailable = !filters.available || item.isAvailable;
-                const matchesUnavailable = !filters.unavailable || !item.isAvailable;
+                const matchesAvailable = !filters.available || !item.isAvailable;
+                const matchesUnavailable = !filters.unavailable || item.isAvailable;
 
                 return matchesSearch && matchesQuickFilter && matchesFavorite &&
                     matchesUnplayed && matchesMultiplayer && matchesSingleplayer && matchesAvailable && matchesUnavailable;
@@ -62,8 +62,8 @@ export function LibraryView() {
         unplayed: libraryItems.filter(i => i.playTime === 0).length,
         multiplayer: libraryItems.filter(i => i.isMultiplayer).length,
         singleplayer: libraryItems.filter(i => !i.isMultiplayer).length,
-        available: libraryItems.filter(i => i.isAvailable).length,
-        unavailable: libraryItems.filter(i => !i.isAvailable).length,
+        available: libraryItems.filter(i => !i.isAvailable).length,
+        unavailable: libraryItems.filter(i => i.isAvailable).length,
 
     }), [libraryItems]);
 

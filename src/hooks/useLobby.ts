@@ -15,15 +15,16 @@ export function usePlayerLobbies(playerId: string | undefined) {
         queryKey: ['lobbies', 'player', playerId],
         queryFn: () => lobbyService.getPlayerLobbies(playerId!),
         enabled: !!playerId,
-        refetchInterval: 3000,
     });
 }
 
 export function useLobbyDetails(lobbyId: string) {
     const { isLoading, isError, data: lobby } = useQuery({
-        queryKey: ['lobbyDetails', lobbyId],
+        queryKey: ['lobbies', lobbyId],
         queryFn: () => getLobbyDetails(lobbyId),
         enabled: !!lobbyId,
+        refetchInterval: 3000,
+
     });
 
     return {
@@ -91,11 +92,35 @@ export function useStartGame() {
     });
 }
 
-export function useLobbyMatch(lobbyId?: string) {
+export function useLobbyMatch(lobbyId: string) {
     return useQuery({
         queryKey: ['lobby', lobbyId, 'match'],
-        queryFn: () => lobbyService.getLobbyMatch(lobbyId!),
+        queryFn: () => lobbyService.getLobbyMatch(lobbyId),
         enabled: !!lobbyId,
-        refetchInterval: 2000,
-     });
-}//TODO
+
+        refetchInterval: (query) => {
+            const data = query.state.data;
+            const error = query.state.error as any;
+
+            if (error?.response?.status === 404) {
+                return false;
+            }
+
+            if (data?.status === 'FINISHED') {
+                return false;
+            }
+
+            if (data?.status === 'IN_PROGRESS') {
+                return 3000;
+            }
+
+            return false;
+        },
+
+        retry: (failureCount, error: any) => {
+            return error?.response?.status === 404 && failureCount < 4;
+
+        },
+        retryDelay: 2000,
+    });
+}

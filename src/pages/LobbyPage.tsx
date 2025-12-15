@@ -55,7 +55,7 @@ function LobbyPageContent() {
     }
 
     const availableGames = libraryItems
-        .filter(item => item.isAvailable)
+        .filter(item => !item.isAvailable)
         .map(item => ({
             id: item.gameId,
             name: item.gameName,

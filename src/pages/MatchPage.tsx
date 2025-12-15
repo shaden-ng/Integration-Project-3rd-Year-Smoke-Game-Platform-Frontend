@@ -9,10 +9,8 @@ import {
     Typography,
 } from '@mui/material';
 import { MatchView } from '../components/views/MatchView';
-import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
-import { useLeaveLobby } from '../hooks/useLobby';
-import * as lobbyService from '../services/lobbyService';
+import {useLeaveLobby, useLobbyDetails, useLobbyMatch} from '../hooks/useLobby';
 import { useGetGame } from '../hooks/useGames';
 
 export function MatchPage() {
@@ -30,20 +28,8 @@ function MatchPageContent() {
     const navigate = useNavigate();
     const { loggedInUser } = useSecurity();
     const { mutate: leaveLobby } = useLeaveLobby();
-
-    const { data: lobby, isLoading: lobbyLoading, error: lobbyError } = useQuery({
-        queryKey: ['lobby', lobbyId],
-        queryFn: () => lobbyService.getLobbyDetails(lobbyId!),
-        enabled: !!lobbyId,
-        refetchInterval: 3000,
-    });
-
-    const { data: match, isLoading: matchLoading } = useQuery({
-        queryKey: ['match', 'lobby', lobbyId],
-        queryFn: () => lobbyService.getLobbyMatch(lobbyId!),
-        enabled: !!lobbyId,
-        refetchInterval: 2000,
-    });
+    const { data: match, isLoading: matchLoading } = useLobbyMatch(lobbyId!);
+    const { lobby, isLoading: isLobbyLoading, isError: isLobbyError } = useLobbyDetails(lobbyId!);
 
     const { game, isLoading: gameLoading } = useGetGame(lobby?.gameId);
 
@@ -60,16 +46,16 @@ function MatchPageContent() {
         }
     };
 
-    if (lobbyLoading || matchLoading || gameLoading) {
+    if (isLobbyLoading || matchLoading || gameLoading) {
         return <MatchPageFallback />;
     }
 
-    if (lobbyError || !lobby || !game || !match || !lobbyId) {
+    if (isLobbyError || !lobby || !game || !match || !lobbyId) {
         return <ErrorFallback />;
     }
 
     const isHost = loggedInUser?.id === lobby.host;
-    const gameUrl = `http://localhost:5174/?gameInstanceId=${match.gameInstanceId}`;
+    const gameUrl = `http://localhost:5174/play/${match.gameInstanceId}`;
 
     return (
         <MatchView

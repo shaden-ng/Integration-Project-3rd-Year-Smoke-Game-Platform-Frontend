@@ -9,10 +9,9 @@ import {
     Typography,
 } from '@mui/material';
 import { LobbyDetailView } from '../components/views/LobbyDetailView';
-import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
-import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame } from '../hooks/useLobby';
-import * as lobbyService from '../services/lobbyService';
+import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame, useLobbyDetails } from '../hooks/useLobby';
+
 import { useGetGame } from "../hooks/useGames.ts";
 
 export function LobbyDetailPage() {
@@ -35,20 +34,15 @@ function LobbyDetailPageContent() {
     const { mutate: startGame } = useStartGame();
     const { data: allLobbies = [] } = useAvailableLobbies();
 
-    const { data: lobby, isLoading, error } = useQuery({
-        queryKey: ['lobby', lobbyId],
-        queryFn: () => lobbyService.getLobbyDetails(lobbyId!),
-        enabled: !!lobbyId,
-        refetchInterval: 2000,
-        refetchIntervalInBackground: true
-    });
+    const { lobby, isLoading, isError } = useLobbyDetails(lobbyId!);
+
 
     const { game } = useGetGame(lobby?.gameId);
 
-    const currentPlayer = lobby?.players.find((p) => p.playerId === loggedInUser?.id);
+    const currentPlayer = lobby?.players.find((p: { playerId: string | undefined; }) => p.playerId === loggedInUser?.id);
     const isPlayerInLobby = !!currentPlayer;
     const isHost = loggedInUser?.id === lobby?.host;
-    const allNonHostPlayersReady = lobby?.players.filter(p => p.playerId !== lobby.host).every(p => p.isReady) ?? false;
+    const allNonHostPlayersReady = lobby?.players.filter((p: { playerId: any; }) => p.playerId !== lobby.host).every(p => p.isReady) ?? false;
     const canStartGame = isHost && (lobby?.players.length ?? 0) >= 2 && lobby?.state === 'WAITING' && allNonHostPlayersReady;
 
     useEffect(() => {
@@ -66,7 +60,7 @@ function LobbyDetailPageContent() {
         return <LobbyDetailFallback />;
     }
 
-    if (error || !lobby || !game) {
+    if (isError || !lobby || !game) {
         return <ErrorFallback />;
     }
 
@@ -112,7 +106,9 @@ function LobbyDetailPageContent() {
     const handleStartGame = () => {
         if (lobbyId && loggedInUser?.id) {
             handleToggleReady();
-            startGame({ playerId: loggedInUser.id, lobbyId });
+            setTimeout(() => {
+                startGame({ playerId: loggedInUser.id, lobbyId });
+            }, 1000);
         }
     };
 
