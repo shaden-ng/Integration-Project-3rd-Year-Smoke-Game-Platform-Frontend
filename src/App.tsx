@@ -64,7 +64,7 @@ function AppContent() {
                     <img src="/src/assets/images/errorImage.png" alt="Something Went Wrong"
                          style={{maxHeight: 800, marginLeft: 200}}/>
                 </Box>}/>
-                <Route path="/library/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
+                <Route path="/store/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
             </Routes>
         </div>
     );

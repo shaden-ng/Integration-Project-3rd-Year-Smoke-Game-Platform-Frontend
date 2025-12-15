@@ -25,7 +25,7 @@ export function GameView({game, onClick}: GameProps) {
             <CardMedia
                 component="img"
                 height="140"
-                image="https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg" //TODO moet veranderen naar game.banner?
+                image={game.displayImage}
             />
             <Box sx={{display: "flex", justifyContent: "flex-start"}}>
                 <CardContent>
