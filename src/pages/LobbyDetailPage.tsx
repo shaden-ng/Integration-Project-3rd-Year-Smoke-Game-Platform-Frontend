@@ -22,7 +22,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
 import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame } from '../hooks/useLobby';
 import * as lobbyService from '../services/lobbyService';
-import {useGame} from "../hooks/useGames.ts";
+import {useGetGame} from "../hooks/useGames.ts";
 
 export function LobbyDetailPage() {
     return (
@@ -52,9 +52,10 @@ function LobbyDetailPageContent() {
         refetchIntervalInBackground: true
     });
 
-    const { game } = useGame(lobby?.gameId);
+    const { game } = useGetGame(lobby?.gameId);
 
     const currentPlayer = lobby?.players.find((p) => p.playerId === loggedInUser?.id);
+    //bolean
     const isPlayerInLobby = !!currentPlayer;
     const isHost = loggedInUser?.id === lobby?.host;
     const allNonHostPlayersReady = lobby?.players.filter(p => p.playerId !== lobby.host).every(p => p.isReady) ?? false;
@@ -62,7 +63,7 @@ function LobbyDetailPageContent() {
 
     useEffect(() => {
         if (lobby?.state === 'IN_PROGRESS' && lobbyId && isPlayerInLobby) {
-            navigate(`/game/${lobbyId}`);
+            navigate(`/match/${lobbyId}`);
         }
     }, [lobby?.state, lobbyId, navigate, isPlayerInLobby]);
 
@@ -302,7 +303,7 @@ function LobbyDetailPageContent() {
                                         color="primary"
                                         size="large"
                                         startIcon={<PlayArrowIcon />}
-                                        onClick={() => navigate(`/game/${lobbyId}`)}
+                                        onClick={() => navigate(`/match/${lobbyId}`)}
                                         fullWidth
                                     >
                                         View Game

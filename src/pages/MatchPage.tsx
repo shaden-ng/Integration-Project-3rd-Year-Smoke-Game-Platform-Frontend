@@ -21,32 +21,39 @@ import { useQuery } from '@tanstack/react-query';
 import { useSecurity } from '../hooks/useSecurity';
 import { useLeaveLobby } from '../hooks/useLobby';
 import * as lobbyService from '../services/lobbyService';
-import { useGame } from '../hooks/useGames';
+import { useGetGame } from '../hooks/useGames';
 
-export function GamePage() {
+export function MatchPage() {
     return (
         <ErrorBoundary fallback={<ErrorFallback />}>
-            <Suspense fallback={<GamePageFallback />}>
-                <GamePageContent />
+            <Suspense fallback={<MatchPageFallback />}>
+                <MatchPageContent />
             </Suspense>
         </ErrorBoundary>
     );
 }
 
-function GamePageContent() {
+function MatchPageContent() {
     const { lobbyId } = useParams<{ lobbyId: string }>();
     const navigate = useNavigate();
     const { loggedInUser } = useSecurity();
     const { mutate: leaveLobby } = useLeaveLobby();
 
-    const { data: lobby, isLoading, error } = useQuery({
+    const { data: lobby, isLoading: lobbyLoading, error: lobbyError } = useQuery({
         queryKey: ['lobby', lobbyId],
         queryFn: () => lobbyService.getLobbyDetails(lobbyId!),
         enabled: !!lobbyId,
         refetchInterval: 3000,
     });
 
-    const { game, isLoading: gameLoading } = useGame(lobby?.gameId);
+    const { data: match, isLoading: matchLoading } = useQuery({
+        queryKey: ['match', 'lobby', lobbyId],
+        queryFn: () => lobbyService.getLobbyMatch(lobbyId!),
+        enabled: !!lobbyId,
+        refetchInterval: 2000,
+    });
+
+    const { game, isLoading: gameLoading } = useGetGame(lobby?.gameId);
 
     const handleLeaveGame = () => {
         if (lobbyId && loggedInUser?.id) {
@@ -61,17 +68,17 @@ function GamePageContent() {
         }
     };
 
-    if (isLoading || gameLoading) {
-        return <GamePageFallback />;
+    if (lobbyLoading || matchLoading || gameLoading) {
+        return <MatchPageFallback />;
     }
 
-    if (error || !lobby || !game) {
+    if (lobbyError || !lobby || !game || !match) {
         return <ErrorFallback />;
     }
 
     const isHost = loggedInUser?.id === lobby.host;
-    //const gameUrl = `http://localhost:5174/?lobbyId=${lobbyId}`;
-    const gameUrl = `http://localhost:5174`;
+
+    const gameUrl = `http://localhost:5174/?gameInstanceId=${match.gameInstanceId}`;
 
     return (
         <Box sx={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
@@ -81,11 +88,17 @@ function GamePageContent() {
                     <Typography variant="h5" sx={{ fontWeight: 600 }}>
                         {game.name}
                     </Typography>
-                    <Chip
-                        label={lobby.state}
-                        color={lobby.state === 'IN_PROGRESS' ? 'warning' : lobby.state === 'FINISHED' ? 'default' : 'success'}
-                    />
+                    <Box sx={{ display: 'flex', gap: 1 }}>
+                        <Chip
+                            label={`Match: ${match.status}`}
+                            color={match.status === 'IN_PROGRESS' ? 'success' : match.status === 'FINISHED' ? 'default' : 'warning'}
+                        />
+                    </Box>
                 </Box>
+
+                <Typography variant="caption" color="text.secondary" sx={{ mb: 1 }}>
+                    Match Time: {Math.floor(match.playTimeInSeconds / 60)}m {match.playTimeInSeconds % 60}s
+                </Typography>
 
                 <Box
                     sx={{
@@ -177,7 +190,7 @@ function GamePageContent() {
                         onClick={handleLeaveGame}
                         fullWidth
                     >
-                        Leave Game
+                        Leave Match
                     </Button>
                 </Box>
             </Paper>
@@ -201,7 +214,7 @@ function ErrorFallback() {
         >
             <Alert severity="error" sx={{ maxWidth: 500 }}>
                 <Typography variant="body1">
-                    Failed to load game. The lobby may not exist or the game is no longer available.
+                    Failed to load match. The lobby may not exist or the game is no longer available.
                 </Typography>
             </Alert>
             <Button variant="contained" onClick={() => navigate('/lobby')}>
@@ -211,7 +224,7 @@ function ErrorFallback() {
     );
 }
 
-function GamePageFallback() {
+function MatchPageFallback() {
     return (
         <Box sx={{ display: 'flex', height: 'calc(100vh - 64px)' }}>
             <Box sx={{ flex: 1, p: 2 }}>

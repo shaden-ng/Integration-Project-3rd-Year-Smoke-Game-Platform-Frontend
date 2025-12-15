@@ -1,5 +1,6 @@
 import { Suspense, useState, useMemo } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+import { useNavigate } from "react-router";
 import {
     Alert,
     Box,
@@ -22,6 +23,7 @@ export function LibraryPage() {
 }
 
 function LibraryPageContent() {
+    const navigate = useNavigate();
     const { data: libraryItems = [], isLoading } = usePlayerLibrary();
     const { mutate: toggleFavourite } = useToggleFavourite();
 
@@ -36,6 +38,9 @@ function LibraryPageContent() {
         unavailable: false,
     });
 
+    const handleGameClick = (gameId: string) => {
+        navigate(`/library/game/${gameId}`);
+    };
 
     const filteredItems = useMemo(() => {
         return libraryItems
@@ -119,6 +124,7 @@ function LibraryPageContent() {
                                 key={item.id}
                                 item={item}
                                 onToggleFavourite={toggleFavourite}
+                                onClick={() => handleGameClick(item.gameId)}
                             />
                         ))}
                     </Box>
