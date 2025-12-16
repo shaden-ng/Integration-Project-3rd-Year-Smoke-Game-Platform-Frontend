@@ -43,9 +43,13 @@ function LobbyPageContent() {
     const { mutate: joinLobby } = useJoinLobby();
     const { mutate: leaveLobby } = useLeaveLobby();
 
+    const ownedGameIds = new Set(libraryItems.map(item => item.gameId));
+
     const allLobbiesMap = new Map();
     [...playerLobbies, ...availableLobbies].forEach(lobby => {
-        allLobbiesMap.set(lobby.id, lobby);
+        if (ownedGameIds.has(lobby.gameId)) {
+            allLobbiesMap.set(lobby.id, lobby);
+        }
     });
     const lobbies = Array.from(allLobbiesMap.values());
 

@@ -18,6 +18,7 @@ import {MenuBar} from "./components/bars/MenuBar.tsx";
 import {LibraryPage} from "./pages/LibraryPage.tsx";
 import { GameDetailPage } from "./pages/GameDetailPage.tsx";
 import {MatchPage} from "./pages/MatchPage.tsx";
+import { ErrorPage } from "./pages/ErrorPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -60,10 +61,7 @@ function AppContent() {
                 <Route path="/match/:lobbyId" element={<RouteGuard><MatchPage/></RouteGuard>}/>
                 <Route path="/login" element={<LoginPage/>}/>
                 <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
-                <Route path="*" element={<Box display="flex" alignItems="center">
-                    <img src="/src/assets/images/errorImage.png" alt="Something Went Wrong"
-                         style={{maxHeight: 800, marginLeft: 200}}/>
-                </Box>}/>
+                <Route path="*" element={<ErrorPage />} />
                 <Route path="/store/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
             </Routes>
         </div>

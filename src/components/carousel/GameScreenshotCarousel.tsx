@@ -38,7 +38,7 @@ export function GameScreenshotCarousel({ screenshots, gameName, isOpen }: GameSc
                 infiniteLoop
                 autoPlay={isOpen}
                 stopOnHover={false}
-                interval={2900}
+                interval={2600}
                 transitionTime={500}
                 thumbWidth={80}
                 renderThumbs={() =>

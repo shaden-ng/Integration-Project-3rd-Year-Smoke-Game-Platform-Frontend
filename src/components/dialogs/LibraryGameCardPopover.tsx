@@ -37,7 +37,7 @@ export function LibraryGameCardPopover({
 
     const screenshots = item.screenshots && item.screenshots.length > 0
         ? item.screenshots
-        : ["https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"];
+        : item.mainImage ? [item.mainImage] : ['https://static.vecteezy.com/system/resources/previews/022/059/000/non_2x/no-image-available-icon-vector.jpg'];
 
 
     return (

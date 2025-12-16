@@ -108,7 +108,7 @@ function LobbyDetailPageContent() {
             handleToggleReady();
             setTimeout(() => {
                 startGame({ playerId: loggedInUser.id, lobbyId });
-            }, 1000);
+            }, 1500);
         }
     };
 

@@ -26,9 +26,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
             setIsInitialised(true)
             if (authenticated) {
                 addAccessTokenToAuthHeader(keycloak.token)
-                console.log(keycloak.token)
                 updateUserFromToken()
-                // console.log(keycloak.token)
             }
         }).catch(() => {
             setIsInitialised(true)

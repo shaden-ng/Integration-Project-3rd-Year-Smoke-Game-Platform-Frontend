@@ -15,6 +15,7 @@ export function usePlayerLobbies(playerId: string | undefined) {
         queryKey: ['lobbies', 'player', playerId],
         queryFn: () => lobbyService.getPlayerLobbies(playerId!),
         enabled: !!playerId,
+        refetchInterval: 3000,
     });
 }
 
@@ -23,8 +24,19 @@ export function useLobbyDetails(lobbyId: string) {
         queryKey: ['lobbies', lobbyId],
         queryFn: () => getLobbyDetails(lobbyId),
         enabled: !!lobbyId,
-        refetchInterval: 3000,
-
+        refetchInterval: (query) => {
+            const error = query.state.error as any;
+            if (error?.response?.status === 500 || error?.response?.status === 404) {
+                return false;
+            }
+            return 3000;
+        },
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 500 || error?.response?.status === 404) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 
     return {
@@ -32,7 +44,7 @@ export function useLobbyDetails(lobbyId: string) {
         isError,
         lobby,
     };
-}
+} //TODO
 
 export function useCreateLobby() {
     const queryClient = useQueryClient();

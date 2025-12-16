@@ -16,6 +16,7 @@ export function LibraryView() {
 
     const [searchQuery, setSearchQuery] = useState("");
     const [quickFilter, setQuickFilter] = useState<"all" | "favourites">("all");
+    const [openPopoverId, setOpenPopoverId] = useState<string | null>(null);
     const [filters, setFilters] = useState({
         favorites: false,
         unplayed: false,
@@ -26,7 +27,7 @@ export function LibraryView() {
     });
 
     const handleGameClick = (gameId: string) => {
-        navigate(`/library/game/${gameId}`);
+        navigate(`/store/game/${gameId}`);
     };
 
     const filteredItems = useMemo(() => {
@@ -109,6 +110,9 @@ export function LibraryView() {
                             <LibraryGameCard
                                 key={item.id}
                                 item={item}
+                                isPopoverOpen={openPopoverId === item.id}
+                                onPopoverOpen={() => setOpenPopoverId(item.id)}
+                                onPopoverClose={() => setOpenPopoverId(null)}
                                 onToggleFavourite={toggleFavourite}
                                 onClick={() => handleGameClick(item.gameId)}
                             />
