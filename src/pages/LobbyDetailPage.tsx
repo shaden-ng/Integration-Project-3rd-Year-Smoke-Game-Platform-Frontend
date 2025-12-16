@@ -1,10 +1,11 @@
-import { Suspense, useEffect } from 'react';
+import {Suspense, useEffect, useState} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useNavigate, useParams } from 'react-router';
 import {
     Alert,
     Box,
     Button,
+    CircularProgress,
     Skeleton,
     Typography,
 } from '@mui/material';
@@ -13,6 +14,8 @@ import { useSecurity } from '../hooks/useSecurity';
 import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame, useLobbyDetails } from '../hooks/useLobby';
 
 import { useGetGame } from "../hooks/useGames.ts";
+import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
+import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.tsx";
 
 export function LobbyDetailPage() {
     return (
@@ -36,7 +39,6 @@ function LobbyDetailPageContent() {
 
     const { lobby, isLoading, isError } = useLobbyDetails(lobbyId!);
 
-
     const { game } = useGetGame(lobby?.gameId);
 
     const currentPlayer = lobby?.players.find((p: { playerId: string | undefined; }) => p.playerId === loggedInUser?.id);
@@ -45,14 +47,36 @@ function LobbyDetailPageContent() {
     const allNonHostPlayersReady = lobby?.players.filter((p: { playerId: any; }) => p.playerId !== lobby.host).every(p => p.isReady) ?? false;
     const canStartGame = isHost && (lobby?.players.length ?? 0) >= 2 && lobby?.state === 'WAITING' && allNonHostPlayersReady;
 
+    const currentLobby = allLobbies.find(l =>
+        l.players.some(player => player.playerId === loggedInUser?.id)
+    );
+    const currentMatch = lobby?.state === 'IN_PROGRESS' ? lobby : undefined;
+
+    const {
+        confirmation,
+        requestConfirmation,
+        clearConfirmation,
+        getConfirmationProps,
+        needsConfirmation,
+    } = useLobbyConfirmations(currentLobby, currentMatch);
+
+    const [pendingAction, setPendingAction] = useState<{
+        type: 'join' | 'leave';
+    } | null>(null);
+    const [isStartingGame, setIsStartingGame] = useState(false);
+
+
     useEffect(() => {
         if (lobby?.state === 'IN_PROGRESS' && lobbyId && isPlayerInLobby) {
-            navigate(`/match/${lobbyId}`);
+            setIsStartingGame(true);
+            const timer = setTimeout(() => {
+                navigate(`/match/${lobbyId}`);
+            }, 500);
+            return () => clearTimeout(timer);
         }
     }, [lobby?.state, lobbyId, navigate, isPlayerInLobby]);
 
     if (!loggedInUser?.id) {
-        console.error('User not logged in');
         return null;
     }
 
@@ -67,9 +91,16 @@ function LobbyDetailPageContent() {
     const handleJoinLobby = () => {
         if (!lobbyId || !loggedInUser?.id) return;
 
-        const currentLobby = allLobbies.find(l =>
-            l.players.some(player => player.playerId === loggedInUser.id)
-        );
+        if (needsConfirmation('join')) {
+            setPendingAction({ type: 'join' });
+            requestConfirmation('join', lobbyId);
+        } else {
+            executeJoinLobby();
+        }
+    };
+
+    const executeJoinLobby = () => {
+        if (!lobbyId || !loggedInUser?.id) return;
 
         if (currentLobby && currentLobby.id !== lobbyId) {
             leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
@@ -93,22 +124,39 @@ function LobbyDetailPageContent() {
         }
     };
 
+
     const handleLeaveLobby = () => {
-        if (lobbyId) {
-            leaveLobby({ playerId: loggedInUser?.id, lobbyId }, {
-                onSuccess: () => {
-                    navigate('/lobby');
-                },
-            });
+        if (lobby?.state === 'IN_PROGRESS') {
+            setPendingAction({ type: 'leave' });
+            requestConfirmation('abandon-match');
+        } else if (needsConfirmation('leave')) {
+            setPendingAction({ type: 'leave' });
+            requestConfirmation('leave');
+        } else {
+            executeLeaveLobby();
+        }
+    };
+
+    const executeLeaveLobby = () => {
+        if (lobbyId && loggedInUser?.id) {
+            leaveLobby(
+                { playerId: loggedInUser.id, lobbyId },
+                {
+                    onSuccess: () => {
+                        navigate('/lobby');
+                    },
+                }
+            );
         }
     };
 
     const handleStartGame = () => {
         if (lobbyId && loggedInUser?.id) {
+            setIsStartingGame(true);
             handleToggleReady();
             setTimeout(() => {
                 startGame({ playerId: loggedInUser.id, lobbyId });
-            }, 1500);
+            }, 2700);
         }
     };
 
@@ -116,21 +164,77 @@ function LobbyDetailPageContent() {
         navigate(`/match/${lobbyId}`);
     };
 
+    const handleConfirmAction = () => {
+        if (pendingAction) {
+            if (pendingAction.type === 'join') {
+                executeJoinLobby();
+            } else if (pendingAction.type === 'leave') {
+                executeLeaveLobby();
+            }
+        }
+
+        setPendingAction(null);
+        clearConfirmation();
+    };
+
+    const handleCancelConfirmation = () => {
+        setPendingAction(null);
+        clearConfirmation();
+    };
+
+    const confirmationProps = getConfirmationProps();
+
     return (
-        <LobbyDetailView
-            lobby={lobby}
-            game={game}
-            currentUserId={loggedInUser.id}
-            isPlayerInLobby={isPlayerInLobby}
-            isHost={isHost}
-            canStartGame={canStartGame}
-            currentPlayerReady={currentPlayer?.isReady ?? false}
-            onJoinLobby={handleJoinLobby}
-            onLeaveLobby={handleLeaveLobby}
-            onToggleReady={handleToggleReady}
-            onStartGame={handleStartGame}
-            onViewGame={handleViewGame}
-        />
+        <>
+
+            <LobbyDetailView
+                lobby={lobby}
+                game={game}
+                currentUserId={loggedInUser.id}
+                isPlayerInLobby={isPlayerInLobby}
+                isHost={isHost}
+                canStartGame={canStartGame}
+                currentPlayerReady={currentPlayer?.isReady ?? false}
+                onJoinLobby={handleJoinLobby}
+                onLeaveLobby={handleLeaveLobby}
+                onToggleReady={handleToggleReady}
+                onStartGame={handleStartGame}
+                onViewGame={handleViewGame}
+            />
+
+            {confirmationProps && (
+                <ConfirmationDialog
+                    open={!!confirmation.type}
+                    {...confirmationProps}
+                    onConfirm={handleConfirmAction}
+                    onCancel={handleCancelConfirmation}
+                />
+            )}
+
+            {isStartingGame && lobby?.state === 'IN_PROGRESS' && (
+                <Box
+                    sx={{
+                        position: 'fixed',
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        bottom: 0,
+                        bgcolor: 'rgba(0, 0, 0, 0.7)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        zIndex: 9999,
+                        gap: 2,
+                    }}
+                >
+                    <CircularProgress size={60} />
+                    <Typography variant="h6" color="white">
+                        Starting match...
+                    </Typography>
+                </Box>
+            )}
+        </>
     );
 }
 

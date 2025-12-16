@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import {
     Alert,
     Box,
+    Grid,
     Skeleton,
     Typography,
 } from '@mui/material';
@@ -14,11 +15,15 @@ import {
     usePlayerLobbies,
     useCreateLobby,
     useJoinLobby,
-    useLeaveLobby,
+    useLeaveLobby, usePlayerInProgressLobby,
 } from '../hooks/useLobby';
 import { usePlayerLibrary } from '../hooks/useLibrary';
 import { useSecurity } from "../hooks/useSecurity.ts";
 import { useGetAllGames } from "../hooks/useGames.ts";
+import {LobbyCard} from "../components/cards/LobbyCard.tsx";
+import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.tsx";
+import type {Lobby} from "../model/Lobby.ts";
+import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
 
 export function LobbyPage() {
     return (
@@ -42,19 +47,26 @@ function LobbyPageContent() {
     const { mutate: createLobbyMutation } = useCreateLobby();
     const { mutate: joinLobby } = useJoinLobby();
     const { mutate: leaveLobby } = useLeaveLobby();
+    const { data: lobbyInProgress  } = usePlayerInProgressLobby(loggedInUser?.id);
 
-    const ownedGameIds = new Set(libraryItems.map(item => item.gameId));
+    const game = games.find(g => g.id === lobbyInProgress?.gameId);
+    const currentLobby = playerLobbies.find(lobby => lobby.state === 'WAITING' );
 
-    const allLobbiesMap = new Map();
-    [...playerLobbies, ...availableLobbies].forEach(lobby => {
-        if (ownedGameIds.has(lobby.gameId)) {
-            allLobbiesMap.set(lobby.id, lobby);
-        }
-    });
-    const lobbies = Array.from(allLobbiesMap.values());
+    const {
+        confirmation,
+        requestConfirmation,
+        clearConfirmation,
+        getConfirmationProps,
+        needsConfirmation,
+    } = useLobbyConfirmations(currentLobby, lobbyInProgress);
+
+    const [pendingAction, setPendingAction] = useState<{
+        type: 'create' | 'join';
+        gameId?: string;
+        lobbyId?: string;
+    } | null>(null);
 
     if (!loggedInUser?.id) {
-        console.error('User not logged in');
         return null;
     }
 
@@ -65,31 +77,44 @@ function LobbyPageContent() {
             name: item.gameName,
         }));
 
+    const allLobbiesMap = new Map<string, Lobby>();
+    availableLobbies.forEach(lobby => allLobbiesMap.set(lobby.id, lobby));
+    playerLobbies.forEach(lobby => allLobbiesMap.set(lobby.id, lobby));
+    const lobbies = Array.from(allLobbiesMap.values());
+
     const handleOpenCreateDialog = () => {
         setCreateDialogOpen(true);
     };
 
     const handleCreateLobby = (gameId: string) => {
-        if (!loggedInUser?.id) return;
+        if (needsConfirmation('create')) {
+            setPendingAction({ type: 'create', gameId });
+            requestConfirmation('create');
+        } else {
+            executeCreateLobby(gameId);
+        }
+    };
 
-        const currentLobby = lobbies.find(lobby =>
-            lobby.players.some((player: { playerId: string; }) => player.playerId === loggedInUser.id)
-        );
+    const executeCreateLobby = (gameId: string) => {
+        const lobbyToLeave = currentLobby || lobbyInProgress;
 
-        if (currentLobby) {
-            leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
-                onSuccess: () => {
-                    createLobbyMutation(
-                        { playerId: loggedInUser.id, gameId },
-                        {
-                            onSuccess: (lobby) => {
-                                setCreateDialogOpen(false);
-                                navigate(`/lobby/${lobby.id}`);
-                            },
-                        }
-                    );
-                },
-            });
+        if (lobbyToLeave) {
+            leaveLobby(
+                { playerId: loggedInUser.id, lobbyId: lobbyToLeave.id },
+                {
+                    onSuccess: () => {
+                        createLobbyMutation(
+                            { playerId: loggedInUser.id, gameId },
+                            {
+                                onSuccess: (lobby) => {
+                                    setCreateDialogOpen(false);
+                                    navigate(`/lobby/${lobby.id}`);
+                                },
+                            }
+                        );
+                    },
+                }
+            );
         } else {
             createLobbyMutation(
                 { playerId: loggedInUser.id, gameId },
@@ -104,30 +129,65 @@ function LobbyPageContent() {
     };
 
     const handleJoinLobby = (lobbyId: string) => {
-        if (!loggedInUser?.id) return;
-
-        const currentLobby = lobbies.find(lobby =>
-            lobby.players.some((player: { playerId: string; }) => player.playerId === loggedInUser.id)
-        );
-
-        if (currentLobby && currentLobby.id !== lobbyId) {
-            leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
-                onSuccess: () => {
-                    joinLobby({ playerId: loggedInUser.id, lobbyId }, {
-                        onSuccess: () => {
-                            navigate(`/lobby/${lobbyId}`);
-                        },
-                    });
-                },
-            });
+        if (needsConfirmation('join')) {
+            setPendingAction({ type: 'join', lobbyId });
+            requestConfirmation('join');
         } else {
-            joinLobby({ playerId: loggedInUser.id, lobbyId }, {
-                onSuccess: () => {
-                    navigate(`/lobby/${lobbyId}`);
-                },
-            });
+            executeJoinLobby(lobbyId);
         }
     };
+
+    const executeJoinLobby = (lobbyId: string) => {
+        const lobbyToLeave = currentLobby || lobbyInProgress;
+
+        if (lobbyToLeave && lobbyToLeave.id !== lobbyId) {
+            leaveLobby(
+                { playerId: loggedInUser.id, lobbyId: lobbyToLeave.id },
+                {
+                    onSuccess: () => {
+                        joinLobby(
+                            { playerId: loggedInUser.id, lobbyId },
+                            {
+                                onSuccess: () => {
+                                    navigate(`/lobby/${lobbyId}`);
+                                },
+                            }
+                        );
+                    },
+                }
+            );
+        } else {
+            joinLobby(
+                { playerId: loggedInUser.id, lobbyId },
+                {
+                    onSuccess: () => {
+                        navigate(`/lobby/${lobbyId}`);
+                    },
+                }
+            );
+        }
+    };
+
+    const handleConfirmAction = () => {
+        if (pendingAction) {
+            if (pendingAction.type === 'create' && pendingAction.gameId) {
+                executeCreateLobby(pendingAction.gameId);
+            } else if (pendingAction.type === 'join' && pendingAction.lobbyId) {
+                executeJoinLobby(pendingAction.lobbyId);
+            }
+        }
+
+        setPendingAction(null);
+        clearConfirmation();
+        setCreateDialogOpen(false);
+    };
+
+    const handleCancelConfirmation = () => {
+        setPendingAction(null);
+        clearConfirmation();
+    };
+
+    const confirmationProps = getConfirmationProps();
 
     if (isLoading) {
         return <LobbyFallback />;
@@ -135,6 +195,29 @@ function LobbyPageContent() {
 
     return (
         <>
+            <Box sx={{ p: 4 , mb: -2}}>
+                {lobbyInProgress && game && (
+
+                    <Box sx={{ mb: 4 }}>
+                        <Typography variant="h5" sx={{ mb: 2, fontWeight: 600 }}>
+                            Your Active Match
+                        </Typography>
+                        <Grid container spacing={3}>
+
+                            <Grid key={lobbyInProgress.id}>
+
+                                <LobbyCard
+                                    game={game}
+                                    lobby={lobbyInProgress}
+                                    onJoin={() => navigate(`/lobby/${lobbyInProgress.id}`)}
+                                />
+                            </Grid>
+
+                        </Grid>
+                    </Box>
+                )}
+            </Box>
+
             <LobbyView
                 lobbies={lobbies}
                 games={games}
@@ -149,6 +232,16 @@ function LobbyPageContent() {
                 onConfirm={handleCreateLobby}
                 availableGames={availableGames}
             />
+
+            {confirmationProps && (
+                <ConfirmationDialog
+                    open={!!confirmation.type}
+                    {...confirmationProps}
+                    onConfirm={handleConfirmAction}
+                    onCancel={handleCancelConfirmation}
+                />
+            )}
+
         </>
     );
 }

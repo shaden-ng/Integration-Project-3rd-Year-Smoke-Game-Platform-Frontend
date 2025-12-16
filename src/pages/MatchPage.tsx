@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import {Suspense, useState} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useNavigate, useParams } from 'react-router';
 import {
@@ -12,6 +12,7 @@ import { MatchView } from '../components/views/MatchView';
 import { useSecurity } from '../hooks/useSecurity';
 import {useLeaveLobby, useLobbyDetails, useLobbyMatch} from '../hooks/useLobby';
 import { useGetGame } from '../hooks/useGames';
+import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
 
 export function MatchPage() {
     return (
@@ -33,17 +34,28 @@ function MatchPageContent() {
 
     const { game, isLoading: gameLoading } = useGetGame(lobby?.gameId);
 
+    const [showAbandonConfirmation, setShowAbandonConfirmation] = useState(false);
+
     const handleLeaveMatch = () => {
-        if (lobbyId && loggedInUser?.id) {
-            leaveLobby(
-                { playerId: loggedInUser.id, lobbyId },
-                {
-                    onSuccess: () => {
-                        navigate('/lobby');
-                    },
-                }
-            );
-        }
+        setShowAbandonConfirmation(true);
+    };
+
+    const executeLeaveMatch = () => {
+        if (!lobbyId || !loggedInUser?.id) return;
+
+        leaveLobby(
+            { playerId: loggedInUser.id, lobbyId },
+            {
+                onSuccess: () => {
+                    navigate('/lobby');
+                },
+                onError: (error) => {
+                    console.error('Failed to leave match:', error);
+                    navigate('/lobby');
+                },
+            }
+        );
+        setShowAbandonConfirmation(false);
     };
 
     if (isLobbyLoading || matchLoading || gameLoading) {
@@ -58,15 +70,28 @@ function MatchPageContent() {
     const gameUrl = `http://localhost:5174/play/${match.gameInstanceId}`;
 
     return (
-        <MatchView
-            lobby={lobby}
-            game={game}
-            match={match}
-            currentUserId={loggedInUser?.id || ''}
-            isHost={isHost}
-            gameUrl={gameUrl}
-            onLeaveMatch={handleLeaveMatch}
-        />
+        <>
+            <MatchView
+                lobby={lobby}
+                game={game}
+                match={match}
+                currentUserId={loggedInUser?.id || ''}
+                isHost={isHost}
+                gameUrl={gameUrl}
+                onLeaveMatch={handleLeaveMatch}
+            />
+
+            <ConfirmationDialog
+                open={showAbandonConfirmation}
+                title="Leave Active Match?"
+                message="You are about to leave an active game!"
+                warningMessage="This will cancel the match for all players. This action cannot be undone."
+                confirmText="Leave Match"
+                confirmColor="error"
+                onConfirm={executeLeaveMatch}
+                onCancel={() => setShowAbandonConfirmation(false)}
+            />
+        </>
     );
 }
 

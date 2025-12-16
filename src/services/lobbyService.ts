@@ -87,5 +87,14 @@ export async function getLobbyMatch(lobbyId: string): Promise<Match> {
     return data;
 }
 
+export async function getPlayerInProgressLobby(playerId: string): Promise<Lobby> {
+    const { data } = await axios.get<Lobby>('/api/lobbies/player/active', {
+        headers: {
+            'X-Player-Id': playerId
+        }
+    });
+    return data;
+}
+
 
 

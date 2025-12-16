@@ -6,7 +6,9 @@ export function useAvailableLobbies(gameId?: string) {
     return useQuery({
         queryKey: ['lobbies', 'available', gameId],
         queryFn: () => lobbyService.getAvailableLobbies(gameId),
-        refetchInterval: 3000,
+        refetchInterval: 5000,
+        staleTime: 5000,
+        refetchOnMount: 'always',
     });
 }
 
@@ -15,7 +17,21 @@ export function usePlayerLobbies(playerId: string | undefined) {
         queryKey: ['lobbies', 'player', playerId],
         queryFn: () => lobbyService.getPlayerLobbies(playerId!),
         enabled: !!playerId,
-        refetchInterval: 3000,
+        refetchInterval: (query) => {
+            const error = query.state.error as any;
+            if (error?.response?.status === 500) {
+                return false;
+            }
+            return 5000;
+        },
+        staleTime: 5000,
+        refetchOnMount: 'always',
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 500) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 }
 
@@ -25,10 +41,17 @@ export function useLobbyDetails(lobbyId: string) {
         queryFn: () => getLobbyDetails(lobbyId),
         enabled: !!lobbyId,
         refetchInterval: (query) => {
+            const data = query.state.data as any;
             const error = query.state.error as any;
+
             if (error?.response?.status === 500 || error?.response?.status === 404) {
                 return false;
             }
+
+            if (data?.state === 'IN_PROGRESS' || data?.state === 'FINISHED') {
+                return false;
+            }
+
             return 3000;
         },
         retry: (failureCount, error: any) => {
@@ -44,7 +67,7 @@ export function useLobbyDetails(lobbyId: string) {
         isError,
         lobby,
     };
-} //TODO
+}
 
 export function useCreateLobby() {
     const queryClient = useQueryClient();
@@ -106,7 +129,7 @@ export function useStartGame() {
 
 export function useLobbyMatch(lobbyId: string) {
     return useQuery({
-        queryKey: ['lobby', lobbyId, 'match'],
+        queryKey: ['lobbies', lobbyId, 'matches'],
         queryFn: () => lobbyService.getLobbyMatch(lobbyId),
         enabled: !!lobbyId,
 
@@ -134,5 +157,28 @@ export function useLobbyMatch(lobbyId: string) {
 
         },
         retryDelay: 2000,
+    });
+}
+
+export function usePlayerInProgressLobby(playerId: string | undefined) {
+    return useQuery({
+        queryKey: ['lobbies', 'player', playerId, 'active'],
+        queryFn: () => lobbyService.getPlayerInProgressLobby(playerId!),
+        enabled: !!playerId,
+        refetchInterval: (query) => {
+            const error = query.state.error as any;
+            if (error?.response?.status === 500 || error?.response?.status === 404) {
+                return false;
+            }
+            return 5000;
+        },
+
+        refetchOnMount: 'always',
+        retry: (failureCount, error: any) => {
+            if (error?.response?.status === 500 || error?.response?.status === 404) {
+                return false;
+            }
+            return failureCount < 3;
+        },
     });
 }

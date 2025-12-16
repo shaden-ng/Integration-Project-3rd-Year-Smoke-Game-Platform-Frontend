@@ -15,6 +15,7 @@ import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import type { Lobby } from '../../model/Lobby';
 import type { Game } from '../../model/Game';
+import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
 
 type LobbyDetailViewProps = {
     lobby: Lobby;
@@ -155,12 +156,24 @@ export function LobbyDetailView({
                             <Typography variant="caption" color="text.secondary">
                                 Status
                             </Typography>
-                            <Typography variant="body1" sx={{ fontWeight: 500 }}>
-                                {lobby.state === 'WAITING' && 'Waiting for players'}
-                                {lobby.state === 'READY' && 'Ready to start'}
-                                {lobby.state === 'IN_PROGRESS' && 'Game in progress'}
-                                {lobby.state === 'FINISHED' && 'Game finished'}
-                            </Typography>
+                            <Box sx={{ mt: 0.5 }}>
+                                {lobby.state === 'WAITING' && (
+                                    <Chip label="Waiting for players" color="default" />
+                                )}
+                                {lobby.state === 'READY' && (
+                                    <Chip label="Players are ready!" color="info" />
+                                )}
+                                {lobby.state === 'IN_PROGRESS' && (
+                                    <Chip
+                                        label="Game in progress"
+                                        color="success"
+                                        icon={<SportsEsportsIcon />}
+                                    />
+                                )}
+                                {lobby.state === 'FINISHED' && (
+                                    <Chip label="Game finished" color="default" />
+                                )}
+                            </Box>
                         </Box>
 
                         <Box>

@@ -7,6 +7,7 @@ import {
     Avatar,
     AvatarGroup,
     Chip,
+    Skeleton,
 } from '@mui/material';
 import GroupIcon from '@mui/icons-material/Group';
 import PersonIcon from '@mui/icons-material/Person';
@@ -24,6 +25,10 @@ export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
 
     const isFullLobby = lobby.players.length >= game.maxPlayers;
     const navigate = useNavigate();
+
+    if (!game) {
+        return <Skeleton />;
+    }
 
     return (
         <Card
