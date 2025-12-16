@@ -22,7 +22,7 @@ export async function getLobbyDetails(lobbyId: string): Promise<Lobby> {
     return data;
 }
 
-//TODO for Sky, in the backend we might not need X-player anymore
+
 export async function createLobby(playerId: string, gameId: string): Promise<Lobby> {
     const { data } = await axios.post<Lobby>('/api/lobbies',
         { gameId },
@@ -96,5 +96,14 @@ export async function getPlayerInProgressLobby(playerId: string): Promise<Lobby>
     return data;
 }
 
-
-
+export async function abandonMatch(playerId: string, lobbyId: string): Promise<void> {
+    await axios.post(
+        `/api/lobbies/${lobbyId}/abandon`,
+        { lobbyId },
+        {
+            headers: {
+                'X-Player-Id': playerId
+            }
+        }
+    );
+}

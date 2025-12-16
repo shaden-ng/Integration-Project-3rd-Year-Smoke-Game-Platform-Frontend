@@ -35,11 +35,11 @@ export function usePlayerLobbies(playerId: string | undefined) {
     });
 }
 
-export function useLobbyDetails(lobbyId: string) {
+export function useLobbyDetails(lobbyId: string, enabled = true) {
     const { isLoading, isError, data: lobby } = useQuery({
         queryKey: ['lobbies', lobbyId],
         queryFn: () => getLobbyDetails(lobbyId),
-        enabled: !!lobbyId,
+        enabled: enabled && !!lobbyId,
         refetchInterval: (query) => {
             const data = query.state.data as any;
             const error = query.state.error as any;
@@ -48,7 +48,7 @@ export function useLobbyDetails(lobbyId: string) {
                 return false;
             }
 
-            if (data?.state === 'IN_PROGRESS' || data?.state === 'FINISHED') {
+            if (data?.state === 'FINISHED') {
                 return false;
             }
 
@@ -60,6 +60,7 @@ export function useLobbyDetails(lobbyId: string) {
             }
             return failureCount < 3;
         },
+
     });
 
     return {
@@ -97,8 +98,31 @@ export function useLeaveLobby() {
 
     return useMutation({
         mutationFn: ({ playerId, lobbyId }: { playerId: string; lobbyId: string }) => lobbyService.leaveLobby(playerId ,lobbyId),
-        onSuccess: async () => {
+        onSuccess: async (_, variables) => {
+
             await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
+
+            await queryClient.invalidateQueries({
+                queryKey: ['lobbies', 'player', variables.playerId, 'active']
+            });
+        },
+    });
+}
+
+export function useAbandonMatch() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({ playerId, lobbyId }: { playerId: string; lobbyId: string }) =>
+            lobbyService.abandonMatch(playerId, lobbyId),
+        onSuccess: async (_, variables) => {
+            await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
+
+            queryClient.removeQueries({
+                queryKey: ['lobbies', 'player', variables.playerId, 'active']
+            });
+
+            await queryClient.invalidateQueries({ queryKey: ['matches'] });
         },
     });
 }
@@ -163,22 +187,25 @@ export function useLobbyMatch(lobbyId: string) {
 export function usePlayerInProgressLobby(playerId: string | undefined) {
     return useQuery({
         queryKey: ['lobbies', 'player', playerId, 'active'],
-        queryFn: () => lobbyService.getPlayerInProgressLobby(playerId!),
+        queryFn: async () => {
+            try {
+                return await lobbyService.getPlayerInProgressLobby(playerId!);
+            } catch (error: any) {// stop polling if 404
+                if (error?.response?.status === 404) {
+                    return null;
+                }
+                throw error;
+            }
+        },
         enabled: !!playerId,
         refetchInterval: (query) => {
-            const error = query.state.error as any;
-            if (error?.response?.status === 500 || error?.response?.status === 404) {
-                return false;
-            }
-            return 5000;
-        },
+            const data = query.state.data;
 
-        refetchOnMount: 'always',
-        retry: (failureCount, error: any) => {
-            if (error?.response?.status === 500 || error?.response?.status === 404) {
-                return false;
-            }
-            return failureCount < 3;
+            return data ? 5000 : false;
         },
+        staleTime: 0,
+        gcTime: 0,
+        refetchOnMount: 'always',
+        retry: false,
     });
 }

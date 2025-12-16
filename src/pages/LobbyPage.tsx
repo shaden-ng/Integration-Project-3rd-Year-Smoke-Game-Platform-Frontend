@@ -50,7 +50,7 @@ function LobbyPageContent() {
     const { data: lobbyInProgress  } = usePlayerInProgressLobby(loggedInUser?.id);
 
     const game = games.find(g => g.id === lobbyInProgress?.gameId);
-    const currentLobby = playerLobbies.find(lobby => lobby.state === 'WAITING' );
+    const currentLobby = playerLobbies.find(lobby => lobby.state === 'WAITING');
 
     const {
         confirmation,
@@ -77,8 +77,17 @@ function LobbyPageContent() {
             name: item.gameName,
         }));
 
+    // so that you can only see lobbies of games you own
+    const ownedGameIds = new Set(
+        libraryItems
+            .filter(item => !item.isAvailable)
+            .map(item => item.gameId)
+    );
+
     const allLobbiesMap = new Map<string, Lobby>();
-    availableLobbies.forEach(lobby => allLobbiesMap.set(lobby.id, lobby));
+    availableLobbies
+        .filter(lobby => ownedGameIds.has(lobby.gameId))
+        .forEach(lobby => allLobbiesMap.set(lobby.id, lobby));
     playerLobbies.forEach(lobby => allLobbiesMap.set(lobby.id, lobby));
     const lobbies = Array.from(allLobbiesMap.values());
 
@@ -129,6 +138,14 @@ function LobbyPageContent() {
     };
 
     const handleJoinLobby = (lobbyId: string) => {
+
+        const isAlreadyInLobby = currentLobby?.id === lobbyId || lobbyInProgress?.id === lobbyId;
+
+        if (isAlreadyInLobby) {
+            navigate(`/lobby/${lobbyId}`);
+            return;
+        }
+
         if (needsConfirmation('join')) {
             setPendingAction({ type: 'join', lobbyId });
             requestConfirmation('join');

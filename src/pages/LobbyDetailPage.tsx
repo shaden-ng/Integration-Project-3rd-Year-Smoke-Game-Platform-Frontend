@@ -36,8 +36,9 @@ function LobbyDetailPageContent() {
     const { mutate: toggleReady } = useToggleReady();
     const { mutate: startGame } = useStartGame();
     const { data: allLobbies = [] } = useAvailableLobbies();
+    const [isLeavingLobby, setIsLeavingLobby] = useState(false);
 
-    const { lobby, isLoading, isError } = useLobbyDetails(lobbyId!);
+    const { lobby, isLoading, isError } = useLobbyDetails(lobbyId!, !isLeavingLobby);
 
     const { game } = useGetGame(lobby?.gameId);
 
@@ -63,18 +64,21 @@ function LobbyDetailPageContent() {
     const [pendingAction, setPendingAction] = useState<{
         type: 'join' | 'leave';
     } | null>(null);
+
     const [isStartingGame, setIsStartingGame] = useState(false);
 
 
     useEffect(() => {
-        if (lobby?.state === 'IN_PROGRESS' && lobbyId && isPlayerInLobby) {
-            setIsStartingGame(true);
+        if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby) {
+
+            const delay = isStartingGame ? 500 : 0;
             const timer = setTimeout(() => {
                 navigate(`/match/${lobbyId}`);
-            }, 500);
+            }, delay);
+
             return () => clearTimeout(timer);
         }
-    }, [lobby?.state, lobbyId, navigate, isPlayerInLobby]);
+    }, [lobby?.state, lobbyId, navigate, isPlayerInLobby, isStartingGame]);
 
     if (!loggedInUser?.id) {
         return null;
@@ -88,10 +92,40 @@ function LobbyDetailPageContent() {
         return <ErrorFallback />;
     }
 
+    if (isStartingGame) {
+        return (
+            <Box
+                sx={{
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    bgcolor: 'rgba(0, 0, 0, 0.7)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    zIndex: 9999,
+                    gap: 2,
+                }}
+            >
+                <CircularProgress size={60} />
+                <Typography variant="h5" color="white">
+                    Starting match...
+                </Typography>
+            </Box>
+        );
+    }
+
     const handleJoinLobby = () => {
         if (!lobbyId || !loggedInUser?.id) return;
 
-        if (needsConfirmation('join')) {
+        if (isPlayerInLobby) {
+            return;
+        }
+
+        if (currentLobby && currentLobby.id !== lobbyId && needsConfirmation('join')) {
             setPendingAction({ type: 'join' });
             requestConfirmation('join', lobbyId);
         } else {
@@ -101,6 +135,10 @@ function LobbyDetailPageContent() {
 
     const executeJoinLobby = () => {
         if (!lobbyId || !loggedInUser?.id) return;
+
+        if (isPlayerInLobby) {
+            return;
+        }
 
         if (currentLobby && currentLobby.id !== lobbyId) {
             leaveLobby({ playerId: loggedInUser.id, lobbyId: currentLobby.id }, {
@@ -139,12 +177,18 @@ function LobbyDetailPageContent() {
 
     const executeLeaveLobby = () => {
         if (lobbyId && loggedInUser?.id) {
+            setIsLeavingLobby(true);
+
             leaveLobby(
                 { playerId: loggedInUser.id, lobbyId },
                 {
                     onSuccess: () => {
                         navigate('/lobby');
                     },
+                    onError: (error) => {
+                        console.error('Failed to leave lobby:', error);
+                        setIsLeavingLobby(false);
+                    }
                 }
             );
         }
@@ -154,9 +198,21 @@ function LobbyDetailPageContent() {
         if (lobbyId && loggedInUser?.id) {
             setIsStartingGame(true);
             handleToggleReady();
+
             setTimeout(() => {
-                startGame({ playerId: loggedInUser.id, lobbyId });
-            }, 2700);
+                startGame(
+                    { playerId: loggedInUser.id, lobbyId },
+                    {
+                        onSuccess: () => {
+
+                        },
+                        onError: (error) => {
+                            console.error('Failed to start game:', error);
+                            setIsStartingGame(false);
+                        }
+                    }
+                );
+            }, 3400);
         }
     };
 
@@ -211,29 +267,6 @@ function LobbyDetailPageContent() {
                 />
             )}
 
-            {isStartingGame && lobby?.state === 'IN_PROGRESS' && (
-                <Box
-                    sx={{
-                        position: 'fixed',
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        bgcolor: 'rgba(0, 0, 0, 0.7)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        zIndex: 9999,
-                        gap: 2,
-                    }}
-                >
-                    <CircularProgress size={60} />
-                    <Typography variant="h6" color="white">
-                        Starting match...
-                    </Typography>
-                </Box>
-            )}
         </>
     );
 }

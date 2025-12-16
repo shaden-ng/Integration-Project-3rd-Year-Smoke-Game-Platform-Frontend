@@ -10,7 +10,7 @@ import {
 } from '@mui/material';
 import { MatchView } from '../components/views/MatchView';
 import { useSecurity } from '../hooks/useSecurity';
-import {useLeaveLobby, useLobbyDetails, useLobbyMatch} from '../hooks/useLobby';
+import {useLobbyDetails, useLobbyMatch, useAbandonMatch} from '../hooks/useLobby';
 import { useGetGame } from '../hooks/useGames';
 import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
 
@@ -28,9 +28,11 @@ function MatchPageContent() {
     const { lobbyId } = useParams<{ lobbyId: string }>();
     const navigate = useNavigate();
     const { loggedInUser } = useSecurity();
-    const { mutate: leaveLobby } = useLeaveLobby();
+    const { mutate: abandonMatch } = useAbandonMatch();
     const { data: match, isLoading: matchLoading } = useLobbyMatch(lobbyId!);
-    const { lobby, isLoading: isLobbyLoading, isError: isLobbyError } = useLobbyDetails(lobbyId!);
+    const [isLeavingMatch, setIsLeavingMatch] = useState(false);
+    const { lobby, isLoading: isLobbyLoading, isError: isLobbyError } = useLobbyDetails(lobbyId!, !isLeavingMatch);
+
 
     const { game, isLoading: gameLoading } = useGetGame(lobby?.gameId);
 
@@ -42,17 +44,18 @@ function MatchPageContent() {
 
     const executeLeaveMatch = () => {
         if (!lobbyId || !loggedInUser?.id) return;
+        setIsLeavingMatch(true);
 
-        leaveLobby(
+        abandonMatch(
             { playerId: loggedInUser.id, lobbyId },
             {
                 onSuccess: () => {
                     navigate('/lobby');
                 },
                 onError: (error) => {
-                    console.error('Failed to leave match:', error);
-                    navigate('/lobby');
-                },
+                    console.error('failed to leave match:', error);
+                    setIsLeavingMatch(false);
+                }
             }
         );
         setShowAbandonConfirmation(false);

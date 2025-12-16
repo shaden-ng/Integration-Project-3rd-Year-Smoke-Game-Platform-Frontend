@@ -10,8 +10,8 @@ interface ConfirmationState {
 }
 
 export function useLobbyConfirmations(
-    currentLobby: Lobby | undefined,
-    currentMatch: Lobby | undefined
+    currentLobby: Lobby | undefined | null,
+    currentMatch: Lobby | undefined | null
 ) {
     const [confirmation, setConfirmation] = useState<ConfirmationState>({ type: null });
 
@@ -47,23 +47,31 @@ export function useLobbyConfirmations(
             case 'create':
                 return {
                     title: 'Create New Lobby?',
-                    message: 'You are currently in another lobby.',
-                    warningMessage: currentLobby
+                    message: currentMatch
+                        ? 'You have a game in progress!'
+                        : 'You are currently in another lobby.',
+                    warningMessage: currentMatch
+                        ? 'Creating a new lobby will abandon your current match. This action cannot be undone.'
+                        : currentLobby
                         ? `You will automatically leave your current lobby to create a new one.`
                         : undefined,
-                    confirmText: 'Create Lobby',
-                    confirmColor: 'primary' as const,
+                    confirmText: 'Proceed',
+                    confirmColor: currentMatch ? 'error' as const : 'primary' as const,
                 };
 
             case 'join':
                 return {
                     title: 'Join Lobby?',
-                    message: 'You are currently in another lobby.',
-                    warningMessage: currentLobby
+                    message: currentMatch
+                        ? 'You have a game in progress!'
+                        : 'You are currently in another lobby.',
+                    warningMessage: currentMatch
+                        ? 'Joining a new lobby will abandon your current match. This action cannot be undone.'
+                        : currentLobby
                         ? `You will automatically leave your current lobby to join this one.`
                         : undefined,
                     confirmText: 'Join Lobby',
-                    confirmColor: 'primary' as const,
+                    confirmColor: currentMatch ? 'error' as const : 'primary' as const,
                 };
 
             case 'abandon-match':
@@ -88,7 +96,7 @@ export function useLobbyConfirmations(
         needsConfirmation: (action: ConfirmationType) => {
             switch (action) {
                 case 'leave':
-                    return !!currentLobby;
+                    return !!currentLobby || !!currentMatch;
                 case 'create':
                 case 'join':
                     return !!currentLobby || !!currentMatch;
