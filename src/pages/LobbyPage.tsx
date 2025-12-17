@@ -21,7 +21,7 @@ import { usePlayerLibrary } from '../hooks/useLibrary';
 import { useSecurity } from "../hooks/useSecurity.ts";
 import { useGetAllGames } from "../hooks/useGames.ts";
 import {LobbyCard} from "../components/cards/LobbyCard.tsx";
-import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.tsx";
+import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.ts";
 import type {Lobby} from "../model/Lobby.ts";
 import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
 

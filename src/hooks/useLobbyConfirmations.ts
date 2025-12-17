@@ -8,7 +8,7 @@ interface ConfirmationState {
     targetLobbyId?: string;
     targetGameId?: string;
 }
-
+//TODO find a library/component to use confirmations, so I dont reinvent the wheel
 export function useLobbyConfirmations(
     currentLobby: Lobby | undefined | null,
     currentMatch: Lobby | undefined | null

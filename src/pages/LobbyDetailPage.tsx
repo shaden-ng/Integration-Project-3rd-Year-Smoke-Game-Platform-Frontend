@@ -15,7 +15,9 @@ import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useSt
 
 import { useGetGame } from "../hooks/useGames.ts";
 import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
-import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.tsx";
+import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.ts";
+import {useWaitForGame} from "../hooks/useWaitForGame.ts";
+import {getLobbyMatch} from "../services/lobbyService.ts";
 
 export function LobbyDetailPage() {
     return (
@@ -36,7 +38,10 @@ function LobbyDetailPageContent() {
     const { mutate: toggleReady } = useToggleReady();
     const { mutate: startGame } = useStartGame();
     const { data: allLobbies = [] } = useAvailableLobbies();
+    const { waitForGameAndNavigate } = useWaitForGame();
     const [isLeavingLobby, setIsLeavingLobby] = useState(false);
+    const [hasAttemptedTransition, setHasAttemptedTransition] = useState(false);
+
 
     const { lobby, isLoading, isError } = useLobbyDetails(lobbyId!, !isLeavingLobby);
 
@@ -67,6 +72,7 @@ function LobbyDetailPageContent() {
 
     const [isStartingGame, setIsStartingGame] = useState(false);
 
+    /*Old code
 
     useEffect(() => {
         if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby) {
@@ -78,7 +84,31 @@ function LobbyDetailPageContent() {
 
             return () => clearTimeout(timer);
         }
-    }, [lobby?.state, lobbyId, navigate, isPlayerInLobby, isStartingGame]);
+    }, [lobby?.state, lobbyId, navigate, isPlayerInLobby, isStartingGame]);*/
+
+    useEffect(() => {
+        if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
+            setHasAttemptedTransition(true);
+
+            getLobbyMatch(lobbyId!)
+                .then(() => {
+                    navigate(`/match/${lobbyId}`);
+                })
+                .catch(() => {
+                    setIsStartingGame(true);
+
+                    waitForGameAndNavigate(lobbyId!)
+                        .then(success => {
+                            if (!success) {
+                                setIsStartingGame(false);
+                            }
+                        })
+                        .catch(() => {
+                            setIsStartingGame(false);
+                        });
+                });
+        }
+    }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
 
     if (!loggedInUser?.id) {
         return null;
@@ -197,22 +227,37 @@ function LobbyDetailPageContent() {
     const handleStartGame = () => {
         if (lobbyId && loggedInUser?.id) {
             setIsStartingGame(true);
-            handleToggleReady();
 
-            setTimeout(() => {
-                startGame(
-                    { playerId: loggedInUser.id, lobbyId },
-                    {
-                        onSuccess: () => {
+            toggleReady(
+                {
+                    playerId: loggedInUser.id,
+                    lobbyId,
+                    ready: true
+                },
+                {
+                    onSuccess: () => {
 
-                        },
-                        onError: (error) => {
-                            console.error('Failed to start game:', error);
-                            setIsStartingGame(false);
-                        }
+                        setTimeout(() => {
+                            startGame(
+                                { playerId: loggedInUser.id, lobbyId },
+                                {
+                                    onSuccess: () => {
+
+                                    },
+                                    onError: (error) => {
+                                        console.error('Failed to start game:', error);
+                                        setIsStartingGame(false);
+                                    }
+                                }
+                            );
+                        }, 500);
+                    },
+                    onError: (error) => {
+                        console.error('Failed to mark host as ready:', error);
+                        setIsStartingGame(false);
                     }
-                );
-            }, 3400);
+                }
+            );
         }
     };
 
