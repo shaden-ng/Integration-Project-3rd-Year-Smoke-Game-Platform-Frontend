@@ -36,7 +36,7 @@ export function GameView({game, onClick}: GameProps) {
                         {game.description}
                     </Typography>
                     <Typography gutterBottom variant="h6" fontWeight={"bolder"} style={{textAlign: "end", paddingLeft: "9rem", }}>
-                        {game.price === 0 ? "Free" : `$${game.price}`}
+                        {game.price === 0 ? "Free" : `€${game.price}`}
                     </Typography>
                 </CardContent>
             </Box>

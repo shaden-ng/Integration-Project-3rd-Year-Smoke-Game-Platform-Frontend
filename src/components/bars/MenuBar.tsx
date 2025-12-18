@@ -15,6 +15,7 @@ import {useSecurity} from "../../hooks/useSecurity.ts";
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import SearchIcon from '@mui/icons-material/Search';
+import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
 
 export function MenuBar() {
     const navigate = useNavigate();
@@ -121,6 +122,11 @@ export function MenuBar() {
                 {isLoggedIn && (
                     <>
                         <Box sx={{display: 'flex'}}>
+                            <IconButton color="inherit">
+                                <ShoppingBasketIcon
+                               //todo : onClick route to basket of user
+                                />
+                            </IconButton>
                             <IconButton color="inherit">
                                 <Badge badgeContent={4} color="error"> {/*TODO get amount of chats*/}
                                     <ChatBubbleOutlineOutlinedIcon/>
