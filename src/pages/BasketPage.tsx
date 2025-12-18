@@ -1,5 +1,5 @@
 import { Button } from "@mui/material";
-import {useGetBasket} from "../hooks/useBasket.ts";
+import {useGetBasket, useRemoveGame} from "../hooks/useBasket.ts";
 import {useSecurity} from "../hooks/useSecurity.ts";
 import DeleteIcon from '@mui/icons-material/Delete';
 import "./basketpage.scss";
@@ -8,7 +8,8 @@ import "./basketpage.scss";
 export function BasketPage() {
     const {loggedInUser} = useSecurity();
     const playerId = loggedInUser?.id;
-    const { isLoading, isError, basket, removeGame } = useGetBasket(playerId);
+    const { basket, isLoading, isError } = useGetBasket(playerId);
+    const { removeGame } = useRemoveGame(playerId);
 
     const handleRemoveGame = (gameId: string) => {
         removeGame(gameId);
@@ -25,21 +26,9 @@ export function BasketPage() {
         //todo navigate to checkout page
     };
 
-    if (isLoading) {
-        return (
-            <div className="min-h-screen bg-[#8bb4c4] flex items-center justify-center">
-                <div className="text-xl text-gray-700">Loading basket...</div>
-            </div>
-        );
-    }
+    if (isLoading) return <p>Loading basket..</p>
 
-    if (isError) {
-        return (
-            <div className="min-h-screen bg-[#8bb4c4] flex items-center justify-center">
-                <div className="text-xl text-red-600">Error loading basket</div>
-            </div>
-        );
-    }
+    if (isError) return <p>Error loading basket.</p>
 
     const total = calculateTotal();
     const isEmpty = !basket || basket.games.length === 0;

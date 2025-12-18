@@ -9,3 +9,7 @@ export async function getBasket(playerId: string): Promise<Basket> {
 export async function removeBasketItem(playerId: string, gameId: string): Promise<void> {
     await axios.delete(`/api/players/${playerId}/basket/${gameId}`);
 }
+
+export async function addBasketItem(playerId: string, gameId: string): Promise<void> {
+    await axios.post(`/api/players/${playerId}/basket/${gameId}`);
+}
