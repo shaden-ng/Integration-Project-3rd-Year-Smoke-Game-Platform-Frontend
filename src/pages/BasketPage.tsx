@@ -8,16 +8,12 @@ import "./basketpage.scss";
 export function BasketPage() {
     const {loggedInUser} = useSecurity();
     const playerId = loggedInUser?.id;
-    const {isLoading, isError, basket} = useGetBasket(playerId);
+    const { isLoading, isError, basket, removeGame } = useGetBasket(playerId);
 
-    const handleRemoveGame = async (gameId: string) => {
-        try {
-            //todo remove game mutation
-            console.log('Removing game:', gameId);
-        } catch (err) {
-            console.error('Error removing game:', err);
-        }
+    const handleRemoveGame = (gameId: string) => {
+        removeGame(gameId);
     };
+
 
     const calculateTotal = () => {
         if (!basket) return 0;
