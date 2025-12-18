@@ -17,6 +17,7 @@ import {darkThemeOptions, lightThemeOptions} from "./components/theme.ts";
 import {MenuBar} from "./components/bars/MenuBar.tsx";
 import {LibraryPage} from "./pages/LibraryPage.tsx";
 import { GameDetailPage } from "./pages/GameDetailPage.tsx";
+import {BasketPage} from "./pages/BasketPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -63,6 +64,7 @@ function AppContent() {
                          style={{maxHeight: 800, marginLeft: 200}}/>
                 </Box>}/>
                 <Route path="/store/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
+                <Route path="/basket" element={<RouteGuard><BasketPage></BasketPage></RouteGuard>}/>
             </Routes>
         </div>
     );

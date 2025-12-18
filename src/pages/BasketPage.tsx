@@ -1,19 +1,19 @@
+import { Button } from "@mui/material";
 import {useGetBasket} from "../hooks/useBasket.ts";
-import { useSecurity } from "../hooks/useSecurity.ts";
+import {useSecurity} from "../hooks/useSecurity.ts";
 import DeleteIcon from '@mui/icons-material/Delete';
+import "./basketpage.scss";
 
 
 export function BasketPage() {
-    // Replace with your actual way of getting the logged-in player ID
-    const { loggedInUser } = useSecurity();
+    const {loggedInUser} = useSecurity();
     const playerId = loggedInUser?.id;
     const {isLoading, isError, basket} = useGetBasket(playerId);
 
     const handleRemoveGame = async (gameId: string) => {
         try {
-            // Call your remove game mutation here
+            //todo remove game mutation
             console.log('Removing game:', gameId);
-            // await removeGameMutation.mutate(gameId);
         } catch (err) {
             console.error('Error removing game:', err);
         }
@@ -26,8 +26,7 @@ export function BasketPage() {
 
     const handleContinueToPayment = () => {
         console.log('Proceeding to payment...');
-        // Navigate to your checkout page
-        // window.location.href = '/checkout';
+        //todo navigate to checkout page
     };
 
     if (isLoading) {
@@ -48,63 +47,42 @@ export function BasketPage() {
 
     const total = calculateTotal();
     const isEmpty = !basket || basket.games.length === 0;
-
     return (
-        <div className="min-h-screen bg-[#8bb4c4] py-8 px-4">
-            <div className="max-w-6xl mx-auto">
-                <h1 className="text-4xl font-bold text-white text-center mb-8">Basket overview</h1>
+        <div className="basket-page-container">
+            <h2 className="basket-page-title">Basket overview</h2>
+            <div className="basket-box">
+                {/* Left box */}
+                <div className="basket-left">
+                    {isEmpty ? (
+                        <p>Your basket is empty</p>
+                    ) : (
+                        <ul>
+                            {basket.games.map((game) => (
+                                <li key={game.id} className="basket-game-item">
+                                    <span>{game.name}</span>
+                                    <span>€{game.price.toFixed(2)}</span>
+                                    <DeleteIcon
+                                        className="basket-delete-icon"
+                                        onClick={() => handleRemoveGame(game.id)}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
 
-                <div className="bg-white rounded-lg shadow-lg p-8">
-                    <div className="grid md:grid-cols-2 gap-8">
-                        {/* Left side - Basket items */}
-                        <div className="border-2 border-black p-6">
-                            <h2 className="text-2xl font-mono mb-6">Basket overview</h2>
-
-                            {isEmpty ? (
-                                <div className="text-center py-12">
-                                    <DeleteIcon className="w-16 h-16 mx-auto mb-4 text-gray-400"/>
-                                    <p className="text-gray-600 text-lg">Your basket is empty</p>
-                                </div>
-                            ) : (
-                                <ul className="space-y-4">
-                                    {basket.games.map((game) => (
-                                        <li key={game.id} className="flex items-center justify-between font-mono">
-                                            <div className="flex items-center gap-2">
-                                                <span className="text-lg">• {game.name}</span>
-                                            </div>
-                                            <div className="flex items-center gap-3">
-                                                <span className="text-lg">€{game.price.toFixed(2)}</span>
-                                                <button
-                                                    onClick={() => handleRemoveGame(game.id)}
-                                                    className="hover:bg-red-100 p-1 rounded transition-colors"
-                                                    aria-label={`Remove ${game.name}`}
-                                                >
-                                                    <DeleteIcon className="w-5 h-5"/>
-                                                </button>
-                                            </div>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
-                        </div>
-
-                        {/* Right side - Total and checkout */}
-                        <div className="border-2 border-black p-6 flex flex-col items-center justify-center">
-                            <h2 className="text-2xl font-mono mb-6">Estimated total:</h2>
-                            <p className="text-4xl font-mono mb-8">€{total.toFixed(2)}</p>
-                            <button
-                                onClick={handleContinueToPayment}
-                                disabled={isEmpty}
-                                className={`px-8 py-3 border-2 border-black rounded-lg font-mono text-lg transition-all
-                  ${isEmpty
-                                    ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                                    : 'bg-white hover:bg-gray-100 active:scale-95'
-                                }`}
-                            >
-                                Continue to payment
-                            </button>
-                        </div>
-                    </div>
+                {/* Right box */}
+                <div className="basket-right">
+                    <p className="basket-total-label">Estimated total:</p>
+                    <p className="basket-total-amount">€{total.toFixed(2)}</p>
+                    <Button
+                        variant="outlined"
+                        onClick={handleContinueToPayment}
+                        className="basket-continue-button"
+                        disabled={isEmpty}
+                    >
+                        Continue to payment
+                    </Button>
                 </div>
             </div>
         </div>
