@@ -7,17 +7,20 @@ import {
 } from "@mui/material";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import {useState, useRef} from "react";
+import {useRef} from "react";
 import type { LibraryItem } from "../../model/LibraryItem.ts";
 import { LibraryGameCardPopover } from "../dialogs/LibraryGameCardPopover.tsx";
 
 interface LibraryGameCardProps {
     item: LibraryItem;
+    isPopoverOpen: boolean;
+    onPopoverOpen: () => void;
+    onPopoverClose: () => void;
     onToggleFavourite: (itemId: string) => void;
+    onClick: () => void;
 }
 
-export function LibraryGameCard({ item, onToggleFavourite }: LibraryGameCardProps) {
-    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverClose, onToggleFavourite, onClick }: LibraryGameCardProps) {
     const cardRef = useRef<HTMLDivElement>(null);
     const hoverTimerRef = useRef<number | null>(null);
     const isHoveringCardRef = useRef(false);
@@ -32,7 +35,7 @@ export function LibraryGameCard({ item, onToggleFavourite }: LibraryGameCardProp
 
         hoverTimerRef.current = window.setTimeout(() => {
             if (cardRef.current && isHoveringCardRef.current) {
-                setAnchorEl(cardRef.current);
+                onPopoverOpen();
             }
         }, 400);
     };
@@ -47,7 +50,7 @@ export function LibraryGameCard({ item, onToggleFavourite }: LibraryGameCardProp
 
         setTimeout(() => {
             if (!isHoveringCardRef.current && !isHoveringPopoverRef.current) {
-                setAnchorEl(null);
+                onPopoverClose();
             }
         }, 100);
     };
@@ -61,18 +64,16 @@ export function LibraryGameCard({ item, onToggleFavourite }: LibraryGameCardProp
 
         setTimeout(() => {
             if (!isHoveringCardRef.current && !isHoveringPopoverRef.current) {
-                setAnchorEl(null);
+                onPopoverClose();
             }
         }, 100);
     };
 
     const handleClose = () => {
-        setAnchorEl(null);
+        onPopoverClose();
         isHoveringCardRef.current = false;
         isHoveringPopoverRef.current = false;
     };
-
-    const open = Boolean(anchorEl);
 
     return (
         <>
@@ -92,6 +93,7 @@ export function LibraryGameCard({ item, onToggleFavourite }: LibraryGameCardProp
                         boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
                     },
                 }}
+                onClick={onClick}
                 onMouseEnter={handleMouseEnter}
                 onMouseLeave={handleMouseLeave}
             >
@@ -148,8 +150,8 @@ export function LibraryGameCard({ item, onToggleFavourite }: LibraryGameCardProp
 
             <LibraryGameCardPopover
                 item={item}
-                open={open}
-                anchorEl={anchorEl}
+                open={isPopoverOpen}
+                anchorEl={cardRef.current}
                 onClose={handleClose}
                 onToggleFavourite={onToggleFavourite}
                 onMouseEnter={handlePopoverMouseEnter}
