@@ -26,7 +26,7 @@ export function MenuBar() {
         {name: 'Store', path: '/store'},
         {name: 'Library', path: '/library'},
         {name: 'Community', path: '/community'},
-        {name: 'Lobby', path: '/lobby'}
+        {name: 'Lobby', path: '/lobby'},
     ];
     const Search = styled('div')(({theme}) => ({
         position: 'relative',
@@ -124,7 +124,7 @@ export function MenuBar() {
                         <Box sx={{display: 'flex'}}>
                             <IconButton color="inherit">
                                 <ShoppingBasketIcon
-                               //todo : onClick route to basket of user
+                                    onClick={() => navigate('/basket')}
                                 />
                             </IconButton>
                             <IconButton color="inherit">

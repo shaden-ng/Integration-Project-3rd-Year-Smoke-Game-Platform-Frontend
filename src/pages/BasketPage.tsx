@@ -51,7 +51,6 @@ export function BasketPage() {
         <div className="basket-page-container">
             <h2 className="basket-page-title">Basket overview</h2>
             <div className="basket-box">
-                {/* Left box */}
                 <div className="basket-left">
                     {isEmpty ? (
                         <p>Your basket is empty</p>
@@ -71,7 +70,6 @@ export function BasketPage() {
                     )}
                 </div>
 
-                {/* Right box */}
                 <div className="basket-right">
                     <p className="basket-total-label">Estimated total:</p>
                     <p className="basket-total-amount">€{total.toFixed(2)}</p>
