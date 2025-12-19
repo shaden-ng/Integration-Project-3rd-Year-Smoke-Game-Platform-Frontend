@@ -6,7 +6,7 @@ import "./basketpage.scss";
 
 
 export function BasketPage() {
-    const {loggedInUser} = useSecurity();
+    const {loggedInUser, token} = useSecurity();
     const playerId = loggedInUser?.id;
     const { basket, isLoading, isError } = useGetBasket(playerId);
     const { removeGame } = useRemoveGame(playerId);
@@ -15,19 +15,51 @@ export function BasketPage() {
         removeGame(gameId);
     };
 
-
     const calculateTotal = () => {
         if (!basket) return 0;
         return basket.games.reduce((sum, game) => sum + game.price, 0);
     };
 
-    const handleContinueToPayment = () => {
-        console.log('Proceeding to payment...');
-        //todo navigate to checkout page
+    const handleContinueToPayment = async () => {
+        if (!basket || !playerId || !token) {
+            console.error("Cannot proceed to payment: missing basket, playerId, or token");
+            return;
+        }
+        try {
+            const response = await fetch(
+                `/stripe/checkout/${basket.id}`,
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({
+                        playerId: playerId,
+                        items: basket.games.map(game => ({
+                            gameId: game.id,
+                            name: game.name,
+                            price: game.price,
+                        })),
+                        purchaseTime: new Date().toISOString(),
+                    }),
+                }
+            );
+
+            if (!response.ok) throw new Error("Failed to create Stripe checkout session");
+
+
+            const data = await response.json();
+
+            window.location.href = data.sessionUrl;
+        } catch (error) {
+            console.error("Checkout error:", error);
+        }
     };
 
-    if (isLoading) return <p>Loading basket..</p>
 
+
+    if (isLoading) return <p>Loading basket..</p>
     if (isError) return <p>Error loading basket.</p>
 
     const total = calculateTotal();

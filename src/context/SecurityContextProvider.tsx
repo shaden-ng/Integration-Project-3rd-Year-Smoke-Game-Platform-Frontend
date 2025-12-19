@@ -41,7 +41,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
 
     keycloak.onAuthLogout = () => {
         removeAccessTokenFromAuthHeader()
-        setLoggedInUser(undefined)
+         setLoggedInUser(undefined)
     }
 
     keycloak.onAuthError = () => {
@@ -99,6 +99,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
                 loggedInUser,
                 login,
                 goToAccount,
+                token: keycloak.token,
             }}
         >
             {children}
