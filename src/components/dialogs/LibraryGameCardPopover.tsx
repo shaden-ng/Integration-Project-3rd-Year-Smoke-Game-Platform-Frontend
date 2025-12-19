@@ -11,8 +11,7 @@ import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import CloseIcon from "@mui/icons-material/Close";
 import PlayArrowIcon from "@mui/icons-material/PlayArrow";
 import type { LibraryItem } from "../../model/LibraryItem.ts";
-import { Carousel } from "react-responsive-carousel";
-import "react-responsive-carousel/lib/styles/carousel.min.css";
+import { GameScreenshotCarousel } from "../carousel/GameScreenshotCarousel.tsx";
 import {useNavigate} from "react-router";
 
 interface LibraryGameCardPopoverProps {
@@ -21,7 +20,6 @@ interface LibraryGameCardPopoverProps {
     anchorEl: HTMLElement | null;
     onClose: () => void;
     onToggleFavourite: (itemId: string) => void;
-    onClick: () => void;
     onMouseEnter: () => void;
     onMouseLeave: () => void;
 }
@@ -32,16 +30,15 @@ export function LibraryGameCardPopover({
     anchorEl,
     onClose,
     onToggleFavourite,
-    onClick,
     onMouseEnter,
     onMouseLeave,
 }: LibraryGameCardPopoverProps) {
+    const navigate = useNavigate();
 
     const screenshots = item.screenshots && item.screenshots.length > 0
         ? item.screenshots
-        : ["https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"];
+        : item.mainImage ? [item.mainImage] : ['https://static.vecteezy.com/system/resources/previews/022/059/000/non_2x/no-image-available-icon-vector.jpg'];
 
-    const navigate = useNavigate();
 
     return (
         <Popover
@@ -89,65 +86,11 @@ export function LibraryGameCardPopover({
                     </IconButton>
                 </Box>
 
-                <Box
-                    sx={{
-                        width: "100%",
-                        mb: 2,
-                        "& .carousel .slide": {
-                            background: "#000",
-                        },
-                        "& .carousel .thumb": {
-                            borderColor: "transparent !important",
-                        },
-                        "& .carousel .thumb.selected, & .carousel .thumb:hover": {
-                            borderColor: "#67c1f5 !important",
-                        },
-                        "& .carousel.carousel-slider .control-arrow": {
-                            bgcolor: "rgba(0, 0, 0, 0.5)",
-                            "&:hover": {
-                                bgcolor: "rgba(0, 0, 0, 0.8)",
-                            },
-                        },
-                    }}
-                >
-                    <Carousel
-                        showArrows={screenshots.length > 1}
-                        showThumbs={screenshots.length > 1}
-                        showStatus={false}
-                        infiniteLoop
-                        autoPlay={open}
-                        stopOnHover={false}
-                        interval={2900}
-                        transitionTime={500}
-                        thumbWidth={80}
-                        renderThumbs={() =>
-                            screenshots.map((screenshot, index) => (
-                                <img
-                                    key={index}
-                                    src={screenshot}
-                                    alt={`${item.gameName} screenshot ${index + 1}`}
-                                    style={{
-                                        height: "50px",
-                                        objectFit: "cover",
-                                    }}
-                                />
-                            ))
-                        }
-                    >
-                        {screenshots.map((screenshot, index) => (
-                            <div key={index}>
-                                <img
-                                    src={screenshot}
-                                    alt={`${item.gameName} screenshot ${index + 1}`}
-                                    style={{
-                                        maxHeight: "300px",
-                                        objectFit: "contain",
-                                    }}
-                                />
-                            </div>
-                        ))}
-                    </Carousel>
-                </Box>
+                <GameScreenshotCarousel
+                    screenshots={screenshots}
+                    gameName={item.gameName}
+                    isOpen={open}
+                />
 
                 <Box display="flex" gap={2} mb={2} flexWrap="wrap" alignItems="center">
                     <Box display="flex" flexDirection="column">
@@ -215,8 +158,7 @@ export function LibraryGameCardPopover({
                         variant="outlined"
                         onClick={(e) => {
                             e.stopPropagation();
-                            onClose();
-                            onClick();
+                            navigate(`/store/game/${item.gameId}`);
                         }}
                         fullWidth
                         sx={{

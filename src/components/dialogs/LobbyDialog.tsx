@@ -18,7 +18,6 @@ interface Game {
     name: string;
 }
 
-
 interface CreateLobbyDialogProps {
     open: boolean;
     onClose: () => void;
