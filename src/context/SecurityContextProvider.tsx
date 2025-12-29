@@ -27,7 +27,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
             if (authenticated) {
                 addAccessTokenToAuthHeader(keycloak.token)
                 updateUserFromToken()
-                console.log(keycloak.token)
+                // console.log(keycloak.token) // TODO NIET VERWIJDEREN
             }
         }).catch(() => {
             setIsInitialised(true)
@@ -41,7 +41,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
 
     keycloak.onAuthLogout = () => {
         removeAccessTokenFromAuthHeader()
-         setLoggedInUser(undefined)
+        setLoggedInUser(undefined)
     }
 
     keycloak.onAuthError = () => {

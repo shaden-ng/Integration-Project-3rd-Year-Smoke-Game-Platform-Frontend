@@ -1,9 +1,19 @@
 import axios from 'axios';
 import type { Lobby } from '../model/Lobby';
+import type {Match} from "../model/Match.ts";
 
 export async function getAvailableLobbies(gameId?: string): Promise<Lobby[]> {
     const params = gameId ? { gameId } : {};
     const { data } = await axios.get<Lobby[]>('/api/lobbies/available', { params });
+    return data;
+}
+
+export async function getPlayerLobbies(playerId: string): Promise<Lobby[]> {
+    const { data } = await axios.get<Lobby[]>('/api/lobbies/player', {
+        headers: {
+            'X-Player-Id': playerId
+        }
+    });
     return data;
 }
 
@@ -12,7 +22,7 @@ export async function getLobbyDetails(lobbyId: string): Promise<Lobby> {
     return data;
 }
 
-//TODO for Sky, in the backend we might not need X-player anymore
+
 export async function createLobby(playerId: string, gameId: string): Promise<Lobby> {
     const { data } = await axios.post<Lobby>('/api/lobbies',
         { gameId },
@@ -46,15 +56,54 @@ export async function leaveLobby(playerId: string, lobbyId: string): Promise<voi
     );
 }
 
-export async function setPlayerReady(playerId: string,lobbyId: string): Promise<void> {
-    await axios.post<Lobby>(`/api/lobbies/${lobbyId}/ready`, {lobbyId},
-    {
+export async function setPlayerReady(playerId: string, lobbyId: string, ready: boolean): Promise<Lobby> {
+    const { data } = await axios.put<Lobby>(
+        `/api/lobbies/${lobbyId}/ready`,
+        { ready },
+        {
+            headers: {
+                'X-Player-Id': playerId
+            }
+        }
+    );
+    return data;
+}
+
+export async function startGame(playerId: string, lobbyId: string): Promise<Lobby> {
+    const { data } = await axios.post<Lobby>(
+        `/api/lobbies/${lobbyId}/start`,
+        {},
+        {
+            headers: {
+                'X-Player-Id': playerId
+            }
+        }
+    );
+    return data;
+}
+
+export async function getLobbyMatch(lobbyId: string): Promise<Match> {
+    const { data } = await axios.get<Match>(`/api/lobbies/${lobbyId}/match`);
+    return data;
+}
+
+export async function getPlayerInProgressLobby(playerId: string): Promise<Lobby> {
+    const { data } = await axios.get<Lobby>('/api/lobbies/player/active', {
         headers: {
             'X-Player-Id': playerId
         }
-    }
-    );
+    });
+    return data;
 }
 
-
-
+export async function abandonMatch(playerId: string, lobbyId: string): Promise<void> {
+    await axios.post(
+        `/api/lobbies/${lobbyId}/abandon`,
+        { lobbyId },
+        {
+            headers: {
+                'X-Player-Id': playerId
+            }
+        }
+    );
+}

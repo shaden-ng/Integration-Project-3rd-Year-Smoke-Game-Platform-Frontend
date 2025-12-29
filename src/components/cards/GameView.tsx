@@ -12,7 +12,8 @@ export function GameView({game, onClick}: GameProps) {
         <Card
             onClick={onClick}
             sx={{
-            maxWidth: 400,
+                maxWidth: 400,
+                minWidth: 300,
             boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2)",
             borderRadius: 2,
             transition: "transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out",

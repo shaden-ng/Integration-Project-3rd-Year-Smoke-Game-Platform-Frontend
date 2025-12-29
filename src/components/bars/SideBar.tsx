@@ -23,7 +23,7 @@ export function SideBar() {
     ];
 
     return (
-        <Box sx={{backgroundColor: "#004d50"}} paddingTop={3} paddingBottom={10} paddingX={3}>
+        <Box sx={{backgroundColor: "#004d50", minWidth: 210, minHeight: "100vh"}} paddingTop={3} paddingBottom={10} paddingX={3}>
             <SideBarSection sectionName={"Browse"} buttons={browseButtons}></SideBarSection>
             <SideBarSection sectionName={"Genre"} buttons={genreButtons}></SideBarSection>
             <SideBarSection sectionName={"Features"} buttons={featureButtons}></SideBarSection>

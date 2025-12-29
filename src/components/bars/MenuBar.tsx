@@ -6,9 +6,10 @@ import {
     Box,
     Button,
     IconButton,
-    InputBase,
+    InputBase, keyframes,
     styled,
     Toolbar,
+    Tooltip,
     Typography
 } from "@mui/material";
 import {useSecurity} from "../../hooks/useSecurity.ts";
@@ -16,11 +17,27 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
+import {usePlayerInProgressLobby} from "../../hooks/useLobby.ts";
+import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
+
+const pulse = keyframes`
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+`;
 
 export function MenuBar() {
     const navigate = useNavigate();
     const {loggedInUser, isAuthenticated, isInitialised, goToAccount} = useSecurity();
     const isLoggedIn = isAuthenticated();
+
+    const { data: inProgressLobby } = usePlayerInProgressLobby(loggedInUser?.id);
 
     const pages = [
         {name: 'Store', path: '/store'},
@@ -127,6 +144,33 @@ export function MenuBar() {
                                     onClick={() => navigate('/basket')}
                                 />
                             </IconButton>
+
+                            {inProgressLobby && (
+                                <Tooltip title="You have an active match! Click to continue.">
+                                    <IconButton
+                                        color="inherit"
+                                        onClick={() => navigate(`/match/${inProgressLobby.id}`)}
+                                        sx={{
+                                            animation: `${pulse} 2s ease-in-out infinite`,
+                                            mr: 1
+                                        }}
+                                    >
+                                        <Badge
+                                            badgeContent="!"
+                                            color="error"
+                                            sx={{
+                                                '& .MuiBadge-badge': {
+                                                    fontSize: '0.75rem',
+                                                    height: '18px',
+                                                    minWidth: '18px'
+                                                }
+                                            }}
+                                        >
+                                            <SportsEsportsIcon sx={{ fontSize: '1.75rem' }} />
+                                        </Badge>
+                                    </IconButton>
+                                </Tooltip>
+                            )}
                             <IconButton color="inherit">
                                 <Badge badgeContent={4} color="error"> {/*TODO get amount of chats*/}
                                     <ChatBubbleOutlineOutlinedIcon/>
