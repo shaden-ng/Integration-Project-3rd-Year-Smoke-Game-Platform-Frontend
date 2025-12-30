@@ -16,6 +16,7 @@ import {useSecurity} from "../../hooks/useSecurity.ts";
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import SearchIcon from '@mui/icons-material/Search';
+import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
 import {usePlayerInProgressLobby} from "../../hooks/useLobby.ts";
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 
@@ -42,7 +43,7 @@ export function MenuBar() {
         {name: 'Store', path: '/store'},
         {name: 'Library', path: '/library'},
         {name: 'Community', path: '/community'},
-        {name: 'Lobby', path: '/lobby'}
+        {name: 'Lobby', path: '/lobby'},
     ];
     const Search = styled('div')(({theme}) => ({
         position: 'relative',
@@ -138,6 +139,11 @@ export function MenuBar() {
                 {isLoggedIn && (
                     <>
                         <Box sx={{display: 'flex'}}>
+                            <IconButton color="inherit">
+                                <ShoppingBasketIcon
+                                    onClick={() => navigate('/basket')}
+                                />
+                            </IconButton>
 
                             {inProgressLobby && (
                                 <Tooltip title="You have an active match! Click to continue.">

@@ -19,6 +19,7 @@ import {LibraryPage} from "./pages/LibraryPage.tsx";
 import { GameDetailPage } from "./pages/GameDetailPage.tsx";
 import {MatchPage} from "./pages/MatchPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
+import {BasketPage} from "./pages/BasketPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -63,6 +64,7 @@ function AppContent() {
                 <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
                 <Route path="*" element={<ErrorPage />} />
                 <Route path="/store/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
+                <Route path="/basket" element={<RouteGuard><BasketPage></BasketPage></RouteGuard>}/>
             </Routes>
         </div>
     );

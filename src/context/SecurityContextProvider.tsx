@@ -99,6 +99,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
                 loggedInUser,
                 login,
                 goToAccount,
+                token: keycloak.token,
             }}
         >
             {children}

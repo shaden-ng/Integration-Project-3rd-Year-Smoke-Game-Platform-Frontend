@@ -11,6 +11,10 @@ export default defineConfig({
                 target: "http://localhost:8080/",
                 changeOrigin: true,
             },
+            "/stripe":{
+                target: "http://localhost:8080/",
+                changeOrigin: true,
+            },
             // "/ttt": {
             //     target: "http://localhost:5174/",
             //     changeOrigin: true,
