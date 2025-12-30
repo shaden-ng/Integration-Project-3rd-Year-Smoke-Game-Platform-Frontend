@@ -34,6 +34,7 @@ export async function markNotificationAsRead(
     return data;
 }
 
+
 export async function deleteNotification(
     playerId: string,
     notificationId: string
