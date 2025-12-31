@@ -13,6 +13,7 @@ import { useSecurity } from '../hooks/useSecurity';
 import {useLobbyDetails, useLobbyMatch, useAbandonMatch} from '../hooks/useLobby';
 import { useGetGame } from '../hooks/useGames';
 import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
+import { useMatchChatRoom } from '../hooks/useChat';
 
 export function MatchPage() {
     return (
@@ -32,7 +33,7 @@ function MatchPageContent() {
     const { data: match, isLoading: matchLoading, isError: isMatchError } = useLobbyMatch(lobbyId!);
     const [isLeavingMatch, setIsLeavingMatch] = useState(false);
     const { lobby, isLoading: isLobbyLoading, isError: isLobbyError } = useLobbyDetails(lobbyId!, !isLeavingMatch);
-
+    const { data: chatRoom } = useMatchChatRoom(lobbyId);
 
     const { game, isLoading: gameLoading } = useGetGame(lobby?.gameId);
 
@@ -77,7 +78,7 @@ function MatchPageContent() {
         return <MatchPageFallback />;
     }
 
-    if (isLobbyError || isMatchError || !lobby || !game || !match) {
+    if (isLobbyError || isMatchError || !lobby || !game || !match || !chatRoom) {
         return <ErrorFallback />;
     }
 
@@ -90,6 +91,7 @@ function MatchPageContent() {
                 lobby={lobby}
                 game={game}
                 match={match}
+                chatRoom={chatRoom}
                 currentUserId={loggedInUser?.id || ''}
                 isHost={isHost}
                 gameUrl={gameUrl}
