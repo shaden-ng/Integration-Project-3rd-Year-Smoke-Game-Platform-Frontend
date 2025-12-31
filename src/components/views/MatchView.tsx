@@ -9,17 +9,19 @@ import {
     ListItemText,
     Avatar,
     Chip,
-    Divider,
 } from '@mui/material';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
 import type { Lobby } from '../../model/Lobby';
 import type { Game } from '../../model/Game';
 import type { Match } from '../../model/Match';
+import type { ChatRoom } from '../../model/Chatroom';
+import { ChatBox } from '../panels/ChatBox';
 
 type MatchViewProps = {
     lobby: Lobby;
     game: Game;
     match: Match;
+    chatRoom: ChatRoom;
     currentUserId: string;
     isHost: boolean;
     gameUrl: string;
@@ -27,14 +29,15 @@ type MatchViewProps = {
 };
 
 export function MatchView({
-    lobby,
-    game,
-    match,
-    currentUserId,
-    isHost,
-    gameUrl,
-    onLeaveMatch,
-}: MatchViewProps) {
+                              lobby,
+                              game,
+                              match,
+                              chatRoom,
+                              currentUserId,
+                              isHost,
+                              gameUrl,
+                              onLeaveMatch,
+                          }: MatchViewProps) {
     return (
         <Box sx={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
             <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 2 }}>
@@ -87,55 +90,61 @@ export function MatchView({
                     borderColor: 'divider',
                 }}
             >
-                <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
-                    <Typography variant="h6" sx={{ fontWeight: 600 }}>
-                        Players ({lobby.players.length}/{game.maxPlayers})
-                    </Typography>
-                    {isHost && (
-                        <Chip label="You're the host" color="primary" size="small" sx={{ mt: 1 }} />
-                    )}
+
+                <Box sx={{ flex: '0 0 40%', display: 'flex', flexDirection: 'column', borderBottom: 1, borderColor: 'divider' }}>
+                    <Box sx={{ p: 2, borderBottom: 1, borderColor: 'divider' }}>
+                        <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                            Players ({lobby.players.length}/{game.maxPlayers})
+                        </Typography>
+                        {isHost && (
+                            <Chip label="You're the host" color="primary" size="small" sx={{ mt: 1 }} />
+                        )}
+                    </Box>
+
+                    <List sx={{ flex: 1, overflow: 'auto', p: 2 }}>
+                        {lobby.players.map((player) => {
+                            const isCurrentPlayer = player.playerId === currentUserId;
+                            const isPlayerHost = player.playerId === lobby.host;
+
+                            return (
+                                <ListItem
+                                    key={player.playerId}
+                                    sx={{
+                                        bgcolor: isCurrentPlayer ? 'action.selected' : 'transparent',
+                                        borderRadius: 1,
+                                        mb: 1,
+                                    }}
+                                >
+                                    <ListItemAvatar>
+                                        <Avatar alt={player.userName} src={player.profilePicture} />
+                                    </ListItemAvatar>
+                                    <ListItemText
+                                        primary={
+                                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                                <Typography variant="body2">
+                                                    {player.userName}
+                                                </Typography>
+                                                {isCurrentPlayer && (
+                                                    <Chip label="You" size="small" color="info" />
+                                                )}
+                                                {isPlayerHost && (
+                                                    <Chip label="Host" size="small" color="warning" />
+                                                )}
+                                            </Box>
+                                        }
+                                    />
+                                </ListItem>
+                            );
+                        })}
+                    </List>
                 </Box>
 
-                <List sx={{ flex: 1, overflow: 'auto', p: 2 }}>
-                    {lobby.players.map((player) => {
-                        const isCurrentPlayer = player.playerId === currentUserId;
-                        const isPlayerHost = player.playerId === lobby.host;
+                <Box sx={{ flex: '1 1 60%', display: 'flex', flexDirection: 'column', minHeight: 0 }}>
+                    <ChatBox chatRoomId={chatRoom.id} title="Match Chat" />
+                </Box>
 
-                        return (
-                            <ListItem
-                                key={player.playerId}
-                                sx={{
-                                    bgcolor: isCurrentPlayer ? 'action.selected' : 'transparent',
-                                    borderRadius: 1,
-                                    mb: 1,
-                                }}
-                            >
-                                <ListItemAvatar>
-                                    <Avatar alt={player.userName} src={player.profilePicture} />
-                                </ListItemAvatar>
-                                <ListItemText
-                                    primary={
-                                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-                                            <Typography variant="body2">
-                                                {player.userName}
-                                            </Typography>
-                                            {isCurrentPlayer && (
-                                                <Chip label="You" size="small" color="info" />
-                                            )}
-                                            {isPlayerHost && (
-                                                <Chip label="Host" size="small" color="warning" />
-                                            )}
-                                        </Box>
-                                    }
-                                />
-                            </ListItem>
-                        );
-                    })}
-                </List>
 
-                <Divider />
-
-                <Box sx={{ p: 2 }}>
+                <Box sx={{ p: 2, borderTop: 1, borderColor: 'divider' }}>
                     <Button
                         variant="outlined"
                         color="error"

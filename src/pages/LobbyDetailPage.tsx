@@ -18,6 +18,7 @@ import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
 import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.ts";
 import {useWaitForGame} from "../hooks/useWaitForGame.ts";
 import {getLobbyMatch} from "../services/lobbyService.ts";
+import {useLobbyChatRoom} from "../hooks/useChat.ts";
 
 export function LobbyDetailPage() {
     return (
@@ -41,6 +42,7 @@ function LobbyDetailPageContent() {
     const { waitForGameAndNavigate } = useWaitForGame();
     const [isLeavingLobby, setIsLeavingLobby] = useState(false);
     const [hasAttemptedTransition, setHasAttemptedTransition] = useState(false);
+    const { data: chatRoom } = useLobbyChatRoom(lobbyId);
 
 
     const { lobby, isLoading, isError } = useLobbyDetails(lobbyId!, !isLeavingLobby);
@@ -110,7 +112,7 @@ function LobbyDetailPageContent() {
         }
     }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
 
-    if (!loggedInUser?.id) {
+    if (!loggedInUser?.id || !chatRoom) {
         return null;
     }
 
@@ -291,6 +293,7 @@ function LobbyDetailPageContent() {
             <LobbyDetailView
                 lobby={lobby}
                 game={game}
+                chatRoom={chatRoom}
                 currentUserId={loggedInUser.id}
                 isPlayerInLobby={isPlayerInLobby}
                 isHost={isHost}
