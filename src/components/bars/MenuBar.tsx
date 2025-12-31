@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import {useNavigate} from "react-router";
 import {
     alpha,
     AppBar,
@@ -18,7 +17,8 @@ import { useSecurity } from "../../hooks/useSecurity.ts";
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import SearchIcon from '@mui/icons-material/Search';
-import { usePlayerInProgressLobby } from "../../hooks/useLobby.ts";
+import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
+import {usePlayerInProgressLobby} from "../../hooks/useLobby.ts";
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotification, usePlayerNotifications } from "../../hooks/useNotification.ts";
 import { NotificationPanel } from "../dialogs/NotificationPanel.tsx";
@@ -55,10 +55,10 @@ export function MenuBar() {
     }
 
     const pages = [
-        { name: 'Store', path: '/store' },
-        { name: 'Library', path: '/library' },
-        { name: 'Community', path: '/community' },
-        { name: 'Lobby', path: '/lobby' }
+        {name: 'Store', path: '/store'},
+        {name: 'Library', path: '/library'},
+        {name: 'Community', path: '/community'},
+        {name: 'Lobby', path: '/lobby'},
     ];
 
     const Search = styled('div')(({ theme }) => ({
@@ -136,37 +136,42 @@ export function MenuBar() {
                         />
                     </Search>
 
-                    <Box sx={{ flexGrow: 1 }} />
+                {/*spacer*/}
+                <Box sx={{flexGrow: 1}}/>
 
-                    <Box sx={{ flexGrow: 1, display: 'flex' }}>
-                        {pages.map((page) => {
-                            const isActive = location.pathname === page.path;
-                            return (
-                                <Button
-                                    key={page.name}
-                                    onClick={() => navigate(page.path)}
-                                    sx={{
-                                        my: 2,
-                                        color: 'white',
-                                        display: 'block',
-                                        borderBottom: isActive ? '2px solid white' : '2px solid transparent',
-                                        borderRadius: 1,
-                                        '&:hover': {
-                                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                        }
-                                    }}
-                                >
-                                    <Typography variant={"h5"} fontSize={"1rem"}>{page.name}</Typography>
-                                </Button>
-                            );
-                        })}
-                    </Box>
-
-                    <Box sx={{ flexGrow: 1 }} />
+                <Box sx={{flexGrow: 1, display: 'flex'}}>
+                    {pages.map((page) => {
+                        const isActive = location.pathname === page.path;
+                        return (
+                            <Button
+                                key={page.name}
+                                onClick={() => navigate(page.path)}
+                                sx={{
+                                    my: 2,
+                                    color: 'white',
+                                    display: 'block',
+                                    borderBottom: isActive ? '2px solid white' : '2px solid transparent',
+                                    borderRadius: 1,
+                                    '&:hover': {
+                                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                    }
+                                }}
+                            >
+                                <Typography variant={"h5"} fontSize={"1rem"}>{page.name}</Typography>
+                            </Button>
+                        );
+                    })}
+                </Box>
+                {/*spacer*/}
+                <Box sx={{flexGrow: 1}}/>
 
                     {isLoggedIn && (
                         <>
                             <Box sx={{ display: 'flex' }}>
+                                <IconButton color="inherit" onClick={() => navigate('/basket')}>
+                                    <ShoppingBasketIcon />
+                                </IconButton>
+
                                 {inProgressLobby && (
                                     <Tooltip title="You have an active match! Click to continue.">
                                         <IconButton
@@ -193,11 +198,13 @@ export function MenuBar() {
                                         </IconButton>
                                     </Tooltip>
                                 )}
+
                                 <IconButton color="inherit">
                                     <Badge badgeContent={4} color="error">
                                         <ChatBubbleOutlineOutlinedIcon />
                                     </Badge>
                                 </IconButton>
+
                                 <IconButton
                                     color="inherit"
                                     onClick={() => setNotificationPanelOpen(true)}
@@ -209,6 +216,7 @@ export function MenuBar() {
                                         <NotificationsIcon />
                                     </Badge>
                                 </IconButton>
+
                                 <IconButton
                                     onClick={goToAccount}
                                     color="inherit"
@@ -231,6 +239,3 @@ export function MenuBar() {
                 onDelete={handleDeleteNotification}
                 isLoading={notificationsLoading}
             />
-        </>
-    );
-}

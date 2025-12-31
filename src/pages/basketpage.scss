@@ -1,0 +1,86 @@
+.basket-page-container {
+  background-color: rgba(99, 148, 154, 0.56);
+  padding: 2rem;
+  max-width: 800px;
+  margin: 2rem auto;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.basket-page-title {
+  font-size: 1.8rem;
+  text-align: center;
+}
+
+.basket-box {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+}
+
+.basket-left {
+  flex: 2;
+  border: 1px solid #ccc;
+  padding: 1rem;
+  border-radius: 4px;
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    .basket-game-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.5rem 0;
+      border-bottom: 1px solid #eee;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .basket-delete-icon {
+        cursor: pointer;
+        color: #dde6f1;
+      }
+    }
+  }
+}
+
+.basket-right {
+  flex: 1;
+  border: 1px solid #ccc;
+  padding: 1rem;
+  border-radius: 4px;
+  text-align: center;
+
+  .basket-total-label {
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+  }
+
+  .basket-total-amount {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .basket-continue-button {
+    width: 100%;
+    color: white;
+    border-color: white;
+
+  }
+}
+
+.basket-page-loading,
+.basket-page-error {
+  min-height: 80vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: gray;
+}

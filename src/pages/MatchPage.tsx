@@ -1,4 +1,4 @@
-import {Suspense, useState} from 'react';
+import {Suspense, useEffect, useState} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useNavigate, useParams } from 'react-router';
 import {
@@ -29,7 +29,7 @@ function MatchPageContent() {
     const navigate = useNavigate();
     const { loggedInUser } = useSecurity();
     const { mutate: abandonMatch } = useAbandonMatch();
-    const { data: match, isLoading: matchLoading } = useLobbyMatch(lobbyId!);
+    const { data: match, isLoading: matchLoading, isError: isMatchError } = useLobbyMatch(lobbyId!);
     const [isLeavingMatch, setIsLeavingMatch] = useState(false);
     const { lobby, isLoading: isLobbyLoading, isError: isLobbyError } = useLobbyDetails(lobbyId!, !isLeavingMatch);
 
@@ -61,11 +61,23 @@ function MatchPageContent() {
         setShowAbandonConfirmation(false);
     };
 
+    useEffect(() => {
+        if (match?.status === 'FINISHED') {
+            const timer = setTimeout(() => {
+                navigate('/lobby', {
+
+                });
+            }, 3000);
+
+            return () => clearTimeout(timer);
+        }
+    }, [match?.status, navigate]);
+
     if (isLobbyLoading || matchLoading || gameLoading) {
         return <MatchPageFallback />;
     }
 
-    if (isLobbyError || !lobby || !game || !match || !lobbyId) {
+    if (isLobbyError || isMatchError || !lobby || !game || !match) {
         return <ErrorFallback />;
     }
 

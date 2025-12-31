@@ -7,6 +7,7 @@ export type SecurityContext = {
     loggedInUser: User | undefined
     login: () => void
     goToAccount: () => void
+    token?: string
 }
 
 export default createContext<SecurityContext>({
@@ -15,4 +16,5 @@ export default createContext<SecurityContext>({
     loggedInUser: undefined,
     login: () => {},
     goToAccount: () => {},
+    token: ''
 })
