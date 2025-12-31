@@ -1,4 +1,4 @@
-                                                                import {Suspense, useEffect, useState} from 'react';
+import {Suspense, useEffect, useState} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useNavigate, useParams } from 'react-router';
 import {
