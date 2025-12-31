@@ -1,4 +1,5 @@
 import {useNavigate} from "react-router";
+import { useState } from "react";
 import {
     alpha,
     AppBar,
@@ -136,34 +137,34 @@ export function MenuBar() {
                         />
                     </Search>
 
-                {/*spacer*/}
-                <Box sx={{flexGrow: 1}}/>
+                    {/*spacer*/}
+                    <Box sx={{flexGrow: 1}}/>
 
-                <Box sx={{flexGrow: 1, display: 'flex'}}>
-                    {pages.map((page) => {
-                        const isActive = location.pathname === page.path;
-                        return (
-                            <Button
-                                key={page.name}
-                                onClick={() => navigate(page.path)}
-                                sx={{
-                                    my: 2,
-                                    color: 'white',
-                                    display: 'block',
-                                    borderBottom: isActive ? '2px solid white' : '2px solid transparent',
-                                    borderRadius: 1,
-                                    '&:hover': {
-                                        backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                    }
-                                }}
-                            >
-                                <Typography variant={"h5"} fontSize={"1rem"}>{page.name}</Typography>
-                            </Button>
-                        );
-                    })}
-                </Box>
-                {/*spacer*/}
-                <Box sx={{flexGrow: 1}}/>
+                    <Box sx={{flexGrow: 1, display: 'flex'}}>
+                        {pages.map((page) => {
+                            const isActive = location.pathname === page.path;
+                            return (
+                                <Button
+                                    key={page.name}
+                                    onClick={() => navigate(page.path)}
+                                    sx={{
+                                        my: 2,
+                                        color: 'white',
+                                        display: 'block',
+                                        borderBottom: isActive ? '2px solid white' : '2px solid transparent',
+                                        borderRadius: 1,
+                                        '&:hover': {
+                                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
+                                        }
+                                    }}
+                                >
+                                    <Typography variant={"h5"} fontSize={"1rem"}>{page.name}</Typography>
+                                </Button>
+                            );
+                        })}
+                    </Box>
+                    {/*spacer*/}
+                    <Box sx={{flexGrow: 1}}/>
 
                     {isLoggedIn && (
                         <>
@@ -239,3 +240,6 @@ export function MenuBar() {
                 onDelete={handleDeleteNotification}
                 isLoading={notificationsLoading}
             />
+        </>
+    );
+}
