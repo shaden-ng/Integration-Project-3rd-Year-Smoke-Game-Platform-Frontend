@@ -82,7 +82,7 @@ function MatchPageContent() {
     }
 
     const isHost = loggedInUser?.id === lobby.host;
-    const gameUrl = `http://localhost:5174/play/${match.gameInstanceId}`;
+    const gameUrl = `${game.url}/play/${match.gameInstanceId}`;
 
     return (
         <>
