@@ -6,8 +6,6 @@ import {useGetAllGames} from "../hooks/useGames.ts";
 import {SideBar} from "../components/bars/SideBar.tsx";
 import {useNavigate} from "react-router";
 
-// import {useNavigate} from "react-router";
-
 export function StorePage() {
     return (
         <ErrorBoundary fallback={<ErrorFallback/>}>

@@ -9,16 +9,16 @@ import {
     Skeleton,
     Typography,
 } from '@mui/material';
-import { LobbyDetailView } from '../components/views/LobbyDetailView';
-import { useSecurity } from '../hooks/useSecurity';
-import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame, useLobbyDetails } from '../hooks/useLobby';
+import { LobbyDetailView } from '../../components/views/LobbyDetailView.tsx';
+import { useSecurity } from '../../hooks/useSecurity.ts';
+import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame, useLobbyDetails } from '../../hooks/useLobby.ts';
 
-import { useGetGame } from "../hooks/useGames.ts";
-import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
-import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.ts";
+import { useGetGame } from "../../hooks/useGames.ts";
+import {ConfirmationDialog} from "../../components/dialogs/ConfirmationDialog.tsx";
+import {useLobbyConfirmations} from "../../hooks/useLobbyConfirmations.ts";
 // import {useWaitForGame} from "../hooks/useWaitForGame.ts";
 // import {getLobbyMatch} from "../services/lobbyService.ts";
-import {useLobbyChatRoom} from "../hooks/useChat.ts";
+import {useLobbyChatRoom} from "../../hooks/useChat.ts";
 
 export function LobbyDetailPage() {
     return (
