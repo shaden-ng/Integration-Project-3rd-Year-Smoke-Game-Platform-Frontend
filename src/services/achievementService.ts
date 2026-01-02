@@ -12,6 +12,11 @@ export async function getAchievementById(achievementId: string): Promise<Achieve
     return data;
 }
 
+export async function getAchievementByGameId(gameId: string): Promise<Achievement> {
+    const { data } = await axios.get<Achievement>(`/api/achievements/${gameId}`);
+    return data;
+}
+
 export async function getPlayerAchievements(playerId: string): Promise<PlayerAchievement[]> {
     const { data } = await axios.get<PlayerAchievement[]>(
         `/api/players/${playerId}/achievements`

@@ -14,12 +14,9 @@ export function GameAchievementsSection({ gameId }: GameAchievementsSectionProps
     const { data: playerAchievements = [], isLoading: loadingPlayer } =
         usePlayerAchievements(loggedInUser?.id);
 
-    // Filter achievements related to this game (you might need to add gameId to Achievement model)
-    // For now, showing all achievements as an example
     const gameAchievements = useMemo(() => {
-        // TODO: Filter by gameId when backend supports it
-        return allAchievements;
-    }, [allAchievements]);
+        return allAchievements.filter(a => a.gameId === gameId);
+    }, [allAchievements, gameId]);
 
     const unlockedIds = useMemo(
         () => new Set(playerAchievements.map((pa) => pa.achievementId)),

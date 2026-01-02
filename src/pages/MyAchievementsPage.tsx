@@ -62,7 +62,7 @@ function MyAchievementsPageContent() {
             <Box display="flex" alignItems="center" gap={2} mb={4}>
                 <EmojiEventsIcon sx={{ fontSize: 48, color: 'warning.main' }} />
                 <Typography variant="h3" fontWeight="bold">
-                    My Achievements
+                    So many trophies!
                 </Typography>
             </Box>
 
