@@ -137,7 +137,6 @@ export function MenuBar() {
                         />
                     </Search>
 
-                    {/*spacer*/}
                     <Box sx={{flexGrow: 1}}/>
 
                     <Box sx={{flexGrow: 1, display: 'flex'}}>
@@ -163,7 +162,6 @@ export function MenuBar() {
                             );
                         })}
                     </Box>
-                    {/*spacer*/}
                     <Box sx={{flexGrow: 1}}/>
 
                     {isLoggedIn && (

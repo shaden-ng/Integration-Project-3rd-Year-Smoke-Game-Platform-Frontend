@@ -11,15 +11,17 @@ import {StorePage} from "./pages/StorePage.tsx";
 import {RouteGuard} from "./components/RouteGuard.tsx";
 import SecurityContextProvider from "./context/SecurityContextProvider.tsx";
 import {useSecurity} from "./hooks/useSecurity.ts";
-import {LobbyPage} from "./pages/LobbyPage.tsx";
-import {LobbyDetailPage} from "./pages/LobbyDetailPage.tsx";
+import {LobbyPage} from "./pages/lobby/LobbyPage.tsx";
+import {LobbyDetailPage} from "./pages/lobby/LobbyDetailPage.tsx";
 import {darkThemeOptions, lightThemeOptions} from "./components/theme.ts";
 import {MenuBar} from "./components/bars/MenuBar.tsx";
 import {LibraryPage} from "./pages/LibraryPage.tsx";
 import { GameDetailPage } from "./pages/GameDetailPage.tsx";
 import {MatchPage} from "./pages/MatchPage.tsx";
 import { ErrorPage } from "./pages/ErrorPage.tsx";
-import {BasketPage} from "./pages/BasketPage.tsx";
+import {BasketPage} from "./pages/basket/BasketPage.tsx";
+import {ConfirmationPage} from "./pages/basket/ConfirmationPage.tsx";
+import {CancelPage} from "./pages/basket/CancelPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -65,6 +67,8 @@ function AppContent() {
                 <Route path="*" element={<ErrorPage />} />
                 <Route path="/store/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
                 <Route path="/basket" element={<RouteGuard><BasketPage></BasketPage></RouteGuard>}/>
+                <Route path="/success" element={<RouteGuard><ConfirmationPage></ConfirmationPage></RouteGuard>}/>
+                <Route path="/cancelled" element={<RouteGuard><CancelPage></CancelPage></RouteGuard>}/>
             </Routes>
         </div>
     );
