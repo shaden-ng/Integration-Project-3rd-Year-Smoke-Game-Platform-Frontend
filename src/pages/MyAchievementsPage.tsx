@@ -68,7 +68,7 @@ function MyAchievementsPageContent() {
 
             <Paper sx={{ p: 3, mb: 4 }}>
                 <Grid container spacing={3}>
-                    <Grid item xs={12} md={6}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <Typography variant="h6" gutterBottom>
                             Progress
                         </Typography>
@@ -88,7 +88,7 @@ function MyAchievementsPageContent() {
                         />
                     </Grid>
 
-                    <Grid item xs={12} md={6}>
+                    <Grid size={{ xs: 12, md: 6 }}>
                         <Typography variant="h6" gutterBottom>
                             Total Points Earned
                         </Typography>
@@ -99,6 +99,7 @@ function MyAchievementsPageContent() {
                 </Grid>
             </Paper>
 
+            {/* Achievement Lists remain the same... */}
             {stats.unlockedCount > 0 && (
                 <>
                     <Typography variant="h5" fontWeight="bold" mb={2}>
