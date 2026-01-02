@@ -16,8 +16,8 @@ import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useSt
 import { useGetGame } from "../hooks/useGames.ts";
 import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
 import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.ts";
-import {useWaitForGame} from "../hooks/useWaitForGame.ts";
-import {getLobbyMatch} from "../services/lobbyService.ts";
+// import {useWaitForGame} from "../hooks/useWaitForGame.ts";
+// import {getLobbyMatch} from "../services/lobbyService.ts";
 import {useLobbyChatRoom} from "../hooks/useChat.ts";
 
 export function LobbyDetailPage() {
@@ -39,7 +39,7 @@ function LobbyDetailPageContent() {
     const { mutate: toggleReady } = useToggleReady();
     const { mutate: startGame } = useStartGame();
     const { data: allLobbies = [] } = useAvailableLobbies();
-    const { waitForGameAndNavigate } = useWaitForGame();
+    // const { waitForGameAndNavigate } = useWaitForGame();
     const [isLeavingLobby, setIsLeavingLobby] = useState(false);
     const [hasAttemptedTransition, setHasAttemptedTransition] = useState(false);
     const { data: chatRoom } = useLobbyChatRoom(lobbyId);
