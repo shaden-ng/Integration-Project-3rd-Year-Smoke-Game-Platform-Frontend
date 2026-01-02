@@ -16,8 +16,9 @@ import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useSt
 import { useGetGame } from "../hooks/useGames.ts";
 import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
 import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.ts";
-import {useWaitForGame} from "../hooks/useWaitForGame.ts";
-import {getLobbyMatch} from "../services/lobbyService.ts";
+// import {useWaitForGame} from "../hooks/useWaitForGame.ts";
+// import {getLobbyMatch} from "../services/lobbyService.ts";
+import {useLobbyChatRoom} from "../hooks/useChat.ts";
 
 export function LobbyDetailPage() {
     return (
@@ -38,9 +39,10 @@ function LobbyDetailPageContent() {
     const { mutate: toggleReady } = useToggleReady();
     const { mutate: startGame } = useStartGame();
     const { data: allLobbies = [] } = useAvailableLobbies();
-    const { waitForGameAndNavigate } = useWaitForGame();
+    // const { waitForGameAndNavigate } = useWaitForGame();
     const [isLeavingLobby, setIsLeavingLobby] = useState(false);
     const [hasAttemptedTransition, setHasAttemptedTransition] = useState(false);
+    const { data: chatRoom } = useLobbyChatRoom(lobbyId);
 
 
     const { lobby, isLoading, isError } = useLobbyDetails(lobbyId!, !isLeavingLobby);
@@ -86,31 +88,42 @@ function LobbyDetailPageContent() {
         }
     }, [lobby?.state, lobbyId, navigate, isPlayerInLobby, isStartingGame]);*/
 
+    // useEffect(() => {
+    //     if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
+    //         setHasAttemptedTransition(true);
+    //
+    //         getLobbyMatch(lobbyId!)
+    //             .then(() => {
+    //                 navigate(`/match/${lobbyId}`);
+    //             })
+    //             .catch(() => {
+    //                 setIsStartingGame(true);
+    //
+    //                 waitForGameAndNavigate(lobbyId!)
+    //                     .then(success => {
+    //                         if (!success) {
+    //                             setIsStartingGame(false);
+    //                         }
+    //                     })
+    //                     .catch(() => {
+    //                         setIsStartingGame(false);
+    //                     });
+    //             });
+    //     }
+    // }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
+
     useEffect(() => {
-        if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
+        if (lobby?.state === 'IN_PROGRESS'
+            && isPlayerInLobby
+            && !hasAttemptedTransition
+        ) {
             setHasAttemptedTransition(true);
-
-            getLobbyMatch(lobbyId!)
-                .then(() => {
-                    navigate(`/match/${lobbyId}`);
-                })
-                .catch(() => {
-                    setIsStartingGame(true);
-
-                    waitForGameAndNavigate(lobbyId!)
-                        .then(success => {
-                            if (!success) {
-                                setIsStartingGame(false);
-                            }
-                        })
-                        .catch(() => {
-                            setIsStartingGame(false);
-                        });
-                });
+            // waitForGameAndNavigate(lobbyId!);
+            navigate(`/match/${lobbyId}`);
         }
-    }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
+    }, [lobby?.state, isPlayerInLobby, hasAttemptedTransition]);
 
-    if (!loggedInUser?.id) {
+    if (!loggedInUser?.id || !chatRoom) {
         return null;
     }
 
@@ -291,6 +304,7 @@ function LobbyDetailPageContent() {
             <LobbyDetailView
                 lobby={lobby}
                 game={game}
+                chatRoom={chatRoom}
                 currentUserId={loggedInUser.id}
                 isPlayerInLobby={isPlayerInLobby}
                 isHost={isHost}

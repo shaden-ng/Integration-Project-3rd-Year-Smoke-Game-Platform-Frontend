@@ -27,6 +27,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
             if (authenticated) {
                 addAccessTokenToAuthHeader(keycloak.token)
                 updateUserFromToken()
+                 console.log(keycloak.token) // TODO NIET VERWIJDEREN
             }
         }).catch(() => {
             setIsInitialised(true)
@@ -98,6 +99,7 @@ export default function SecurityContextProvider({children}: PropsWithChildren) {
                 loggedInUser,
                 login,
                 goToAccount,
+                token: keycloak.token,
             }}
         >
             {children}

@@ -1,4 +1,4 @@
-import {Suspense, useState} from 'react';
+import {Suspense, useEffect, useState} from 'react';
 import { ErrorBoundary } from 'react-error-boundary';
 import { useNavigate, useParams } from 'react-router';
 import {
@@ -13,6 +13,7 @@ import { useSecurity } from '../hooks/useSecurity';
 import {useLobbyDetails, useLobbyMatch, useAbandonMatch} from '../hooks/useLobby';
 import { useGetGame } from '../hooks/useGames';
 import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
+import { useMatchChatRoom } from '../hooks/useChat';
 
 export function MatchPage() {
     return (
@@ -29,10 +30,10 @@ function MatchPageContent() {
     const navigate = useNavigate();
     const { loggedInUser } = useSecurity();
     const { mutate: abandonMatch } = useAbandonMatch();
-    const { data: match, isLoading: matchLoading } = useLobbyMatch(lobbyId!);
+    const { data: match, isLoading: matchLoading, isError: isMatchError } = useLobbyMatch(lobbyId!);
     const [isLeavingMatch, setIsLeavingMatch] = useState(false);
     const { lobby, isLoading: isLobbyLoading, isError: isLobbyError } = useLobbyDetails(lobbyId!, !isLeavingMatch);
-
+    const { data: chatRoom } = useMatchChatRoom(lobbyId);
 
     const { game, isLoading: gameLoading } = useGetGame(lobby?.gameId);
 
@@ -61,16 +62,30 @@ function MatchPageContent() {
         setShowAbandonConfirmation(false);
     };
 
+    useEffect(() => {
+        if (match?.status === 'FINISHED') {
+            const timer = setTimeout(() => {
+                navigate('/lobby', {
+
+                });
+            }, 3000);
+
+            return () => clearTimeout(timer);
+        }
+    }, [match?.status, navigate]);
+
     if (isLobbyLoading || matchLoading || gameLoading) {
         return <MatchPageFallback />;
     }
 
-    if (isLobbyError || !lobby || !game || !match || !lobbyId) {
+    if (isLobbyError || isMatchError || !lobby || !game || !match || !chatRoom) {
         return <ErrorFallback />;
     }
 
     const isHost = loggedInUser?.id === lobby.host;
-    const gameUrl = `http://localhost:5174/play/${match.gameInstanceId}`;
+    // const gameUrl = `http://localhost:5174/play/${match.gameInstanceId}`;
+    const gameUrl = `${game.gameServiceUrl}/play/${match.gameInstanceId}`;
+    console.log(gameUrl);
 
     return (
         <>
@@ -78,6 +93,7 @@ function MatchPageContent() {
                 lobby={lobby}
                 game={game}
                 match={match}
+                chatRoom={chatRoom}
                 currentUserId={loggedInUser?.id || ''}
                 isHost={isHost}
                 gameUrl={gameUrl}

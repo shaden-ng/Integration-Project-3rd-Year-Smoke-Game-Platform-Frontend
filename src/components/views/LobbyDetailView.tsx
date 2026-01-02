@@ -16,10 +16,13 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import type { Lobby } from '../../model/Lobby';
 import type { Game } from '../../model/Game';
 import SportsEsportsIcon from "@mui/icons-material/SportsEsports";
+import {ChatBox} from "../panels/ChatBox.tsx";
+import type {ChatRoom} from "../../model/Chatroom.ts";
 
 type LobbyDetailViewProps = {
     lobby: Lobby;
     game: Game;
+    chatRoom: ChatRoom;
     currentUserId: string;
     isPlayerInLobby: boolean;
     isHost: boolean;
@@ -35,6 +38,7 @@ type LobbyDetailViewProps = {
 export function LobbyDetailView({
     lobby,
     game,
+    chatRoom,
     currentUserId,
     isPlayerInLobby,
     isHost,
@@ -260,6 +264,25 @@ export function LobbyDetailView({
                     </Box>
                 </Paper>
             </Box>
+
+            {isPlayerInLobby && chatRoom && (
+                <Paper
+                    sx={{
+                        mt: 3,
+                        height: 450,
+                        p: 0,
+                        display: 'flex',
+                        overflow: 'hidden',
+                        width: '49%',
+                        ml: 39
+                    }}
+                >
+                    <ChatBox
+                        chatRoomId={chatRoom.id}
+                        title="Lobby Chat"
+                    />
+                </Paper>
+            )}
         </Box>
     );
 }

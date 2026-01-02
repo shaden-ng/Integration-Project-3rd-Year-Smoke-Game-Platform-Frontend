@@ -6,36 +6,40 @@ import {Box, Button, Tab, Tabs, Typography} from "@mui/material";
 import {GameDetailPageFallback} from "./GameDetailPageFallback.tsx";
 import './gamedetailpage.scss'
 import { styles } from './gameDetailPageStyles';
+import { useSecurity } from "../../hooks/useSecurity.ts";
+import {useAddGame, useGetBasket} from "../../hooks/useBasket.ts";
 
 export function GameDetailPageContent() {
     const navigate = useNavigate();
     const {gameId} = useParams<{ gameId: string }>();
     const {game, isLoading: isGameLoading} = useGetGame(gameId);
     const {data: libraryItems = [], isLoading: isLibraryLoading} = usePlayerLibrary();
-
-    // const addGameMutation = useAddGameToLibrary();
+    const { loggedInUser } = useSecurity();
+    const playerId = loggedInUser?.id;
+    const { addGame, isAdding } = useAddGame(playerId);
 
     const isInLibrary = useMemo(
         () => libraryItems.some(item => item.gameId === gameId),
         [libraryItems, gameId]
     );
+    const { basket } = useGetBasket(playerId);
 
-    /*
-    const handleAddToLibrary = () => {
-         if (!game) return;
-         addGameMutation.mutate(game.id);
-     };
-     */
+
     const handleButtonClick = () => {
         if (isInLibrary) {
-            // Navigate to player's library
             navigate('/library');
         } else {
-            // Add to basket logic
-            console.log('Add to basket clicked');
-            // TODO: integrate your add-to-library or add-to-cart mutation
+            if (gameId && playerId) {
+                addGame(gameId);
+            }
         }
     };
+    const isInBasket = useMemo(() => {
+        if (!basket) return false;
+        return basket.games.some(item => item.id === gameId);
+    }, [basket, gameId]);
+
+
     if (isGameLoading || isLibraryLoading) return <GameDetailPageFallback/>;
     if (!game) return <p>Error loading game</p>;
 
@@ -116,9 +120,10 @@ export function GameDetailPageContent() {
                         fullWidth
                         size="large"
                         onClick={handleButtonClick}
+                        disabled={isAdding || isInBasket}
                         sx={styles.priceButton(isInLibrary)}
                     >
-                        {isInLibrary ? 'IN LIBRARY' : 'ADD TO BASKET'}
+                        {isInLibrary ? 'IN LIBRARY' : isInBasket ? 'IN BASKET' : isAdding ? 'ADDING...' : 'ADD TO BASKET'}
                     </Button>
 
                     <Box sx={styles.infoBox}>
