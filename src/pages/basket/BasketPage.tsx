@@ -1,6 +1,6 @@
 import { Button } from "@mui/material";
-import {useGetBasket, useRemoveGame} from "../hooks/useBasket.ts";
-import {useSecurity} from "../hooks/useSecurity.ts";
+import {useGetBasket, useRemoveGame} from "../../hooks/useBasket.ts";
+import {useSecurity} from "../../hooks/useSecurity.ts";
 import DeleteIcon from '@mui/icons-material/Delete';
 import "./basketpage.scss";
 

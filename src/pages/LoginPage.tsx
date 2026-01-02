@@ -18,9 +18,8 @@ export function LoginPage() {
 
 function LoginPageContent() {
     const navigate = useNavigate();
-    const { login, isAuthenticated } = useSecurity(); // Use the security context
+    const { login, isAuthenticated } = useSecurity();
 
-    // If already logged in, redirect to store
     useEffect(() => {
         if (isAuthenticated()) {
             navigate("/store");
