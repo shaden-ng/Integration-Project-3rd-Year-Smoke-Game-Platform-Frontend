@@ -2,7 +2,7 @@ export type Game = {
     id: string;
     name: string;
     description: string;
-    url: string;
+    gameServiceUrl: string;
     price: number;
     minPlayers: number;
     maxPlayers: number;

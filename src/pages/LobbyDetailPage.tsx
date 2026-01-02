@@ -88,29 +88,40 @@ function LobbyDetailPageContent() {
         }
     }, [lobby?.state, lobbyId, navigate, isPlayerInLobby, isStartingGame]);*/
 
+    // useEffect(() => {
+    //     if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
+    //         setHasAttemptedTransition(true);
+    //
+    //         getLobbyMatch(lobbyId!)
+    //             .then(() => {
+    //                 navigate(`/match/${lobbyId}`);
+    //             })
+    //             .catch(() => {
+    //                 setIsStartingGame(true);
+    //
+    //                 waitForGameAndNavigate(lobbyId!)
+    //                     .then(success => {
+    //                         if (!success) {
+    //                             setIsStartingGame(false);
+    //                         }
+    //                     })
+    //                     .catch(() => {
+    //                         setIsStartingGame(false);
+    //                     });
+    //             });
+    //     }
+    // }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
+
     useEffect(() => {
-        if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
+        if (lobby?.state === 'IN_PROGRESS'
+            && isPlayerInLobby
+            && !hasAttemptedTransition
+        ) {
             setHasAttemptedTransition(true);
-
-            getLobbyMatch(lobbyId!)
-                .then(() => {
-                    navigate(`/match/${lobbyId}`);
-                })
-                .catch(() => {
-                    setIsStartingGame(true);
-
-                    waitForGameAndNavigate(lobbyId!)
-                        .then(success => {
-                            if (!success) {
-                                setIsStartingGame(false);
-                            }
-                        })
-                        .catch(() => {
-                            setIsStartingGame(false);
-                        });
-                });
+            // waitForGameAndNavigate(lobbyId!);
+            navigate(`/match/${lobbyId}`);
         }
-    }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
+    }, [lobby?.state, isPlayerInLobby, hasAttemptedTransition]);
 
     if (!loggedInUser?.id || !chatRoom) {
         return null;
