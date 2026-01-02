@@ -158,46 +158,14 @@ export function useStartGame() {
     });
 }
 
-// export function useLobbyMatch(lobbyId: string) {
-//     return useQuery({
-//         queryKey: ['lobbies', lobbyId, 'matches'],
-//         queryFn: () => lobbyService.getLobbyMatch(lobbyId),
-//         enabled: !!lobbyId,
-//
-//         refetchInterval: (query) => {
-//             const data = query.state.data;
-//             const error = query.state.error as any;
-//
-//             if (error?.response?.status === 404) {
-//                 return false;
-//             }
-//
-//             if (data?.status === 'FINISHED') {
-//                 return false;
-//             }
-//
-//             if (data?.status === 'IN_PROGRESS') {
-//                 return 3000;
-//             }
-//
-//             return false;
-//         },
-//
-//         retry: (failureCount, error: any) => {
-//             return error?.response?.status === 404 && failureCount < 4;
-//
-//         },
-//         retryDelay: 2000,
-//     });
-// }
 
 export function useLobbyMatch(lobbyId: string) {
     return useQuery({
         queryKey: ['lobbies', lobbyId, 'matches'],
         queryFn: () => getLobbyMatch(lobbyId),
         enabled: !!lobbyId,
-        retry: false,              // 🚫 NEVER retry GET
-        refetchInterval: false,    // 🚫 NEVER poll here
+        retry: false,
+        refetchInterval: false,
     });
 }
 
@@ -207,7 +175,7 @@ export function usePlayerInProgressLobby(playerId: string | undefined) {
         queryFn: async () => {
             try {
                 return await getPlayerInProgressLobby(playerId!);
-            } catch (error: any) {// stop polling if 404
+            } catch (error: any) {
                 if (error?.response?.status === 404) {
                     return null;
                 }

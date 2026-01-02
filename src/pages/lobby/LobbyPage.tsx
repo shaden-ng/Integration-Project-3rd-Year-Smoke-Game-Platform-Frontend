@@ -8,22 +8,22 @@ import {
     Skeleton,
     Typography,
 } from '@mui/material';
-import { LobbyView } from '../components/views/LobbyView';
-import { LobbyDialog } from "../components/dialogs/LobbyDialog.tsx";
+import { LobbyView } from '../../components/views/LobbyView.tsx';
+import { LobbyDialog } from "../../components/dialogs/LobbyDialog.tsx";
 import {
     useAvailableLobbies,
     usePlayerLobbies,
     useCreateLobby,
     useJoinLobby,
     useLeaveLobby, usePlayerInProgressLobby,
-} from '../hooks/useLobby';
-import { usePlayerLibrary } from '../hooks/useLibrary';
-import { useSecurity } from "../hooks/useSecurity.ts";
-import { useGetAllGames } from "../hooks/useGames.ts";
-import {LobbyCard} from "../components/cards/LobbyCard.tsx";
-import {useLobbyConfirmations} from "../hooks/useLobbyConfirmations.ts";
-import type {Lobby} from "../model/Lobby.ts";
-import {ConfirmationDialog} from "../components/dialogs/ConfirmationDialog.tsx";
+} from '../../hooks/useLobby.ts';
+import { usePlayerLibrary } from '../../hooks/useLibrary.ts';
+import { useSecurity } from "../../hooks/useSecurity.ts";
+import { useGetAllGames } from "../../hooks/useGames.ts";
+import {LobbyCard} from "../../components/cards/LobbyCard.tsx";
+import {useLobbyConfirmations} from "../../hooks/useLobbyConfirmations.ts";
+import type {Lobby} from "../../model/Lobby.ts";
+import {ConfirmationDialog} from "../../components/dialogs/ConfirmationDialog.tsx";
 
 export function LobbyPage() {
     return (
