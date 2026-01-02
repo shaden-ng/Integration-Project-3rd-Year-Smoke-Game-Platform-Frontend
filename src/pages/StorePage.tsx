@@ -20,41 +20,12 @@ function StorePageContent() {
     const {games} = useGetAllGames();
     const navigate = useNavigate();
 
-    // const navigate = useNavigate();
-
-    // function handleOnBuy(){
-    //     navigate("/lobby")
-    // }
     const handleGameClick = (gameId: string) => {
         navigate(`/store/game/${gameId}`);
     };
 
     return (
         <Box display={"flex"} gap={4}>
-            {/*<Card sx={{maxWidth: 400}} >*/}
-            {/*    <CardMedia*/}
-            {/*        component="img"*/}
-            {/*        alt="green iguana"*/}
-            {/*        height="140"*/}
-            {/*        image="https://www.coolmathgames.com/sites/default/files/TicTacToe_OG-logo.jpg"*/}
-            {/*    />*/}
-            {/*    <div style={{display: "flex", justifyContent: "flex-start"}}>*/}
-            {/*        <CardContent>*/}
-            {/*            <Typography gutterBottom variant="h5">*/}
-            {/*                Tic Tac Toe*/}
-            {/*            </Typography>*/}
-            {/*            <Typography variant="body2">*/}
-            {/*                1,234 players online*/}
-            {/*            </Typography>*/}
-            {/*            <Typography gutterBottom variant="h5" fontWeight={"bolder"}>*/}
-            {/*                Free*/}
-            {/*            </Typography>*/}
-            {/*        </CardContent>*/}
-            {/*    </div>*/}
-            {/*    <CardActions>*/}
-            {/*        <Button fullWidth onClick={handleOnBuy}>Buy Now</Button>*/}
-            {/*    </CardActions>*/}
-            {/*</Card>*/}
             <SideBar/>
                 <Box>
                 <Typography variant="h4" color={"primary"} marginY={4}>
@@ -86,9 +57,7 @@ function StorePageContent() {
 function StoreFallback() {
     return (
         <Box display={"flex"} gap={4}>
-            {/* Sidebar Skeleton */}
             <Box sx={{backgroundColor: "#004d50", paddingTop: 3, paddingX: 3, minWidth: 200}}>
-                {/* First Section */}
                 <Typography mb={2} variant={"h1"} fontSize={"0.90rem"}>
                     <Skeleton width={125} height={50}/>
                 </Typography>
@@ -98,7 +67,6 @@ function StoreFallback() {
                     ))}
                 </Box>
 
-                {/* Second Section */}
                 <Typography mb={2} variant={"h1"} fontSize={"0.90rem"}>
                     <Skeleton width={125} height={50}/>
                 </Typography>

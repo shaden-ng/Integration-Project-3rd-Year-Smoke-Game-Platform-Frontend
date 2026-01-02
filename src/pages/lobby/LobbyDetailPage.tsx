@@ -74,51 +74,12 @@ function LobbyDetailPageContent() {
 
     const [isStartingGame, setIsStartingGame] = useState(false);
 
-    /*Old code
-
-    useEffect(() => {
-        if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby) {
-
-            const delay = isStartingGame ? 500 : 0;
-            const timer = setTimeout(() => {
-                navigate(`/match/${lobbyId}`);
-            }, delay);
-
-            return () => clearTimeout(timer);
-        }
-    }, [lobby?.state, lobbyId, navigate, isPlayerInLobby, isStartingGame]);*/
-
-    // useEffect(() => {
-    //     if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
-    //         setHasAttemptedTransition(true);
-    //
-    //         getLobbyMatch(lobbyId!)
-    //             .then(() => {
-    //                 navigate(`/match/${lobbyId}`);
-    //             })
-    //             .catch(() => {
-    //                 setIsStartingGame(true);
-    //
-    //                 waitForGameAndNavigate(lobbyId!)
-    //                     .then(success => {
-    //                         if (!success) {
-    //                             setIsStartingGame(false);
-    //                         }
-    //                     })
-    //                     .catch(() => {
-    //                         setIsStartingGame(false);
-    //                     });
-    //             });
-    //     }
-    // }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
-
     useEffect(() => {
         if (lobby?.state === 'IN_PROGRESS'
             && isPlayerInLobby
             && !hasAttemptedTransition
         ) {
             setHasAttemptedTransition(true);
-            // waitForGameAndNavigate(lobbyId!);
             navigate(`/match/${lobbyId}`);
         }
     }, [lobby?.state, isPlayerInLobby, hasAttemptedTransition]);
