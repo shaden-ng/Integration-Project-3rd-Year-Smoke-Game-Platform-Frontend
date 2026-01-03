@@ -216,26 +216,6 @@ export function GameDetailPageContent() {
                             {game.minPlayers} – {game.maxPlayers} players
                         </Typography>
                     </Box>
-
-                    <Box sx={styles.achievementsBox}>
-                        <Typography variant="subtitle2" fontWeight="bold" gutterBottom>
-                            Achievements
-                        </Typography>
-                        <Typography variant="h3" fontWeight="bold">
-                            View All
-                        </Typography>
-                        <Typography variant="body2" color="text.secondary" gutterBottom>
-                            Click the Achievements tab
-                        </Typography>
-                        <Button
-                            variant="text"
-                            color="secondary"
-                            fullWidth
-                            onClick={() => setCurrentTab(1)}
-                        >
-                            VIEW ALL
-                        </Button>
-                    </Box>
                 </Box>
             </Box>
         </Box>
