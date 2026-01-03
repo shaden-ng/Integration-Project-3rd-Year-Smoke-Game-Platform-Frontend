@@ -19,6 +19,7 @@ import NotificationsIcon from '@mui/icons-material/Notifications';
 import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'; // ADD THIS IMPORT
 import {usePlayerInProgressLobby} from "../../hooks/useLobby.ts";
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotification, usePlayerNotifications } from "../../hooks/useNotification.ts";
@@ -47,13 +48,6 @@ export function MenuBar() {
     const { data: allNotifications = [], isLoading: notificationsLoading } = usePlayerNotifications(loggedInUser?.id);
     const { mutate: markAsRead } = useMarkNotificationAsRead();
     const { mutate: deleteNotification } = useDeleteNotification();
-
-    //todo for testing only MUST BE REMOVED IN THE END
-    const playerId = loggedInUser?.id;
-    if (isInitialised && loggedInUser) {
-        console.log("Current Player ID:", playerId);
-        console.log("Full User Object:", loggedInUser);
-    }
 
     const pages = [
         {name: 'Store', path: '/store'},
@@ -197,6 +191,15 @@ export function MenuBar() {
                                         </IconButton>
                                     </Tooltip>
                                 )}
+
+                                <Tooltip title="My Achievements">
+                                    <IconButton
+                                        color="inherit"
+                                        onClick={() => navigate('/achievements')}
+                                    >
+                                        <EmojiEventsIcon sx={{ color: 'warning.main' }} />
+                                    </IconButton>
+                                </Tooltip>
 
                                 <IconButton color="inherit">
                                     <Badge badgeContent={4} color="error">

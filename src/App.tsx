@@ -22,6 +22,7 @@ import { ErrorPage } from "./pages/ErrorPage.tsx";
 import {BasketPage} from "./pages/basket/BasketPage.tsx";
 import {ConfirmationPage} from "./pages/basket/ConfirmationPage.tsx";
 import {CancelPage} from "./pages/basket/CancelPage.tsx";
+import {MyAchievementsPage} from "./pages/MyAchievementsPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -57,6 +58,7 @@ function AppContent() {
             )}
             <Routes>
                 <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
+                <Route path="/achievements" element={<RouteGuard><MyAchievementsPage /></RouteGuard>} />
                 <Route path="/library" element={<RouteGuard><LibraryPage/></RouteGuard>}/>
                 <Route path="/community" element={<RouteGuard><div>Community Page</div></RouteGuard>}/>
                 <Route path="/lobby" element={<RouteGuard><LobbyPage/></RouteGuard>}/>
