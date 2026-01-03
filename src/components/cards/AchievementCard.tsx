@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
     Card,
     CardContent,
@@ -16,10 +17,12 @@ interface AchievementCardProps {
 }
 
 export function AchievementCard({
-                                    achievement,
-                                    isUnlocked = false,
-                                    unlockedAt,
-                                }: AchievementCardProps) {
+    achievement,
+    isUnlocked = false,
+    unlockedAt,
+}: AchievementCardProps) {
+    const [imageError, setImageError] = useState(false);
+
     return (
         <Card
             sx={{
@@ -45,9 +48,21 @@ export function AchievementCard({
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
+                            overflow: 'hidden',
                         }}
                     >
-                        {isUnlocked ? (
+                        {isUnlocked && achievement.iconUrl && !imageError ? (
+                            <img
+                                src={achievement.iconUrl}
+                                alt={achievement.name}
+                                onError={() => setImageError(true)}
+                                style={{
+                                    width: '100%',
+                                    height: '100%',
+                                    objectFit: 'cover',
+                                }}
+                            />
+                        ) : isUnlocked ? (
                             <EmojiEventsIcon sx={{ fontSize: 40, color: 'white' }} />
                         ) : (
                             <LockIcon sx={{ fontSize: 40, color: 'white' }} />
