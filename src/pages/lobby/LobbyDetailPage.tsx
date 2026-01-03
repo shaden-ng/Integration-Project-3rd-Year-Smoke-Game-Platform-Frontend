@@ -51,7 +51,6 @@ function LobbyDetailPageContent() {
     const isPlayerInLobby = !!currentPlayer;
     const isHost = loggedInUser?.id === lobby?.host;
     const allNonHostPlayersReady = lobby?.players.filter((p: { playerId: any; }) => p.playerId !== lobby.host).every(p => p.isReady) ?? false;
-    const canStartGame = isHost && (lobby?.players.length ?? 0) >= 2 && lobby?.state === 'WAITING' && allNonHostPlayersReady;
 
     const currentLobby = allLobbies.find(l =>
         l.players.some(player => player.playerId === loggedInUser?.id)
@@ -93,6 +92,8 @@ function LobbyDetailPageContent() {
     if (isError || !lobby || !game) {
         return <ErrorFallback />;
     }
+
+    const canStartGame = isHost && (lobby?.players.length ?? 0) >= game.minPlayers && lobby?.state === 'WAITING' && allNonHostPlayersReady;
 
     if (isStartingGame) {
         return (

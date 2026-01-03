@@ -55,7 +55,8 @@ export function LobbyView({
                     sx={{
                         p: 6,
                         textAlign: 'center',
-                        backgroundColor: 'background.default',
+                        backgroundColor: '#9db4c4',
+                        border: 'black 2px solid'
                     }}
                 >
                     <Typography variant="h6" color="text.secondary" sx={{ mb: 2 }}>
