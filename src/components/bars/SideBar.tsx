@@ -19,7 +19,6 @@ export function SideBar() {
     const featureButtons = [
         {label: "AI Opponent", onClick: () => console.log("")},
         {label: "Multiplayer", onClick: () => console.log("")},
-        {label: "Achievements", onClick: () => console.log("")},
     ];
 
     return (
