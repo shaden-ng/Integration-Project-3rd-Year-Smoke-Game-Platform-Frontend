@@ -207,13 +207,28 @@ export function LobbyDetailView({
                                                 disabled={!canStartGame}
                                                 fullWidth
                                             >
-                                                {!allNonHostPlayersReady
-                                                    ? 'Waiting for players to ready up...'
-                                                    : lobby.players.length === 1
-                                                        ? 'Start Game Vs Ai'
-                                                        : 'Start Game'
-                                                }
+                                                {lobby.players.length < 2
+                                                    ? `Need ${2 - lobby.players.length} more player(s)`
+                                                    : !allNonHostPlayersReady
+                                                        ? 'Waiting for players to ready up...'
+                                                        : 'Start Game'}
                                             </Button>
+                                            // <Button
+                                            //     variant="contained"
+                                            //     color="success"
+                                            //     size="large"
+                                            //     startIcon={<PlayArrowIcon />}
+                                            //     onClick={onStartGame}
+                                            //     disabled={!canStartGame}
+                                            //     fullWidth
+                                            // >
+                                            //     {!allNonHostPlayersReady
+                                            //         ? 'Waiting for players to ready up...'
+                                            //         : lobby.players.length === 1
+                                            //             ? 'Start Game Vs Ai'
+                                            //             : 'Start Game'
+                                            //     }
+                                            // </Button>
                                         ) : (
                                             <Button
                                                 variant="contained"
