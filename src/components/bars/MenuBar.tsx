@@ -16,10 +16,9 @@ import {
 } from "@mui/material";
 import { useSecurity } from "../../hooks/useSecurity.ts";
 import NotificationsIcon from '@mui/icons-material/Notifications';
-import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
-import EmojiEventsIcon from '@mui/icons-material/EmojiEvents'; // ADD THIS IMPORT
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import {usePlayerInProgressLobby} from "../../hooks/useLobby.ts";
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotification, usePlayerNotifications } from "../../hooks/useNotification.ts";
@@ -200,12 +199,6 @@ export function MenuBar() {
                                         <EmojiEventsIcon sx={{ color: 'warning.main' }} />
                                     </IconButton>
                                 </Tooltip>
-
-                                <IconButton color="inherit">
-                                    <Badge badgeContent={4} color="error">
-                                        <ChatBubbleOutlineOutlinedIcon />
-                                    </Badge>
-                                </IconButton>
 
                                 <IconButton
                                     color="inherit"
