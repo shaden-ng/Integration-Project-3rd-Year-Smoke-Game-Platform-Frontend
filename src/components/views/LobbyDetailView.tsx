@@ -207,11 +207,12 @@ export function LobbyDetailView({
                                                 disabled={!canStartGame}
                                                 fullWidth
                                             >
-                                                {lobby.players.length < 2
-                                                    ? `Need ${2 - lobby.players.length} more player(s)`
-                                                    : !allNonHostPlayersReady
-                                                        ? 'Waiting for players to ready up...'
-                                                        : 'Start Game'}
+                                                {!allNonHostPlayersReady
+                                                    ? 'Waiting for players to ready up...'
+                                                    : lobby.players.length === 1
+                                                        ? 'Start Game Vs Ai'
+                                                        : 'Start Game'
+                                                }
                                             </Button>
                                         ) : (
                                             <Button
