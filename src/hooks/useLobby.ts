@@ -8,6 +8,7 @@ import {
     joinLobby,
     leaveLobby, setPlayerReady, startGame
 } from "../services/lobbyService";
+import { PlayerType } from '../model/LobbyPlayer';
 
 export function useAvailableLobbies(gameId?: string) {
     return useQuery({
@@ -150,8 +151,8 @@ export function useStartGame() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ playerId, lobbyId }: { playerId: string; lobbyId: string }) =>
-            startGame(playerId, lobbyId),
+        mutationFn: ({ playerId, lobbyId, playerTypes }: { playerId: string; lobbyId: string; playerTypes: PlayerType[] }) =>
+            startGame(playerId, lobbyId, playerTypes),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
         },

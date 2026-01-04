@@ -36,20 +36,20 @@ type LobbyDetailViewProps = {
 };
 
 export function LobbyDetailView({
-    lobby,
-    game,
-    chatRoom,
-    currentUserId,
-    isPlayerInLobby,
-    isHost,
-    canStartGame,
-    currentPlayerReady,
-    onJoinLobby,
-    onLeaveLobby,
-    onToggleReady,
-    onStartGame,
-    onViewGame,
-}: LobbyDetailViewProps) {
+                                    lobby,
+                                    game,
+                                    chatRoom,
+                                    currentUserId,
+                                    isPlayerInLobby,
+                                    isHost,
+                                    canStartGame,
+                                    currentPlayerReady,
+                                    onJoinLobby,
+                                    onLeaveLobby,
+                                    onToggleReady,
+                                    onStartGame,
+                                    onViewGame,
+                                }: LobbyDetailViewProps) {
     const allNonHostPlayersReady = lobby.players.filter(p => p.playerId !== lobby.host).every(p => p.isReady);
 
     return (
@@ -207,28 +207,17 @@ export function LobbyDetailView({
                                                 disabled={!canStartGame}
                                                 fullWidth
                                             >
-                                                {lobby.players.length < 2
-                                                    ? `Need ${2 - lobby.players.length} more player(s)`
-                                                    : !allNonHostPlayersReady
-                                                        ? 'Waiting for players to ready up...'
-                                                        : 'Start Game'}
+                                                {lobby.players.length === 1
+                                                    ? canStartGame
+                                                        ? 'Start Game vs AI'
+                                                        : `Need ${game.minPlayers - lobby.players.length} more player(s)`
+                                                    : lobby.players.length < game.minPlayers
+                                                        ? `Need ${game.minPlayers - lobby.players.length} more player(s)`
+                                                        : !allNonHostPlayersReady
+                                                            ? 'Waiting for players to ready up...'
+                                                            : 'Start Game'
+                                                }
                                             </Button>
-                                            // <Button
-                                            //     variant="contained"
-                                            //     color="success"
-                                            //     size="large"
-                                            //     startIcon={<PlayArrowIcon />}
-                                            //     onClick={onStartGame}
-                                            //     disabled={!canStartGame}
-                                            //     fullWidth
-                                            // >
-                                            //     {!allNonHostPlayersReady
-                                            //         ? 'Waiting for players to ready up...'
-                                            //         : lobby.players.length === 1
-                                            //             ? 'Start Game Vs Ai'
-                                            //             : 'Start Game'
-                                            //     }
-                                            // </Button>
                                         ) : (
                                             <Button
                                                 variant="contained"

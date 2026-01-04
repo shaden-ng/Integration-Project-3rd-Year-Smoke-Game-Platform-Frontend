@@ -25,6 +25,7 @@ import {useLobbyConfirmations} from "../../hooks/useLobbyConfirmations.ts";
 import {getLobbyMatch} from "../../services/lobbyService.ts";
 import {LobbyDetailView} from "../../components/views/LobbyDetailView.tsx";
 import {ConfirmationDialog} from "../../components/dialogs/ConfirmationDialog.tsx";
+import { PlayerType } from '../../model/LobbyPlayer';
 
 
 export function LobbyDetailPage() {
@@ -79,6 +80,7 @@ function LobbyDetailPageContent() {
     } | null>(null);
 
     const [isStartingGame, setIsStartingGame] = useState(false);
+    const [aiTimeoutElapsed, setAiTimeoutElapsed] = useState(false);
 
     // useEffect(() => {
     //     if (lobby?.state === 'IN_PROGRESS'
@@ -115,6 +117,20 @@ function LobbyDetailPageContent() {
         }
     }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
 
+    useEffect(() => {
+        if (isHost && lobby?.state === 'WAITING' && lobby?.players.length === 1) {
+            setAiTimeoutElapsed(false);
+            const timer = setTimeout(() => {
+                console.log('AI timeout elapsed - enabling AI option');
+                setAiTimeoutElapsed(true);
+            }, 6000);
+
+            return () => clearTimeout(timer);
+        } else {
+            setAiTimeoutElapsed(false);
+        }
+    }, [isHost, lobby?.state, lobby?.players.length]);
+
     if (!loggedInUser?.id || !chatRoom) {
         return null;
     }
@@ -127,7 +143,10 @@ function LobbyDetailPageContent() {
         return <ErrorFallback />;
     }
 
-    const canStartGame = isHost && (lobby?.players.length ?? 0) >= game.minPlayers && lobby?.state === 'WAITING' && allNonHostPlayersReady;
+    const canStartGame = isHost && lobby?.state === 'WAITING' && (
+        (lobby.players.length === 1 && aiTimeoutElapsed) ||
+        (lobby.players.length > 1 && lobby.players.length >= game.minPlayers && allNonHostPlayersReady)
+    );
 
     if (isStartingGame) {
         return (
@@ -232,8 +251,12 @@ function LobbyDetailPageContent() {
     };
 
     const handleStartGame = () => {
-        if (lobbyId && loggedInUser?.id) {
+        if (lobbyId && loggedInUser?.id && lobby) {
             setIsStartingGame(true);
+
+            const playerTypes = lobby.players.map(player =>
+                player.playerType || PlayerType.HUMAN
+            );
 
             toggleReady(
                 {
@@ -246,7 +269,7 @@ function LobbyDetailPageContent() {
 
                         setTimeout(() => {
                             startGame(
-                                { playerId: loggedInUser.id, lobbyId },
+                                { playerId: loggedInUser.id, lobbyId, playerTypes },
                                 {
                                     onSuccess: () => {
 
