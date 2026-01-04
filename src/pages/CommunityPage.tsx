@@ -32,8 +32,7 @@ function CommunityPageContent() {
     // };
 
     return (
-        <Box display={"flex"} gap={4}>
-            {/*<SideBar/>*/}
+        <Box display={"flex"} dir={"column"} gap={4}>
             {/*<Box>*/}
             {/*    <Typography variant="h4" color={"primary"} marginY={4}>*/}
             {/*        Popular Games*/}

@@ -1,4 +1,4 @@
-import {Box, Typography, Badge, colors} from "@mui/material";
+import {Box, Typography, Badge} from "@mui/material";
 import type { User } from "../../model/User.ts";
 
 interface PlayerProps {
@@ -57,7 +57,7 @@ export function PlayerView({ player }: PlayerProps) {
                     fontSize="1.2rem"
                     fontWeight="bold"
                 >
-                    {player.points ?? "test" : "No" } points
+                    {player.points ?? "No" } points
                 </Typography>
 
                 <Typography
