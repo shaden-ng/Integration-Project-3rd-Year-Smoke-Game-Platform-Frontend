@@ -1,98 +1,92 @@
-import {useNavigate} from "react-router";
-import { useState } from "react";
+import { useNavigate } from "react-router";
+import {useState, useMemo, type ChangeEvent} from "react";
 import {
-    alpha,
     AppBar,
     Badge,
     Box,
     Button,
     IconButton,
     InputBase,
-    keyframes,
-    styled,
     Toolbar,
     Tooltip,
-    Typography
+    Typography,
+    Popover,
+    List,
+    ListItemButton,
+    ListItemText,
+    ListItemAvatar,
+    Avatar,
 } from "@mui/material";
 import { useSecurity } from "../../hooks/useSecurity.ts";
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import SearchIcon from '@mui/icons-material/Search';
 import ShoppingBasketIcon from '@mui/icons-material/ShoppingBasket';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
-import {usePlayerInProgressLobby} from "../../hooks/useLobby.ts";
+import { usePlayerInProgressLobby } from "../../hooks/useLobby.ts";
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotification, usePlayerNotifications } from "../../hooks/useNotification.ts";
 import { NotificationPanel } from "../dialogs/NotificationPanel.tsx";
-
-const pulse = keyframes`
-    0% {
-        transform: scale(1);
-    }
-    50% {
-        transform: scale(1.1);
-    }
-    100% {
-        transform: scale(1);
-    }
-`;
+import { useGetAllGames } from "../../hooks/useGames.ts";
+import "./menubar.scss";
 
 export function MenuBar() {
     const navigate = useNavigate();
     const { loggedInUser, isAuthenticated, isInitialised, goToAccount } = useSecurity();
     const isLoggedIn = isAuthenticated();
     const [notificationPanelOpen, setNotificationPanelOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [searchAnchorEl, setSearchAnchorEl] = useState<HTMLElement | null>(null);
 
     const { data: inProgressLobby } = usePlayerInProgressLobby(loggedInUser?.id);
     const { data: unreadNotifications = [] } = useUnreadNotifications(loggedInUser?.id);
     const { data: allNotifications = [], isLoading: notificationsLoading } = usePlayerNotifications(loggedInUser?.id);
     const { mutate: markAsRead } = useMarkNotificationAsRead();
     const { mutate: deleteNotification } = useDeleteNotification();
+    const { games } = useGetAllGames();
 
     const pages = [
-        {name: 'Store', path: '/store'},
-        {name: 'Library', path: '/library'},
-        {name: 'Community', path: '/community'},
-        {name: 'Lobby', path: '/lobby'},
+        { name: 'Store', path: '/store' },
+        { name: 'Library', path: '/library' },
+        { name: 'Community', path: '/community' },
+        { name: 'Lobby', path: '/lobby' },
     ];
 
-    const Search = styled('div')(({ theme }) => ({
-        position: 'relative',
-        borderRadius: theme.shape.borderRadius,
-        backgroundColor: alpha(theme.palette.common.white, 0.15),
-        '&:hover': {
-            backgroundColor: alpha(theme.palette.common.white, 0.25),
-        },
-        marginRight: theme.spacing(2),
-        marginLeft: 0,
-        width: '100%',
-        [theme.breakpoints.up('sm')]: {
-            marginLeft: theme.spacing(3),
-            width: 'auto',
-        },
-    }));
+    const filteredGames = useMemo(() => {
+        if (!searchQuery.trim()) return [];
 
-    const SearchIconWrapper = styled('div')(({ theme }) => ({
-        padding: theme.spacing(0, 2),
-        height: '100%',
-        position: 'absolute',
-        pointerEvents: 'none',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-    }));
+        const query = searchQuery.toLowerCase();
+        return games
+            .filter(game =>
+                game.name.toLowerCase().includes(query) ||
+                game.description.toLowerCase().includes(query) ||
+                game.developer.toLowerCase().includes(query)
+            )
+            .slice(0, 5);
+    }, [searchQuery, games]);
 
-    const StyledInputBase = styled(InputBase)(({ theme }) => ({
-        color: 'inherit',
-        '& .MuiInputBase-input': {
-            padding: theme.spacing(1, 1, 1, 0),
-            paddingLeft: `calc(1em + ${theme.spacing(4)})`,
-            transition: theme.transitions.create('width'),
-            width: '100%',
-            [theme.breakpoints.up('md')]: {
-                width: '20ch',
-            },
-        },
-    }));
+    const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
+        const value = event.target.value;
+        setSearchQuery(value);
+
+        if (value.trim()) {
+            if (!searchAnchorEl) {
+                const searchContainer = event.currentTarget.parentElement;
+                setSearchAnchorEl(searchContainer as HTMLElement);
+            }
+        } else {
+            setSearchAnchorEl(null);
+        }
+    };
+
+    const handleGameSelect = (gameId: string) => {
+        navigate(`/store/game/${gameId}`);
+        setSearchQuery("");
+        setSearchAnchorEl(null);
+    };
+
+    const handleSearchClose = () => {
+        setSearchAnchorEl(null);
+    };
 
     const handleMarkAsRead = (notificationId: string) => {
         if (loggedInUser?.id) {
@@ -113,49 +107,78 @@ export function MenuBar() {
     return (
         <>
             <AppBar position="static">
-                <Toolbar sx={{ flexWrap: 'wrap' }}>
+                <Toolbar className="menu-bar__toolbar">
                     <Typography
                         variant="h4"
+                        className="menu-bar__logo"
                         sx={{ display: { xs: 'none', sm: 'block' } }}
+                        onClick={() => navigate('/store')}
                     >
                         Smoke
                     </Typography>
 
-                    <Search>
-                        <SearchIconWrapper>
+                    <div className="menu-bar__search-container" id="search-container">
+                        <div className="menu-bar__search-icon">
                             <SearchIcon />
-                        </SearchIconWrapper>
-                        <StyledInputBase
-                            placeholder="Search…"
+                        </div>
+                        <InputBase
+                            className="menu-bar__search-input"
+                            placeholder="Search games…"
+                            value={searchQuery}
+                            onChange={handleSearchChange}
                         />
-                    </Search>
+                    </div>
 
-                    <Box sx={{flexGrow: 1}}/>
+                    <Popover
+                        open={Boolean(searchAnchorEl) && filteredGames.length > 0}
+                        anchorEl={searchAnchorEl}
+                        onClose={handleSearchClose}
+                        disableAutoFocus
+                        disableEnforceFocus
+                        anchorOrigin={{
+                            vertical: 'bottom',
+                            horizontal: 'left',
+                        }}
+                    >
+                        <List>
+                            {filteredGames.map((game) => (
+                                <ListItemButton
+                                    key={game.id}
+                                    onClick={() => handleGameSelect(game.id)}
+                                >
+                                    <ListItemAvatar>
+                                        <Avatar
+                                            src={game.displayImage}
+                                            alt={game.name}
+                                            variant="rounded"
+                                        />
+                                    </ListItemAvatar>
+                                    <ListItemText
+                                        primary={game.name}
+                                        secondary={`${game.developer} • €${game.price.toFixed(2)}`}
+                                    />
+                                </ListItemButton>
+                            ))}
+                        </List>
+                    </Popover>
 
-                    <Box sx={{flexGrow: 1, display: 'flex'}}>
+                    <Box sx={{ flexGrow: 1 }} />
+
+                    <Box sx={{ flexGrow: 1, display: 'flex' }}>
                         {pages.map((page) => {
                             const isActive = location.pathname === page.path;
                             return (
                                 <Button
                                     key={page.name}
                                     onClick={() => navigate(page.path)}
-                                    sx={{
-                                        my: 2,
-                                        color: 'white',
-                                        display: 'block',
-                                        borderBottom: isActive ? '2px solid white' : '2px solid transparent',
-                                        borderRadius: 1,
-                                        '&:hover': {
-                                            backgroundColor: 'rgba(255, 255, 255, 0.1)',
-                                        }
-                                    }}
+                                    className={`menu-bar__nav-button ${isActive ? 'menu-bar__nav-button--active' : ''}`}
                                 >
-                                    <Typography variant={"h5"} fontSize={"1rem"}>{page.name}</Typography>
+                                    <Typography variant="h5" fontSize="1rem">{page.name}</Typography>
                                 </Button>
                             );
                         })}
                     </Box>
-                    <Box sx={{flexGrow: 1}}/>
+                    <Box sx={{ flexGrow: 1 }} />
 
                     {isLoggedIn && (
                         <>
@@ -169,21 +192,12 @@ export function MenuBar() {
                                         <IconButton
                                             color="inherit"
                                             onClick={() => navigate(`/match/${inProgressLobby.id}`)}
-                                            sx={{
-                                                animation: `${pulse} 2s ease-in-out infinite`,
-                                                mr: 1
-                                            }}
+                                            className="menu-bar__pulse-icon"
                                         >
                                             <Badge
                                                 badgeContent="!"
                                                 color="error"
-                                                sx={{
-                                                    '& .MuiBadge-badge': {
-                                                        fontSize: '0.75rem',
-                                                        height: '18px',
-                                                        minWidth: '18px'
-                                                    }
-                                                }}
+                                                className="menu-bar__notification-badge"
                                             >
                                                 <SportsEsportsIcon sx={{ fontSize: '1.75rem' }} />
                                             </Badge>
@@ -216,7 +230,7 @@ export function MenuBar() {
                                     onClick={goToAccount}
                                     color="inherit"
                                 >
-                                    <Typography variant={"h6"}>
+                                    <Typography variant="h6">
                                         {loggedInUser?.username}
                                     </Typography>
                                 </IconButton>
