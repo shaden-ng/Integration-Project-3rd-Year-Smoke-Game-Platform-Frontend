@@ -12,6 +12,7 @@ import {
 import Grid from '@mui/material/Grid';
 import { useSecurity } from '../hooks/useSecurity';
 import { usePlayerAchievements, useAllAchievements } from '../hooks/useAchievements';
+import { usePlayerLibrary } from '../hooks/useLibrary';
 import { AchievementCard } from '../components/cards/AchievementCard';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 
@@ -30,15 +31,29 @@ function MyAchievementsPageContent() {
     const { data: allAchievements = [], isLoading: loadingAll } = useAllAchievements();
     const { data: playerAchievements = [], isLoading: loadingPlayer } =
         usePlayerAchievements(loggedInUser?.id);
+    const { data: playerLibrary = [], isLoading: loadingLibrary } =
+        usePlayerLibrary();
+
+    const filteredAchievements = useMemo(() => {
+        const gameIds = new Set(playerLibrary.map((item) => item.gameId));
+        return allAchievements.filter((achievement) =>
+            gameIds.has(achievement.gameId)
+        );
+    }, [allAchievements, playerLibrary]);
 
     const stats = useMemo(() => {
-        const unlockedCount = playerAchievements.length;
-        const totalCount = allAchievements.length;
+        const unlockedCount = playerAchievements.filter((pa) => {
+            const achievement = filteredAchievements.find(a => a.id === pa.achievementId);
+            return achievement !== undefined;
+        }).length;
+        const totalCount = filteredAchievements.length;
         const percentage = totalCount > 0 ? (unlockedCount / totalCount) * 100 : 0;
-        const totalPoints = playerAchievements.reduce(
-            (sum, pa) => sum + pa.pointsReward,
-            0
-        );
+        const totalPoints = playerAchievements
+            .filter((pa) => {
+                const achievement = filteredAchievements.find(a => a.id === pa.achievementId);
+                return achievement !== undefined;
+            })
+            .reduce((sum, pa) => sum + pa.pointsReward, 0);
 
         return {
             unlockedCount,
@@ -46,14 +61,14 @@ function MyAchievementsPageContent() {
             percentage,
             totalPoints,
         };
-    }, [playerAchievements, allAchievements]);
+    }, [playerAchievements, filteredAchievements]);
 
     const unlockedIds = useMemo(
         () => new Set(playerAchievements.map((pa) => pa.achievementId)),
         [playerAchievements]
     );
 
-    if (loadingAll || loadingPlayer) {
+    if (loadingAll || loadingPlayer || loadingLibrary) {
         return <AchievementsFallback />;
     }
 
@@ -99,14 +114,13 @@ function MyAchievementsPageContent() {
                 </Grid>
             </Paper>
 
-            {/* Achievement Lists remain the same... */}
             {stats.unlockedCount > 0 && (
                 <>
                     <Typography variant="h5" fontWeight="bold" mb={2}>
                         Unlocked Achievements ({stats.unlockedCount})
                     </Typography>
                     <Box display="flex" flexWrap="wrap" gap={3} mb={4}>
-                        {allAchievements
+                        {filteredAchievements
                             .filter((achievement) => unlockedIds.has(achievement.id))
                             .map((achievement) => {
                                 const playerAchievement = playerAchievements.find(
@@ -131,7 +145,7 @@ function MyAchievementsPageContent() {
                         Locked Achievements ({stats.totalCount - stats.unlockedCount})
                     </Typography>
                     <Box display="flex" flexWrap="wrap" gap={3}>
-                        {allAchievements
+                        {filteredAchievements
                             .filter((achievement) => !unlockedIds.has(achievement.id))
                             .map((achievement) => (
                                 <AchievementCard
@@ -144,9 +158,9 @@ function MyAchievementsPageContent() {
                 </>
             )}
 
-            {allAchievements.length === 0 && (
+            {filteredAchievements.length === 0 && (
                 <Alert severity="info">
-                    No achievements available yet. Check back later!
+                    No achievements available yet. Add games to your library to see achievements!
                 </Alert>
             )}
         </Box>
