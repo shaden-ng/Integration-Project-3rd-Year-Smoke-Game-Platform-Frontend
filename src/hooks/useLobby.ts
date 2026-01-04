@@ -8,6 +8,7 @@ import {
     joinLobby,
     leaveLobby, setPlayerReady, startGame
 } from "../services/lobbyService";
+import { PlayerType } from '../model/LobbyPlayer';
 
 export function useAvailableLobbies(gameId?: string) {
     return useQuery({
@@ -150,8 +151,8 @@ export function useStartGame() {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: ({ playerId, lobbyId }: { playerId: string; lobbyId: string }) =>
-            startGame(playerId, lobbyId),
+        mutationFn: ({ playerId, lobbyId, playerTypes }: { playerId: string; lobbyId: string; playerTypes: PlayerType[] }) =>
+            startGame(playerId, lobbyId, playerTypes),
         onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['lobbies'] });
         },
@@ -159,13 +160,46 @@ export function useStartGame() {
 }
 
 
+// export function useLobbyMatch(lobbyId: string) {
+//     return useQuery({
+//         queryKey: ['lobbies', lobbyId, 'matches'],
+//         queryFn: () => getLobbyMatch(lobbyId),
+//         enabled: !!lobbyId,
+//         retry: false,
+//         refetchInterval: false,
+//     });
+// }
+// TODO voor mergen, check als dit werkt anders revert
 export function useLobbyMatch(lobbyId: string) {
     return useQuery({
         queryKey: ['lobbies', lobbyId, 'matches'],
         queryFn: () => getLobbyMatch(lobbyId),
         enabled: !!lobbyId,
-        retry: false,
-        refetchInterval: false,
+
+        refetchInterval: (query) => {
+            const data = query.state.data;
+            const error = query.state.error as any;
+
+            if (error?.response?.status === 404) {
+                return false;
+            }
+
+            if (data?.status === 'FINISHED') {
+                return false;
+            }
+
+            if (data?.status === 'IN_PROGRESS') {
+                return 3000;
+            }
+
+            return false;
+        },
+
+        retry: (failureCount, error: any) => {
+            return error?.response?.status === 404 && failureCount < 4;
+
+        },
+        retryDelay: 2000,
     });
 }
 
