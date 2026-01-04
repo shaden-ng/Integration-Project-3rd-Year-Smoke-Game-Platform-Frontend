@@ -23,6 +23,7 @@ import {BasketPage} from "./pages/basket/BasketPage.tsx";
 import {ConfirmationPage} from "./pages/basket/ConfirmationPage.tsx";
 import {CancelPage} from "./pages/basket/CancelPage.tsx";
 import {MyAchievementsPage} from "./pages/MyAchievementsPage.tsx";
+import {CommunityPage} from "./pages/CommunityPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -60,7 +61,7 @@ function AppContent() {
                 <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
                 <Route path="/achievements" element={<RouteGuard><MyAchievementsPage /></RouteGuard>} />
                 <Route path="/library" element={<RouteGuard><LibraryPage/></RouteGuard>}/>
-                <Route path="/community" element={<RouteGuard><div>Community Page</div></RouteGuard>}/>
+                <Route path="/community" element={<RouteGuard><div><CommunityPage/></div></RouteGuard>}/>
                 <Route path="/lobby" element={<RouteGuard><LobbyPage/></RouteGuard>}/>
                 <Route path="/lobby/:lobbyId" element={<RouteGuard><LobbyDetailPage/></RouteGuard>}/>
                 <Route path="/match/:lobbyId" element={<RouteGuard><MatchPage/></RouteGuard>}/>

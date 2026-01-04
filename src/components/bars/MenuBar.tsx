@@ -224,7 +224,7 @@ export function MenuBar() {
                                     color="inherit"
                                 >
                                     <Typography variant={"h6"}>
-                                        {loggedInUser?.username}
+                                        {loggedInUser?.userName}
                                     </Typography>
                                 </IconButton>
                             </Box>
