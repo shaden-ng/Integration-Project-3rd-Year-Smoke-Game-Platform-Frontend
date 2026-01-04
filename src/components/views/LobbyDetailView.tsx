@@ -210,7 +210,7 @@ export function LobbyDetailView({
                                                 {lobby.players.length === 1
                                                     ? canStartGame
                                                         ? 'Start Game vs AI'
-                                                        : `Need ${game.minPlayers - lobby.players.length} more player(s)`
+                                                        : `Waiting for players... (${lobby.players.length}/${game.minPlayers})`
                                                     : lobby.players.length < game.minPlayers
                                                         ? `Need ${game.minPlayers - lobby.players.length} more player(s)`
                                                         : !allNonHostPlayersReady
