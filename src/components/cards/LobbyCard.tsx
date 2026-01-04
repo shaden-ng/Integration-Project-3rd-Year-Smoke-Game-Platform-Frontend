@@ -11,8 +11,10 @@ import {
 } from '@mui/material';
 import GroupIcon from '@mui/icons-material/Group';
 import PersonIcon from '@mui/icons-material/Person';
+import SmartToyIcon from '@mui/icons-material/SmartToy';
 import type { Lobby } from '../../model/Lobby';
 import type {Game} from "../../model/Game.ts";
+import { PlayerType } from '../../model/LobbyPlayer';
 import { useNavigate } from "react-router";
 
 interface LobbyCardProps {
@@ -25,6 +27,7 @@ export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
 
     const isFullLobby = lobby.players.length >= game.maxPlayers;
     const navigate = useNavigate();
+    const aiPlayerCount = lobby.players.filter(p => p.playerType === PlayerType.AI).length;
 
     if (!game) {
         return <Skeleton />;
@@ -63,6 +66,15 @@ export function LobbyCard({ game, lobby, onJoin }: LobbyCardProps) {
                     <Typography variant="body2" color="text.secondary">
                         {lobby.players.length} / {game.maxPlayers} players
                     </Typography>
+                    {aiPlayerCount > 0 && (
+                        <Chip
+                            icon={<SmartToyIcon />}
+                            label={`${aiPlayerCount} AI`}
+                            size="small"
+                            color="secondary"
+                            variant="outlined"
+                        />
+                    )}
                 </Box>
 
                 <AvatarGroup max={4} sx={{ justifyContent: 'flex-start', mb: 2 }}>

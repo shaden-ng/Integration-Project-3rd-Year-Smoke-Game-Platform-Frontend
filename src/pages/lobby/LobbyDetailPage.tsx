@@ -9,14 +9,24 @@ import {
     Skeleton,
     Typography,
 } from '@mui/material';
-import { LobbyDetailView } from '../../components/views/LobbyDetailView.tsx';
-import { useSecurity } from '../../hooks/useSecurity.ts';
-import { useLeaveLobby, useJoinLobby, useAvailableLobbies, useToggleReady, useStartGame, useLobbyDetails } from '../../hooks/useLobby.ts';
-
-import { useGetGame } from "../../hooks/useGames.ts";
-import {ConfirmationDialog} from "../../components/dialogs/ConfirmationDialog.tsx";
-import {useLobbyConfirmations} from "../../hooks/useLobbyConfirmations.ts";
+import {
+    useAvailableLobbies,
+    useJoinLobby,
+    useLeaveLobby,
+    useLobbyDetails,
+    useStartGame,
+    useToggleReady
+} from "../../hooks/useLobby.ts";
+import {useSecurity} from "../../hooks/useSecurity.ts";
+import {useWaitForGame} from "../../hooks/useWaitForGame.ts";
 import {useLobbyChatRoom} from "../../hooks/useChat.ts";
+import {useGetGame} from "../../hooks/useGames.ts";
+import {useLobbyConfirmations} from "../../hooks/useLobbyConfirmations.ts";
+import {getLobbyMatch} from "../../services/lobbyService.ts";
+import {LobbyDetailView} from "../../components/views/LobbyDetailView.tsx";
+import {ConfirmationDialog} from "../../components/dialogs/ConfirmationDialog.tsx";
+import { PlayerType } from '../../model/LobbyPlayer';
+
 
 export function LobbyDetailPage() {
     return (
@@ -37,7 +47,7 @@ function LobbyDetailPageContent() {
     const { mutate: toggleReady } = useToggleReady();
     const { mutate: startGame } = useStartGame();
     const { data: allLobbies = [] } = useAvailableLobbies();
-    // const { waitForGameAndNavigate } = useWaitForGame();
+    const { waitForGameAndNavigate } = useWaitForGame();
     const [isLeavingLobby, setIsLeavingLobby] = useState(false);
     const [hasAttemptedTransition, setHasAttemptedTransition] = useState(false);
     const { data: chatRoom } = useLobbyChatRoom(lobbyId);
@@ -70,16 +80,56 @@ function LobbyDetailPageContent() {
     } | null>(null);
 
     const [isStartingGame, setIsStartingGame] = useState(false);
+    const [aiTimeoutElapsed, setAiTimeoutElapsed] = useState(false);
+
+    // useEffect(() => {
+    //     if (lobby?.state === 'IN_PROGRESS'
+    //         && isPlayerInLobby
+    //         && !hasAttemptedTransition
+    //     ) {
+    //         setHasAttemptedTransition(true);
+    //         navigate(`/match/${lobbyId}`);
+    //     }
+    // }, [lobby?.state, isPlayerInLobby, hasAttemptedTransition]);
+    // TODO voor mergen, check als dit werkt anders revert
 
     useEffect(() => {
-        if (lobby?.state === 'IN_PROGRESS'
-            && isPlayerInLobby
-            && !hasAttemptedTransition
-        ) {
+        if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
             setHasAttemptedTransition(true);
-            navigate(`/match/${lobbyId}`);
+
+            getLobbyMatch(lobbyId!)
+                .then(() => {
+                    navigate(`/match/${lobbyId}`);
+                })
+                .catch(() => {
+                    setIsStartingGame(true);
+
+                    waitForGameAndNavigate(lobbyId!)
+                        .then(success => {
+                            if (!success) {
+                                setIsStartingGame(false);
+                            }
+                        })
+                        .catch(() => {
+                            setIsStartingGame(false);
+                        });
+                });
         }
-    }, [lobby?.state, isPlayerInLobby, hasAttemptedTransition]);
+    }, [lobby?.state, lobbyId, isPlayerInLobby, hasAttemptedTransition, navigate, waitForGameAndNavigate]);
+
+    useEffect(() => {
+        if (isHost && lobby?.state === 'WAITING' && lobby?.players.length === 1) {
+            setAiTimeoutElapsed(false);
+            const timer = setTimeout(() => {
+                console.log('AI timeout elapsed - enabling AI option');
+                setAiTimeoutElapsed(true);
+            }, 6000);
+
+            return () => clearTimeout(timer);
+        } else {
+            setAiTimeoutElapsed(false);
+        }
+    }, [isHost, lobby?.state, lobby?.players.length]);
 
     if (!loggedInUser?.id || !chatRoom) {
         return null;
@@ -93,7 +143,10 @@ function LobbyDetailPageContent() {
         return <ErrorFallback />;
     }
 
-    const canStartGame = isHost && (lobby?.players.length ?? 0) >= game.minPlayers && lobby?.state === 'WAITING' && allNonHostPlayersReady;
+    const canStartGame = isHost && lobby?.state === 'WAITING' && (
+        (lobby.players.length === 1 && aiTimeoutElapsed) ||
+        (lobby.players.length > 1 && lobby.players.length >= game.minPlayers && allNonHostPlayersReady)
+    );
 
     if (isStartingGame) {
         return (
@@ -198,8 +251,12 @@ function LobbyDetailPageContent() {
     };
 
     const handleStartGame = () => {
-        if (lobbyId && loggedInUser?.id) {
+        if (lobbyId && loggedInUser?.id && lobby) {
             setIsStartingGame(true);
+
+            const playerTypes = lobby.players.map(player =>
+                player.playerType || PlayerType.HUMAN
+            );
 
             toggleReady(
                 {
@@ -212,7 +269,7 @@ function LobbyDetailPageContent() {
 
                         setTimeout(() => {
                             startGame(
-                                { playerId: loggedInUser.id, lobbyId },
+                                { playerId: loggedInUser.id, lobbyId, playerTypes },
                                 {
                                     onSuccess: () => {
 
