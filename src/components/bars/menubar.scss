@@ -1,0 +1,93 @@
+@keyframes pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.menu-bar {
+  &__toolbar {
+    flex-wrap: wrap;
+  }
+
+  &__logo {
+    cursor: pointer;
+  }
+
+  &__search-container {
+    position: relative;
+    border-radius: 4px;
+    background-color: rgba(255, 255, 255, 0.15);
+    margin-right: 16px;
+    margin-left: 0;
+    width: 100%;
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.25);
+    }
+
+    @media (min-width: 600px) {
+      margin-left: 24px;
+      width: auto;
+    }
+  }
+
+  &__search-icon {
+    padding: 0 16px;
+    height: 100%;
+    position: absolute;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  &__search-input {
+    color: inherit;
+
+    input {
+      padding: 8px 8px 8px calc(1em + 32px);
+      transition: width 0.3s;
+      width: 100%;
+
+      @media (min-width: 960px) {
+        width: 20ch;
+      }
+    }
+  }
+
+  &__nav-button {
+    margin-top: 16px;
+    margin-bottom: 16px;
+    color: white;
+    display: block;
+    border-bottom: 2px solid transparent;
+    border-radius: 4px;
+
+    &--active {
+      border-bottom: 2px solid white;
+    }
+
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+  }
+
+  &__pulse-icon {
+    animation: pulse 2s ease-in-out infinite;
+    margin-right: 8px;
+  }
+
+  &__notification-badge {
+    .MuiBadge-badge {
+      font-size: 0.75rem;
+      height: 18px;
+      min-width: 18px;
+    }
+  }
+}

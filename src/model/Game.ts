@@ -13,4 +13,5 @@ export type Game = {
     features: string[];
     developer: string;
     releaseDate: string;
+    isDirectUrl: boolean;
 }

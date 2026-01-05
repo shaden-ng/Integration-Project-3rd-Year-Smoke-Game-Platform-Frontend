@@ -299,7 +299,6 @@ function LobbyFallback() {
                 backgroundColor: '#9db4c4',
                 px: 4
             }}>
-                {/* Header with title and buttons */}
                 <Box sx={{
                     display: 'flex',
                     justifyContent: 'space-between',

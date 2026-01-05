@@ -83,7 +83,9 @@ function MatchPageContent() {
     }
 
     const isHost = loggedInUser?.id === lobby.host;
-    const gameUrl = `${game.gameServiceUrl}/play/${match.gameInstanceId}`;
+    const gameUrl = game.isDirectUrl
+        ? game.gameServiceUrl
+        : `${game.gameServiceUrl}/play/${match.gameInstanceId}`;
 
     return (
         <>
