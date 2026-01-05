@@ -23,6 +23,8 @@ interface NotificationPanelProps {
     onClose: () => void;
     notifications: Notification[];
     onMarkAsRead: (notificationId: string) => void;
+    onAcceptFriendRequest: (notificationId: string) => void;
+    onRejectFriendRequest: (notificationId: string) => void;
     onDelete: (notificationId: string) => void;
     isLoading: boolean;
 }
@@ -33,7 +35,9 @@ function getNotificationIcon(type: NotificationType) {
             return <EmojiEventsIcon />;
         case 'TURN_CHANGE':
             return <GamepadIcon />;
-        case 'FRIEND_REQUEST':
+        case 'FRIEND_REQUEST_SENT':
+            return <GroupAddIcon />;
+        case 'FRIEND_REQUEST_ACCEPTED':
             return <GroupAddIcon />;
         case 'PURCHASE_CONFIRMATION':
             return <ShoppingCartIcon />;
@@ -50,7 +54,9 @@ function getNotificationColor(
             return 'warning';
         case 'TURN_CHANGE':
             return 'info';
-        case 'FRIEND_REQUEST':
+        case 'FRIEND_REQUEST_SENT':
+            return 'warning';
+        case 'FRIEND_REQUEST_ACCEPTED':
             return 'success';
         case 'PURCHASE_CONFIRMATION':
             return 'primary';
@@ -76,11 +82,16 @@ export function NotificationPanel({
                                       onClose,
                                       notifications,
                                       onMarkAsRead,
+                                      onAcceptFriendRequest,
+                                      onRejectFriendRequest,
                                       onDelete,
                                       isLoading,
                                   }: NotificationPanelProps) {
     const unreadNotifications = notifications.filter(n => !n.isRead);
     const readNotifications = notifications.filter(n => n.isRead);
+
+    const isFriendRequest = (type: NotificationType) =>
+        type === 'FRIEND_REQUEST_SENT' || type === 'FRIEND_REQUEST_ACCEPTED';
 
     return (
         <Drawer
@@ -153,23 +164,59 @@ export function NotificationPanel({
                                                     alignItems: 'flex-start',
                                                 }}
                                                 secondaryAction={
-                                                    <>
-                                                        <IconButton
-                                                            size="small"
-                                                            onClick={() =>
-                                                                onMarkAsRead(notification.id)
-                                                            }
-                                                            sx={{ mr: 0.5 }}
-                                                        >
-                                                            <CheckIcon fontSize="small" />
-                                                        </IconButton>
-                                                        <IconButton
-                                                            size="small"
-                                                            onClick={() => onDelete(notification.id)}
-                                                        >
-                                                            <DeleteIcon fontSize="small" />
-                                                        </IconButton>
-                                                    </>
+                                                    isFriendRequest(notification.type) ? (
+                                                        <Box sx={{ display: 'flex', gap: 0.5 }}>
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={() =>
+                                                                    onAcceptFriendRequest(notification.id)
+                                                                }
+                                                                sx={{
+                                                                    color: '#00d9ff',
+                                                                    '&:hover': { background: 'rgba(0, 217, 255, 0.2)' },
+                                                                }}
+                                                            >
+                                                                <CheckIcon fontSize="small" />
+                                                            </IconButton>
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={() =>
+                                                                    onRejectFriendRequest(notification.id)
+                                                                }
+                                                                sx={{
+                                                                    color: '#ff6b6b',
+                                                                    '&:hover': { background: 'rgba(255, 107, 107, 0.2)' },
+                                                                }}
+                                                            >
+                                                                <DeleteIcon fontSize="small" />
+                                                            </IconButton>
+                                                        </Box>
+                                                    ) : (
+                                                        <Box sx={{ display: 'flex', gap: 0.5 }}>
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={() =>
+                                                                    onMarkAsRead(notification.id)
+                                                                }
+                                                                sx={{
+                                                                    color: '#00d9ff',
+                                                                    '&:hover': { background: 'rgba(0, 217, 255, 0.2)' },
+                                                                }}
+                                                            >
+                                                                <CheckIcon fontSize="small" />
+                                                            </IconButton>
+                                                            <IconButton
+                                                                size="small"
+                                                                onClick={() => onDelete(notification.id)}
+                                                                sx={{
+                                                                    color: '#ff6b6b',
+                                                                    '&:hover': { background: 'rgba(255, 107, 107, 0.2)' },
+                                                                }}
+                                                            >
+                                                                <DeleteIcon fontSize="small" />
+                                                            </IconButton>
+                                                        </Box>
+                                                    )
                                                 }
                                             >
                                                 <Box sx={{ mr: 2, mt: 0.5 }}>

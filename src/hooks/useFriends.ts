@@ -1,5 +1,5 @@
 import {useMutation, useQueryClient, useSuspenseQuery} from "@tanstack/react-query";
-import {addFriend, getFriendsOfPlayer} from "../services/friendService.ts";
+import {acceptFriendRequest, addFriend, getFriendsOfPlayer, removeFriendRequest} from "../services/friendService.ts";
 import type {User} from "../model/User.ts";
 
 export function useFriendsOfPlayer() {
@@ -30,20 +30,49 @@ export function useAddFriend() {
     return {
         isPending,
         isError,
+        newFriendRequest: mutate,
+    }
+}
+
+
+export function useAcceptFriendRequest() {
+    const queryClient = useQueryClient()
+    const {
+        mutate,
+        isPending,
+        isError,
+    } = useMutation(
+        {
+            mutationFn: (playerId: string) => {
+                return acceptFriendRequest(playerId)
+            },
+            onSuccess: () => queryClient.invalidateQueries({queryKey: ['friends']}),
+        })
+
+    return {
+        isPending,
+        isError,
         newFriend: mutate,
     }
 }
 
-// export function useGetGame(gameId: string | undefined) {
-//     const { isLoading, isError, data: game } = useQuery({
-//         queryKey: ['games', gameId],
-//         queryFn: () => getGameById(gameId!),
-//         enabled: !!gameId,
-//     });
-//
-//     return {
-//         isLoading,
-//         isError,
-//         game,
-//     };
-// }
+export function useRemoveFriendRequest() {
+    const queryClient = useQueryClient()
+    const {
+        mutate,
+        isPending,
+        isError,
+    } = useMutation(
+        {
+            mutationFn: (playerId: string) => {
+                return removeFriendRequest(playerId)
+            },
+            onSuccess: () => queryClient.invalidateQueries({queryKey: ['friends']}),
+        })
+
+    return {
+        isPending,
+        isError,
+        removeFriend: mutate,
+    }
+}

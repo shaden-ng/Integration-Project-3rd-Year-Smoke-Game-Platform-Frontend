@@ -24,6 +24,7 @@ import {usePlayerInProgressLobby} from "../../hooks/useLobby.ts";
 import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotification, usePlayerNotifications } from "../../hooks/useNotification.ts";
 import { NotificationPanel } from "../dialogs/NotificationPanel.tsx";
+import {useAcceptFriendRequest, useRemoveFriendRequest} from "../../hooks/useFriends.ts";
 
 const pulse = keyframes`
     0% {
@@ -48,6 +49,8 @@ export function MenuBar() {
     const { data: allNotifications = [], isLoading: notificationsLoading } = usePlayerNotifications(loggedInUser?.id);
     const { mutate: markAsRead } = useMarkNotificationAsRead();
     const { mutate: deleteNotification } = useDeleteNotification();
+    const { newFriend } = useAcceptFriendRequest()
+    const { removeFriend } = useRemoveFriendRequest()
 
     const pages = [
         {name: 'Store', path: '/store'},
@@ -110,6 +113,20 @@ export function MenuBar() {
     if (!isInitialised) {
         return <div>Loading...</div>;
     }
+
+    const handleAcceptFriendRequest = (notificationId: string) => {
+        const notification = allNotifications.find(n => n.id === notificationId);
+        if (loggedInUser?.id && notification) {
+            newFriend(notification.senderId);
+        }
+    };
+
+    const handleRejectFriendRequest = (notificationId: string) => {
+        const notification = allNotifications.find(n => n.id === notificationId);
+        if (loggedInUser?.id && notification) {
+            removeFriend(notification.senderId);
+        }
+    };
 
     return (
         <>
@@ -238,6 +255,8 @@ export function MenuBar() {
                 onClose={() => setNotificationPanelOpen(false)}
                 notifications={allNotifications}
                 onMarkAsRead={handleMarkAsRead}
+                onAcceptFriendRequest={handleAcceptFriendRequest}
+                onRejectFriendRequest={handleRejectFriendRequest}
                 onDelete={handleDeleteNotification}
                 isLoading={notificationsLoading}
             />

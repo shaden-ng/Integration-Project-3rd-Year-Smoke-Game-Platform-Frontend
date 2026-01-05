@@ -33,7 +33,7 @@ function CommunityPageContent() {
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedPlayer, setSelectedPlayer] = useState<User | null>(null);
     const open = Boolean(anchorEl);
-    const {newFriend} = useAddFriend();
+    const {newFriendRequest} = useAddFriend();
 
     const handleClick = (player: User) => (event: React.MouseEvent<HTMLElement>) => {
         setSelectedPlayer(player);
@@ -133,7 +133,7 @@ function CommunityPageContent() {
                      }}
                      onClick={() => {
                          if (selectedPlayer) {
-                             newFriend(selectedPlayer.id);
+                             newFriendRequest(selectedPlayer.id);
                              handleClose();
                          }
                      }}
