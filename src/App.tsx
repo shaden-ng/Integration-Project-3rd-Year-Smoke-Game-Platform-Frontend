@@ -23,6 +23,8 @@ import {BasketPage} from "./pages/basket/BasketPage.tsx";
 import {ConfirmationPage} from "./pages/basket/ConfirmationPage.tsx";
 import {CancelPage} from "./pages/basket/CancelPage.tsx";
 import {MyAchievementsPage} from "./pages/MyAchievementsPage.tsx";
+import {AchievementToastProvider} from "./context/AchievementToastContext.tsx";
+import {AchievementToastMonitor} from "./components/AchievementToastMonitor.tsx";
 import {CommunityPage} from "./pages/CommunityPage.tsx";
 
 const queryClient = new QueryClient()
@@ -33,11 +35,13 @@ function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <SecurityContextProvider>
-                <BrowserRouter>
-                    <ThemeProvider theme={theme}>
-                        <AppContent/>
-                    </ThemeProvider>
-                </BrowserRouter>
+                <AchievementToastProvider>
+                    <BrowserRouter>
+                        <ThemeProvider theme={theme}>
+                            <AppContent/>
+                        </ThemeProvider>
+                    </BrowserRouter>
+                </AchievementToastProvider>
             </SecurityContextProvider>
         </QueryClientProvider>
     );
@@ -52,6 +56,7 @@ function AppContent() {
 
     return (
         <div>
+            <AchievementToastMonitor />
             {showNavbar && (
                 <Box sx={{position: 'fixed', top: 0, left: 0, width: '100%', zIndex: 1300}}>
                     <MenuBar/>
