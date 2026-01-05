@@ -1,13 +1,14 @@
-import {Suspense} from "react";
+import {Suspense, useState} from "react";
 import {ErrorBoundary} from "react-error-boundary";
-import {Alert, Box, Divider, Skeleton, Typography} from "@mui/material";
+import {Alert, Box, Divider, Popover, Skeleton, Typography} from "@mui/material";
 import {useNavigate} from "react-router";
 import {useSecurity} from "../hooks/useSecurity.ts";
 import {PlayerView} from "../components/cards/PlayerView.tsx";
 import {usePlayerFromUser, usePlayersExcept} from "../hooks/usePlayers.ts";
-import {useFriendsOfPlayer} from "../hooks/useFriends.ts";
+import {useAddFriend, useFriendsOfPlayer} from "../hooks/useFriends.ts";
 import {FriendView} from "../components/cards/FriendView.tsx";
 import {PlayerCard} from "../components/cards/PlayerCard.tsx";
+import type {User} from "../model/User.ts";
 
 export function CommunityPage() {
     return (
@@ -20,24 +21,37 @@ export function CommunityPage() {
 }
 
 function CommunityPageContent() {
-    const { loggedInUser } = useSecurity();
-    if (!loggedInUser) {}
+    const {loggedInUser} = useSecurity();
+    if (!loggedInUser) {
+    }
 
     const {user} = usePlayerFromUser();
     const {friends} = useFriendsOfPlayer();
-    const { allPlayers } = usePlayersExcept(user.id);
+    const {allPlayers} = usePlayersExcept(user.id);
     const friendIds = new Set(friends.map(friend => friend.id));
-
     const navigate = useNavigate();
+    const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+    const [selectedPlayer, setSelectedPlayer] = useState<User | null>(null);
+    const open = Boolean(anchorEl);
+    const {newFriend} = useAddFriend();
+
+    const handleClick = (player: User) => (event: React.MouseEvent<HTMLElement>) => {
+        setSelectedPlayer(player);
+        setAnchorEl(event.currentTarget);
+    };
+
+    const handleClose = () => {
+        setAnchorEl(null);
+    };
 
     return (
         <Box
             sx={{
                 display: "flex",
                 flexDirection: "column",
-                width: "100vw",        // force full viewport width
-                maxWidth: "100vw",     // prevent overflow
-                overflowX: "hidden",   // hide horizontal scroll
+                width: "100vw",
+                maxWidth: "100vw",
+                overflowX: "hidden",
                 minHeight: "100vh",
             }}
         >
@@ -69,7 +83,7 @@ function CommunityPageContent() {
                                 <PlayerCard
                                     key={player.id}
                                     player={player}
-                                    onClick={() =>console.log("user pressed")}
+                                    onClick={handleClick(player)}
                                 />
                             ))}
                     </Box>
@@ -97,6 +111,37 @@ function CommunityPageContent() {
                 </Box>
             </Box>
 
+            <Popover
+                open={open}
+                anchorEl={anchorEl}
+                onClose={handleClose}
+                anchorOrigin={{
+                    vertical: 'top',
+                    horizontal: 'right',
+                }}
+            >
+                <Box p={1}
+                     sx={{
+                         cursor: "pointer",
+                         transition: "all 0.4s ease-in-out", // smooth animation
+                         backgroundColor: "#dbe8f1",
+                         border: (theme) => `${theme.palette.secondary.light} solid 4px`,
+                         "&:hover": {
+                             backgroundColor: (theme) => `${theme.palette.success.main}`,
+                             borderColor: (theme) => theme.palette.primary.main,
+                         },
+                     }}
+                     onClick={() => {
+                         if (selectedPlayer) {
+                             newFriend(selectedPlayer.id);
+                             handleClose();
+                         }
+                     }}
+                >
+                    <Typography color={"primary"} fontWeight={"bold"} fontSize={"1rem"}>Add Friend</Typography>
+                </Box>
+            </Popover>
+
             <Box mt="auto">
                 <PlayerView player={user}/>
             </Box>
@@ -115,7 +160,7 @@ function CommunityPageFallback() {
                 overflowX: "hidden",
             }}
         >
-            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+            <Box sx={{display: "flex", justifyContent: "space-between"}}>
                 <Box
                     marginX={8}
                     marginTop={5}
@@ -126,11 +171,11 @@ function CommunityPageFallback() {
                     }}
                 >
                     <Box px={6} pt={6}>
-                        <Skeleton variant="text" width={400} height={100} />
-                        <Skeleton variant="text" width={110} height={50} />
+                        <Skeleton variant="text" width={400} height={100}/>
+                        <Skeleton variant="text" width={110} height={50}/>
                     </Box>
 
-                    <Divider sx={{ my: 2 }} />
+                    <Divider sx={{my: 2}}/>
 
                     <Box
                         pt={3} pl={3} pb={3}
@@ -140,7 +185,7 @@ function CommunityPageFallback() {
                             gap: 3,
                         }}
                     >
-                        {Array.from({ length: 6 }).map((_, i) => (
+                        {Array.from({length: 6}).map((_, i) => (
                             <Skeleton
                                 key={i}
                                 variant="rounded"
@@ -167,23 +212,23 @@ function CommunityPageFallback() {
                             variant="text"
                             width={120}
                             height={50}
-                            sx={{ mx: "auto" }}
+                            sx={{mx: "auto"}}
                         />
                     </Box>
 
-                    {Array.from({ length: 5 }).map((_, i) => (
+                    {Array.from({length: 5}).map((_, i) => (
                         <Skeleton
                             key={i}
                             variant="rounded"
                             height={50}
-                            sx={{ mb: 1 }}
+                            sx={{mb: 1}}
                         />
                     ))}
                 </Box>
             </Box>
 
             <Box mt="auto" px={4} pb={2}>
-                <Skeleton variant="rounded" height={80} />
+                <Skeleton variant="rounded" height={80}/>
             </Box>
         </Box>
     );

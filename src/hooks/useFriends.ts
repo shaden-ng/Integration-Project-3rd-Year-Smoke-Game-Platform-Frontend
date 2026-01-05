@@ -1,5 +1,5 @@
-import {useQuery, useSuspenseQuery} from "@tanstack/react-query";
-import {getFriendsOfPlayer} from "../services/friendService.ts";
+import {useMutation, useQueryClient, useSuspenseQuery} from "@tanstack/react-query";
+import {addFriend, getFriendsOfPlayer} from "../services/friendService.ts";
 import type {User} from "../model/User.ts";
 
 export function useFriendsOfPlayer() {
@@ -11,6 +11,27 @@ export function useFriendsOfPlayer() {
     return {
         friends: friends,
     };
+}
+
+export function useAddFriend() {
+    const queryClient = useQueryClient()
+    const {
+        mutate,
+        isPending,
+        isError,
+    } = useMutation(
+        {
+            mutationFn: (playerId: string) => {
+                return addFriend(playerId)
+            },
+            onSuccess: () => queryClient.invalidateQueries({queryKey: ['friends']}),
+        })
+
+    return {
+        isPending,
+        isError,
+        newFriend: mutate,
+    }
 }
 
 // export function useGetGame(gameId: string | undefined) {

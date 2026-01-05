@@ -19,7 +19,7 @@ export function LibraryPage() {
 
 function LibraryFallback() {
     return (
-        <Box display="flex" gap={4}>
+        <Box display="flex" gap={4} mt={8}>
             <Box sx={{ backgroundColor: "#004d50", paddingTop: 3, paddingX: 3, minWidth: 200 }}>
                 <Skeleton width={125} height={50} />
             </Box>

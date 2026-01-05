@@ -1,12 +1,13 @@
 import {Box, Typography, Card, Avatar} from "@mui/material";
 import type { User } from "../../model/User.ts";
+import type { MouseEvent } from "react";
 
 interface PlayerProps {
     player: User;
-    onClick: () => void;
+    onClick: (event: MouseEvent<HTMLDivElement>) => void; // optional if you want
 }
 
-export function PlayerCard({ player, onClick }: PlayerProps) {
+export function PlayerCard({ player, onClick}: PlayerProps) {
     return (
         <Card
             sx={{
@@ -17,7 +18,13 @@ export function PlayerCard({ player, onClick }: PlayerProps) {
                 py: 1.5,
                 backgroundColor: "background.default",
                 border: (theme) => `${theme.palette.secondary.light} dashed 4px`,
-                marginTop: 2
+                marginTop: 2,
+                cursor: "pointer",
+                "&:hover": {
+                    transform: "scale(1.03)",
+                    boxShadow: 6,
+                    border: (theme) => `${theme.palette.secondary.light} dashed 4px`,
+                },
             }}
             onClick={onClick}
         >
