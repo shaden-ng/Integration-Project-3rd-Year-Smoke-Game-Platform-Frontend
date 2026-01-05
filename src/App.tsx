@@ -26,6 +26,7 @@ import {MyAchievementsPage} from "./pages/MyAchievementsPage.tsx";
 import {AchievementToastProvider} from "./context/AchievementToastContext.tsx";
 import {AchievementToastMonitor} from "./components/AchievementToastMonitor.tsx";
 import {CommunityPage} from "./pages/CommunityPage.tsx";
+import {PlayerDashboardPage} from "./pages/PlayerDashboardPage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -68,6 +69,7 @@ function AppContent() {
                     <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
                     <Route path="/achievements" element={<RouteGuard><MyAchievementsPage/></RouteGuard>}/>
                     <Route path="/library" element={<RouteGuard><LibraryPage/></RouteGuard>}/>
+                    <Route path="/dashboard" element={<RouteGuard><PlayerDashboardPage/></RouteGuard>}/>
                     <Route path="/community" element={<RouteGuard>
                         <div><CommunityPage/></div>
                     </RouteGuard>}/>
