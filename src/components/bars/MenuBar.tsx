@@ -188,6 +188,7 @@ export function MenuBar() {
                             const isActive = location.pathname === page.path;
                             return (
                                 <Button
+                                    color="inherit"
                                     key={page.name}
                                     onClick={() => navigate(page.path)}
                                     className={`menu-bar__nav-button ${isActive ? 'menu-bar__nav-button--active' : ''}`}
