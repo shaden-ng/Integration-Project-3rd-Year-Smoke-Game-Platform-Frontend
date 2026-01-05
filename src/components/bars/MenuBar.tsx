@@ -50,6 +50,7 @@ export function MenuBar() {
     const pages = [
         { name: 'Store', path: '/store' },
         { name: 'Library', path: '/library' },
+        { name: 'Dashboard', path: '/dashboard' },
         { name: 'Community', path: '/community' },
         { name: 'Lobby', path: '/lobby' },
     ];
