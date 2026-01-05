@@ -23,6 +23,8 @@ import {BasketPage} from "./pages/basket/BasketPage.tsx";
 import {ConfirmationPage} from "./pages/basket/ConfirmationPage.tsx";
 import {CancelPage} from "./pages/basket/CancelPage.tsx";
 import {MyAchievementsPage} from "./pages/MyAchievementsPage.tsx";
+import {AchievementToastProvider} from "./context/AchievementToastContext.tsx";
+import {AchievementToastMonitor} from "./components/AchievementToastMonitor.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -32,11 +34,13 @@ function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <SecurityContextProvider>
-                <BrowserRouter>
-                    <ThemeProvider theme={theme}>
-                        <AppContent/>
-                    </ThemeProvider>
-                </BrowserRouter>
+                <AchievementToastProvider>
+                    <BrowserRouter>
+                        <ThemeProvider theme={theme}>
+                            <AppContent/>
+                        </ThemeProvider>
+                    </BrowserRouter>
+                </AchievementToastProvider>
             </SecurityContextProvider>
         </QueryClientProvider>
     );
@@ -51,6 +55,7 @@ function AppContent() {
 
     return (
         <div>
+            <AchievementToastMonitor />
             {showNavbar && (
                 <Box sx={{flexGrow: 1}}>
                     <MenuBar/>

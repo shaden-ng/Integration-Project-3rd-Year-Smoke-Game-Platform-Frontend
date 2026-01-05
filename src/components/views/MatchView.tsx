@@ -9,8 +9,10 @@ import {
     ListItemText,
     Avatar,
     Chip,
+    Alert,
 } from '@mui/material';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
+import ComputerIcon from '@mui/icons-material/Computer';
 import type { Lobby } from '../../model/Lobby';
 import type { Game } from '../../model/Game';
 import type { Match } from '../../model/Match';
@@ -38,6 +40,9 @@ export function MatchView({
                               gameUrl,
                               onLeaveMatch,
                           }: MatchViewProps) {
+    const hostPlayer = lobby.players.find(p => p.playerId === lobby.host);
+    const shouldShowGame = !game.isDirectUrl || isHost;
+
     return (
         <Box sx={{ display: 'flex', height: 'calc(100vh - 64px)', overflow: 'hidden' }}>
             <Box sx={{ flex: 1, display: 'flex', flexDirection: 'column', p: 2 }}>
@@ -65,19 +70,49 @@ export function MatchView({
                         borderRadius: 2,
                         overflow: 'hidden',
                         bgcolor: 'background.paper',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                     }}
                 >
-                    <iframe
-                        src={gameUrl}
-                        title={game.name}
-                        style={{
-                            width: '100%',
-                            height: '100%',
-                            border: 'none',
-                        }}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                    />
+                    {shouldShowGame ? (
+                        <iframe
+                            src={gameUrl}
+                            title={game.name}
+                            style={{
+                                width: '100%',
+                                height: '100%',
+                                border: 'none',
+                            }}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                            allowFullScreen
+                        />
+                    ) : (
+                        <Box
+                            sx={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                gap: 3,
+                                p: 4,
+                                maxWidth: 500,
+                            }}
+                        >
+                            <ComputerIcon sx={{ fontSize: 80, color: 'primary.main' }} />
+                            <Typography variant="h5" sx={{ fontWeight: 600, textAlign: 'center' }}>
+                                Single Screen Game
+                            </Typography>
+                            <Alert severity="info" sx={{ width: '100%' }}>
+                                <Typography variant="body1" sx={{ mb: 1 }}>
+                                    This game can only be played on one screen.
+                                </Typography>
+                                <Typography variant="body2">
+                                    Please play on <strong>{hostPlayer?.userName}'s</strong> computer. You can use the chat to communicate with other players.
+                                </Typography>
+                            </Alert>
+                        </Box>
+                    )}
                 </Box>
             </Box>
 
