@@ -1,4 +1,3 @@
-// src/components/game/GameDetailContent.tsx - UPDATED VERSION
 import { useState, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useGetGame } from '../../hooks/useGames';
