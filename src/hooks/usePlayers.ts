@@ -13,16 +13,16 @@ export function usePlayerFromUser() {
     };
 }
 
-// export function useGetGame(gameId: string | undefined) {
-//     const { isLoading, isError, data: game } = useQuery({
-//         queryKey: ['games', gameId],
-//         queryFn: () => getGameById(gameId!),
-//         enabled: !!gameId,
-//     });
-//
-//     return {
-//         isLoading,
-//         isError,
-//         game,
-//     };
-// }
+export function useGetUser(userId: string) {
+    const { isLoading, isError, data: game } = useQuery({
+        queryKey: ['games', userId],
+        queryFn: () => getUser(gameId!),
+        enabled: !!gameId,
+    });
+
+    return {
+        isLoading,
+        isError,
+        game,
+    };
+}

@@ -6,6 +6,8 @@ import {useNavigate} from "react-router";
 import {useSecurity} from "../hooks/useSecurity.ts";
 import {PlayerView} from "../components/cards/PlayerView.tsx";
 import {usePlayerFromUser} from "../hooks/usePlayers.ts";
+import {useFriendsOfPlayer} from "../hooks/useFriends.ts";
+import {FriendView} from "../components/cards/FriendView.tsx";
 
 export function CommunityPage() {
     return (
@@ -22,9 +24,8 @@ function CommunityPageContent() {
 
     if (!loggedInUser) {}
 
-
     const { user } = usePlayerFromUser();
-    // const {games} = useGetAllGames();
+    const { friends } = useFriendsOfPlayer();
     // const navigate = useNavigate();
 
     // const handleGameClick = (gameId: string) => {
@@ -32,34 +33,40 @@ function CommunityPageContent() {
     // };
 
     return (
-        <Box display={"flex"} dir={"column"} gap={4}>
-            {/*<Box>*/}
-            {/*    <Typography variant="h4" color={"primary"} marginY={4}>*/}
-            {/*        Popular Games*/}
-            {/*    </Typography>*/}
+        <Box
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                minHeight: "100vh",
+            }}
+        >
+            <Box>
+                <Typography variant="h4" color="primary" marginY={4}>
+                    Friends
+                </Typography>
+            </Box>
 
-                {/*<Box*/}
-                {/*    display="flex"*/}
-                {/*    flexWrap="wrap"*/}
-                {/*    gap={3}*/}
-                {/*>*/}
+            {/*{friends.map(friend => (*/}
+            {/*    <FriendView key={friend.id} friend={friend} />*/} TODO
+            {/*))}*/}
 
-
-                {/*    /!*{games.map((game) => {*!/*/}
-                {/*    /!*    return (*!/*/}
-                {/*    /!*        <GameView*!/*/}
-                {/*    /!*            key={game.id}*!/*/}
-                {/*    /!*            game={game}*!/*/}
-                {/*    /!*            onClick={() => handleGameClick(game.id)}*!/*/}
-                {/*    /!*        />*!/*/}
-                {/*    /!*    );*!/*/}
-                {/*    /!*})}*!/*/}
-                {/*</Box>*/}
+            {/*<Box*/}
+            {/*    sx={{*/}
+            {/*        display: "flex",*/}
+            {/*        flexDirection: "column",*/}
+            {/*        gap: 1,*/}
+            {/*        overflowY: "auto",*/}
+            {/*    }}*/}
+            {/*>*/}
+            {/*    /!* friends list goes here *!/*/}
+            {/*    test*/}
             {/*</Box>*/}
 
-            <PlayerView player={ user}/>
+            {/* This now sits directly under Friends */}
+            <Box mt="auto">
+                <PlayerView player={user} />
+            </Box>
         </Box>
-
     );
 }
 

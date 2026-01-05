@@ -61,7 +61,7 @@ export const lightThemeOptions: ThemeOptions = {
 export const darkThemeOptions: ThemeOptions = {
     palette: {
         mode: "dark",
-        primary: {main: "#26a69a"},
+        primary: {main: "#272727"},
         secondary: {main: "#006064"},
         background: {default: "#0e0e0f"},
         error: {main: "#cf6679"},
