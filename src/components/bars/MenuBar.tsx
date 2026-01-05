@@ -28,6 +28,7 @@ import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotificatio
 import { NotificationPanel } from "../dialogs/NotificationPanel.tsx";
 import { useGetAllGames } from "../../hooks/useGames.ts";
 import "./menubar.scss";
+import {useAcceptFriendRequest, useRemoveFriendRequest} from "../../hooks/useFriends.ts";
 
 export function MenuBar() {
     const navigate = useNavigate();
@@ -111,6 +112,7 @@ export function MenuBar() {
         if (loggedInUser?.id && notification) {
             newFriend(notification.senderId);
         }
+        handleMarkAsRead(notificationId);
     };
 
     const handleRejectFriendRequest = (notificationId: string) => {
@@ -118,6 +120,7 @@ export function MenuBar() {
         if (loggedInUser?.id && notification) {
             removeFriend(notification.senderId);
         }
+        handleMarkAsRead(notificationId);
     };
 
     return (
@@ -247,7 +250,7 @@ export function MenuBar() {
                                     color="inherit"
                                 >
                                     <Typography variant="h6">
-                                        {loggedInUser?.username}
+                                        {loggedInUser?.userName}
                                     </Typography>
                                 </IconButton>
                             </Box>
