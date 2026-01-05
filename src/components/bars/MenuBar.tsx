@@ -28,6 +28,7 @@ import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotificatio
 import { NotificationPanel } from "../dialogs/NotificationPanel.tsx";
 import { useGetAllGames } from "../../hooks/useGames.ts";
 import "./menubar.scss";
+import {useAcceptFriendRequest, useRemoveFriendRequest} from "../../hooks/useFriends.ts";
 
 export function MenuBar() {
     const navigate = useNavigate();
@@ -43,6 +44,8 @@ export function MenuBar() {
     const { mutate: markAsRead } = useMarkNotificationAsRead();
     const { mutate: deleteNotification } = useDeleteNotification();
     const { games } = useGetAllGames();
+    const { newFriend } = useAcceptFriendRequest()
+    const { removeFriend } = useRemoveFriendRequest()
 
     const pages = [
         { name: 'Store', path: '/store' },
@@ -103,6 +106,22 @@ export function MenuBar() {
     if (!isInitialised) {
         return <div>Loading...</div>;
     }
+
+    const handleAcceptFriendRequest = (notificationId: string) => {
+        const notification = allNotifications.find(n => n.id === notificationId);
+        if (loggedInUser?.id && notification) {
+            newFriend(notification.senderId);
+        }
+        handleMarkAsRead(notificationId);
+    };
+
+    const handleRejectFriendRequest = (notificationId: string) => {
+        const notification = allNotifications.find(n => n.id === notificationId);
+        if (loggedInUser?.id && notification) {
+            removeFriend(notification.senderId);
+        }
+        handleMarkAsRead(notificationId);
+    };
 
     return (
         <>
@@ -169,6 +188,7 @@ export function MenuBar() {
                             const isActive = location.pathname === page.path;
                             return (
                                 <Button
+                                    color="inherit"
                                     key={page.name}
                                     onClick={() => navigate(page.path)}
                                     className={`menu-bar__nav-button ${isActive ? 'menu-bar__nav-button--active' : ''}`}
@@ -231,7 +251,7 @@ export function MenuBar() {
                                     color="inherit"
                                 >
                                     <Typography variant="h6">
-                                        {loggedInUser?.username}
+                                        {loggedInUser?.userName}
                                     </Typography>
                                 </IconButton>
                             </Box>
@@ -245,6 +265,8 @@ export function MenuBar() {
                 onClose={() => setNotificationPanelOpen(false)}
                 notifications={allNotifications}
                 onMarkAsRead={handleMarkAsRead}
+                onAcceptFriendRequest={handleAcceptFriendRequest}
+                onRejectFriendRequest={handleRejectFriendRequest}
                 onDelete={handleDeleteNotification}
                 isLoading={notificationsLoading}
             />

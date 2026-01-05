@@ -32,15 +32,15 @@ function LoginPageContent() {
 
 
     return (
-        <div className="fullscreen background">
+        <Box mt={-8} className="fullscreen background">
             <Typography variant={"h1"} fontWeight={"bold"}>Welcome to Smoke!</Typography>
             <Typography variant={"h5"}> A Brand New Game Library AND Launcher that supports 1 000 000+ games.</Typography>
             <Button sx={{width: 200, mt: "1rem"}} variant={"contained"} onClick={handleLoginClick}>Login / Sign up</Button>
-        </div>
+        </Box>
     )
 }
 
-function LoginFallback() { //TODO
+function LoginFallback() {
     return (
         <Box display="flex" flexDirection="column" gap={2} justifyContent="center" flexWrap="wrap"
              sx={{minHeight: 250}}>
