@@ -1,8 +1,9 @@
 import {useQuery, useSuspenseQuery} from "@tanstack/react-query";
 import {getFriendsOfPlayer} from "../services/friendService.ts";
+import type {User} from "../model/User.ts";
 
 export function useFriendsOfPlayer() {
-    const {data: friends} = useSuspenseQuery<string[]>({
+    const {data: friends} = useSuspenseQuery<User[]>({
         queryKey: ["friends"],
         queryFn: getFriendsOfPlayer,
     })

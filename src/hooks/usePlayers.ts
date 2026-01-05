@@ -1,5 +1,5 @@
-import {useQuery, useSuspenseQuery} from "@tanstack/react-query";
-import {getPlayerFromUser} from "../services/playerService.ts";
+import {useSuspenseQuery} from "@tanstack/react-query";
+import {getPlayerFromUser, getPlayersExcept} from "../services/playerService.ts";
 import type {User} from "../model/User.ts";
 
 export function usePlayerFromUser() {
@@ -13,16 +13,13 @@ export function usePlayerFromUser() {
     };
 }
 
-export function useGetUser(userId: string) {
-    const { isLoading, isError, data: game } = useQuery({
-        queryKey: ['games', userId],
-        queryFn: () => getUser(gameId!),
-        enabled: !!gameId,
+export function usePlayersExcept(userId: string) {
+    const { data: users } = useSuspenseQuery({
+        queryKey: ['users', userId],
+        queryFn: () => getPlayersExcept(userId!),
     });
 
     return {
-        isLoading,
-        isError,
-        game,
+        allPlayers: users,
     };
 }

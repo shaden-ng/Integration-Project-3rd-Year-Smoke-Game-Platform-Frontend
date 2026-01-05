@@ -1,13 +1,13 @@
-import {Suspense, useContext} from "react";
+import {Suspense} from "react";
 import {ErrorBoundary} from "react-error-boundary";
-import {Alert, Box, Skeleton, Typography} from "@mui/material";
-import {SideBar} from "../components/bars/SideBar.tsx";
+import {Alert, Box, Divider, Skeleton, Typography} from "@mui/material";
 import {useNavigate} from "react-router";
 import {useSecurity} from "../hooks/useSecurity.ts";
 import {PlayerView} from "../components/cards/PlayerView.tsx";
-import {usePlayerFromUser} from "../hooks/usePlayers.ts";
+import {usePlayerFromUser, usePlayersExcept} from "../hooks/usePlayers.ts";
 import {useFriendsOfPlayer} from "../hooks/useFriends.ts";
 import {FriendView} from "../components/cards/FriendView.tsx";
+import {PlayerCard} from "../components/cards/PlayerCard.tsx";
 
 export function CommunityPage() {
     return (
@@ -20,51 +20,85 @@ export function CommunityPage() {
 }
 
 function CommunityPageContent() {
-    const {loggedInUser} = useSecurity();
-
+    const { loggedInUser } = useSecurity();
     if (!loggedInUser) {}
 
-    const { user } = usePlayerFromUser();
-    const { friends } = useFriendsOfPlayer();
-    // const navigate = useNavigate();
+    const {user} = usePlayerFromUser();
+    const {friends} = useFriendsOfPlayer();
+    const { allPlayers } = usePlayersExcept(user.id);
+    const friendIds = new Set(friends.map(friend => friend.id));
 
-    // const handleGameClick = (gameId: string) => {
-    //     navigate(`/store/game/${gameId}`);
-    // };
+    const navigate = useNavigate();
 
     return (
         <Box
             sx={{
                 display: "flex",
                 flexDirection: "column",
+                width: "100vw",        // force full viewport width
+                maxWidth: "100vw",     // prevent overflow
+                overflowX: "hidden",   // hide horizontal scroll
                 minHeight: "100vh",
             }}
         >
-            <Box>
-                <Typography variant="h4" color="primary" marginY={4}>
-                    Friends
-                </Typography>
+            <Box
+                sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                }}
+            >
+                <Box marginX={8} marginTop={5} width={"100%"} sx={{
+                    border: (theme) => `${theme.palette.secondary.light} solid 3px`,
+                }}>
+                    <Typography variant={"h2"} px={6} pt={6}>Community</Typography>
+                    <Box px={6}>
+                        <Typography variant={"h6"}>Add Friends</Typography>
+                    </Box>
+                    <Divider/>
+                    <Box mt={3}
+                         sx={{
+                             display: "flex",
+                             flexWrap: "wrap",
+                             gap: 3,
+                             width: "100%",
+                         }}>
+
+                        {allPlayers
+                            .filter(player => !friendIds.has(player.id))
+                            .map(player => (
+                                <PlayerCard
+                                    key={player.id}
+                                    player={player}
+                                    onClick={() =>console.log("user pressed")}
+                                />
+                            ))}
+                    </Box>
+                </Box>
+                <Box
+                    sx={{
+                        display: "flex",
+                        flexDirection: "column",
+                        backgroundColor: "primary.main",
+                        borderStartStartRadius: 20,
+                        border: (theme) => `5px solid ${theme.palette.secondary.light}`,
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+                    }}
+                    width="20rem"
+                >
+                    <Typography variant="h5" color="white" pb={2} pt={1} textAlign="center">Friends</Typography>
+
+                    {friends.map((friend) => (
+                        <FriendView
+                            key={friend.id}
+                            friend={friend}
+                            onClick={() => navigate("/lobby")}
+                        />
+                    ))}
+                </Box>
             </Box>
 
-            {/*{friends.map(friend => (*/}
-            {/*    <FriendView key={friend.id} friend={friend} />*/} TODO
-            {/*))}*/}
-
-            {/*<Box*/}
-            {/*    sx={{*/}
-            {/*        display: "flex",*/}
-            {/*        flexDirection: "column",*/}
-            {/*        gap: 1,*/}
-            {/*        overflowY: "auto",*/}
-            {/*    }}*/}
-            {/*>*/}
-            {/*    /!* friends list goes here *!/*/}
-            {/*    test*/}
-            {/*</Box>*/}
-
-            {/* This now sits directly under Friends */}
             <Box mt="auto">
-                <PlayerView player={user} />
+                <PlayerView player={user}/>
             </Box>
         </Box>
     );

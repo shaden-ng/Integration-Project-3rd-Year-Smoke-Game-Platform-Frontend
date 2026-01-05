@@ -5,12 +5,14 @@ export const lightThemeOptions: ThemeOptions = {
         mode: 'light',
         primary: {
             main: '#006064',
+            dark: '#004d50',
         },
         secondary: {
             main: '#26a69a',
+            light: '#b9d4e6',
         },
         background: {
-            default: '#96aebb',
+            default: '#96aebb'
         },
         error: {
             main: '#8c3434',
@@ -61,9 +63,9 @@ export const lightThemeOptions: ThemeOptions = {
 export const darkThemeOptions: ThemeOptions = {
     palette: {
         mode: "dark",
-        primary: {main: "#272727"},
-        secondary: {main: "#006064"},
-        background: {default: "#0e0e0f"},
+        primary: {main: "#272727",dark: '#1b1b1b',},
+        secondary: {main: "#006064",light: '#828688'},
+        background: {default: "#96aebb", paper: "#0e0e0f"},
         error: {main: "#cf6679"},
         warning: {main: "#d69e5e"},
         info: {main: "#64b5f6"},

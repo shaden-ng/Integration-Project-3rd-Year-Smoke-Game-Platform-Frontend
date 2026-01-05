@@ -40,13 +40,14 @@ export function PlayerView({ player }: PlayerProps) {
                         width: 96,
                         height: 96,
                         borderRadius: 2,
-                        boxShadow: 2,
+                        boxShadow: 3,
                     }}
                 />
             </Badge>
 
             <Box sx={{ display: "flex", flexDirection: "column" }}>
                 <Typography
+                    variant="h1"
                     fontWeight="bold"
                     fontSize="2rem"
                 >
@@ -57,7 +58,7 @@ export function PlayerView({ player }: PlayerProps) {
                     fontSize="1.2rem"
                     fontWeight="bold"
                 >
-                    {player.points ?? "No" } points
+                    {player.points ?? 0} points
                 </Typography>
 
                 <Typography
