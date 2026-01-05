@@ -1,8 +1,8 @@
 export type User = { // TODO maybe rename to player for backend
     id: string;
-    username: string;
+    userName: string;
     email: string;
-    // profile_pic: string; // TODO
+    profilePicture?: string;
     points: number;
     roles: string[];
 }
