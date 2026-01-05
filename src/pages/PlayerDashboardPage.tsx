@@ -74,11 +74,11 @@ function PlayerDashboardContent() {
                     <Avatar
                         sx={{ width: 80, height: 80, bgcolor: 'primary.main', fontSize: '2rem' }}
                     >
-                        {loggedInUser?.username?.charAt(0).toUpperCase()}
+                        {loggedInUser?.userName?.charAt(0).toUpperCase()}
                     </Avatar>
                     <Box>
                         <Typography variant="h4" fontWeight="bold">
-                            {loggedInUser?.username}
+                            {loggedInUser?.userName}
                         </Typography>
                         <Box display="flex" gap={2} mt={1}>
                             <Chip
