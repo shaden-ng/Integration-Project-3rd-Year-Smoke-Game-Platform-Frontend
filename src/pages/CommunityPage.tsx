@@ -55,7 +55,7 @@ function CommunityPageContent() {
                         <Typography variant={"h6"}>Add Friends</Typography>
                     </Box>
                     <Divider/>
-                    <Box mt={3}
+                    <Box pl={3} pb={3} mt={3}
                          sx={{
                              display: "flex",
                              flexWrap: "wrap",
@@ -106,41 +106,87 @@ function CommunityPageContent() {
 
 function CommunityPageFallback() {
     return (
-        <Box display={"flex"} gap={4}>
-            <Box sx={{backgroundColor: "#004d50", paddingTop: 3, paddingX: 3, minWidth: 200}}>
-                <Typography mb={2} variant={"h1"} fontSize={"0.90rem"}>
-                    <Skeleton width={125} height={50}/>
-                </Typography>
-                <Box sx={{display: "flex", flexDirection: "column", gap: 2, mb: 5}}>
-                    {Array.from({length: 4}).map((_, i) => (
-                        <Skeleton key={i} variant="rounded" width="100%" height={50}/>
-                    ))}
+        <Box
+            sx={{
+                display: "flex",
+                flexDirection: "column",
+                width: "100vw",
+                minHeight: "100vh",
+                overflowX: "hidden",
+            }}
+        >
+            <Box sx={{ display: "flex", justifyContent: "space-between" }}>
+                <Box
+                    marginX={8}
+                    marginTop={5}
+                    width="100%"
+                    sx={{
+                        border: "3px solid rgba(0,0,0,0.1)",
+                        paddingBottom: 4,
+                    }}
+                >
+                    <Box px={6} pt={6}>
+                        <Skeleton variant="text" width={400} height={100} />
+                        <Skeleton variant="text" width={110} height={50} />
+                    </Box>
+
+                    <Divider sx={{ my: 2 }} />
+
+                    <Box
+                        pt={3} pl={3} pb={3}
+                        sx={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: 3,
+                        }}
+                    >
+                        {Array.from({ length: 6 }).map((_, i) => (
+                            <Skeleton
+                                key={i}
+                                variant="rounded"
+                                width={250}
+                                height={80}
+                            />
+                        ))}
+                    </Box>
                 </Box>
 
-                <Typography mb={2} variant={"h1"} fontSize={"0.90rem"}>
-                    <Skeleton width={125} height={50}/>
-                </Typography>
-                <Box sx={{display: "flex", flexDirection: "column", gap: 2}}>
-                    {Array.from({length: 4}).map((_, i) => (
-                        <Skeleton key={i} variant="rounded" width="100%" height={50}/>
+                <Box
+                    width="20rem"
+                    sx={{
+                        backgroundColor: "primary.main",
+                        borderStartStartRadius: 20,
+                        border: "5px solid rgba(255,255,255,0.2)",
+                        boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+                        paddingX: 2,
+                        paddingBottom: 2,
+                    }}
+                >
+                    <Box py={2}>
+                        <Skeleton
+                            variant="text"
+                            width={120}
+                            height={50}
+                            sx={{ mx: "auto" }}
+                        />
+                    </Box>
+
+                    {Array.from({ length: 5 }).map((_, i) => (
+                        <Skeleton
+                            key={i}
+                            variant="rounded"
+                            height={50}
+                            sx={{ mb: 1 }}
+                        />
                     ))}
                 </Box>
             </Box>
 
-            <Box>
-                <Typography sx={{width: 260, marginY: 4}}>
-                    <Skeleton width={260} height={80}/>
-                </Typography>
-                <Box display="flex" flexWrap="wrap" gap={3}>
-                    {Array.from({length: 5}).map((_, i) => (
-                        <Box key={i} sx={{width: 250}}>
-                            <Skeleton variant="rounded" width={250} height={300}/>
-                        </Box>
-                    ))}
-                </Box>
+            <Box mt="auto" px={4} pb={2}>
+                <Skeleton variant="rounded" height={80} />
             </Box>
         </Box>
-    )
+    );
 }
 
 function ErrorFallback() {
@@ -152,7 +198,7 @@ function ErrorFallback() {
             <Alert severity="error" variant={"standard"}>
                 <Typography variant={"body1"}
                 >
-                    Couldn't Get Games. (Server Might Be Down)
+                    Couldn't Get Users. (Server Might Be Down)
                 </Typography>
             </Alert>
         </Box>
