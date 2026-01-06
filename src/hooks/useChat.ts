@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query';
 import * as chatService from '../services/chatService';
 
 export function useLobbyChatRoom(lobbyId: string | undefined, enabled = true) {
@@ -83,5 +83,44 @@ export function useCreatePrivateChat() {
                 queryKey: ['chat', 'private', variables.playerId]
             });
         },
+    });
+}
+
+export function useGetOrCreatePrivateChat(
+    currentPlayerId: string | undefined,
+    otherPlayerId: string | undefined
+) {
+    const queryClient = useQueryClient();
+
+    return useQuery({
+        queryKey: ['chat', 'private', 'with', currentPlayerId, otherPlayerId],
+        queryFn: async () => {
+            if (!currentPlayerId || !otherPlayerId) {
+                throw new Error('Both player IDs are required');
+            }
+
+            try {
+                return await chatService.getPrivateChatWith(
+                    currentPlayerId,
+                    otherPlayerId
+                );
+            } catch (error) {
+
+                console.log('Chat not found, creating new one...');
+                const newChat = await chatService.createPrivateChatRoom(
+                    currentPlayerId,
+                    otherPlayerId
+                );
+
+                await queryClient.invalidateQueries({
+                    queryKey: ['chat', 'private', currentPlayerId]
+                });
+
+                return newChat;
+            }
+        },
+        enabled: !!currentPlayerId && !!otherPlayerId,
+        staleTime: 30000,
+        retry: false,
     });
 }
