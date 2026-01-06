@@ -4,7 +4,7 @@ import {
     Popover,
     Typography,
 } from "@mui/material";
-import {type RecentChat, RecentChatItem} from "../RecentChatComponent.tsx";
+import {type RecentChat, RecentChatItem} from "../RecentChatItemList.tsx";
 
 interface RecentChatsPopoverProps {
     anchorEl: HTMLElement | null;

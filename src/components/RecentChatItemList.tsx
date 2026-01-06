@@ -8,11 +8,13 @@ export interface RecentChat {
 import type { Message } from "../model/Message";
 import {
     Avatar,
+    CircularProgress,
     ListItemAvatar,
     ListItemButton,
     ListItemText,
     Typography,
 } from "@mui/material";
+import {usePlayer} from "../hooks/usePlayers.ts";
 
 interface RecentChatItemProps {
     chatRoom: RecentChat;
@@ -34,18 +36,26 @@ export function RecentChatItem({
         (id) => id !== currentUserId
     );
 
+    const { player, isLoading } = usePlayer(otherUserId!);
+
+    if (isLoading) {
+        return <CircularProgress/>
+    }
+
     return (
         <ListItemButton onClick={onClick}>
             <ListItemAvatar>
                 <Avatar>
-                    {otherUserId ? otherUserId.substring(0, 2).toUpperCase() : "??"}
+                    <Avatar src={player?.profilePicture} alt={player?.userName}>
+                        {player?.userName?.charAt(0).toUpperCase() || "?"}
+                    </Avatar>
                 </Avatar>
             </ListItemAvatar>
 
             <ListItemText
                 primary={
                     <Typography variant="body1" fontWeight={500}>
-                        User {otherUserId?.substring(0, 8)}
+                        {player?.userName || "Unknown Player"}
                     </Typography>
                 }
                 secondary={

@@ -6,6 +6,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { ChatBox } from "../components/panels/ChatBox";
 import { useSecurity } from "../hooks/useSecurity";
 import { useGetOrCreatePrivateChat } from "../hooks/useChat";
+import {usePlayer} from "../hooks/usePlayers.ts";
 
 export function DirectMessagePage() {
     return (
@@ -27,7 +28,9 @@ function DirectMessageContent() {
         userId
     );
 
-    if (isLoading) return <LoadingFallback />;
+    const { player, isLoading: userLoading } = usePlayer(userId!);
+
+    if (isLoading || userLoading) return <LoadingFallback />;
 
     if (isError || !chatRoom) {
         return (
@@ -47,8 +50,8 @@ function DirectMessageContent() {
         );
     }
 
-    const otherUserId = chatRoom.participantIds.find((id: string | undefined) => id !== loggedInUser?.id);
-    const otherUserName = otherUserId ? `User ${otherUserId.substring(0, 8)}` : 'Unknown User';
+    const displayName = player?.userName || `User ${userId?.substring(0, 8)}` || 'Unknown User';
+    const displayPicture = player?.profilePicture;
 
     return (
         <Box
@@ -78,20 +81,24 @@ function DirectMessageContent() {
                     <ArrowBackIcon />
                 </IconButton>
 
-                <Avatar sx={{ mr: 2, width: 40, height: 40 }}>
-                    {otherUserName.charAt(0).toUpperCase()}
+                <Avatar
+                    src={displayPicture}
+                    sx={{ mr: 2, width: 40, height: 40 }}
+                >
+                    {displayName.charAt(0).toUpperCase()}
                 </Avatar>
+
                 <Box>
-                    <Typography variant="h6" fontWeight="bold">
-                        {otherUserName}
+                    <Typography variant="h6" fontWeight="bold" color="text.primary">
+                        {displayName}
                     </Typography>
                     <Typography variant="caption" color="text.secondary">
                         Direct Message
                     </Typography>
+
                 </Box>
             </Box>
 
-            {/* Chat Box */}
             <Box sx={{ flex: 1, overflow: "hidden" }}>
                 <ChatBox
                     chatRoomId={chatRoom.id}

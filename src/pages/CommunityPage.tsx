@@ -191,9 +191,10 @@ function CommunityPageContent() {
                             gap: 1,
                             transition: "all 0.3s ease-in-out",
                             backgroundColor: "#dbe8f1",
-                            borderBottom: (theme) => `${theme.palette.divider} solid 1px`,
+                            border: (theme) => `${theme.palette.secondary.light} solid 4px`,
                             "&:hover": {
                                 backgroundColor: (theme) => `${theme.palette.info.light}`,
+                                borderColor: (theme) => theme.palette.primary.main,
                             },
                         }}
                         onClick={() => selectedPlayer && handleChatWithPlayer(selectedPlayer.id)}
@@ -211,7 +212,7 @@ function CommunityPageContent() {
                             display: "flex",
                             alignItems: "center",
                             gap: 1,
-                            transition: "all 0.3s ease-in-out",
+                            transition: "all 0.3s ease-in-out",  // smooth animation
                             backgroundColor: "#dbe8f1",
                             border: (theme) => `${theme.palette.secondary.light} solid 4px`,
                             "&:hover": {
