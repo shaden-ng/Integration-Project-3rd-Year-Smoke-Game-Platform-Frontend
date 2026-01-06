@@ -1,6 +1,6 @@
 import {Suspense, useState} from "react";
 import {ErrorBoundary} from "react-error-boundary";
-import {Alert, Box, Divider, Popover, Skeleton, Typography} from "@mui/material";
+import {Alert, Box, Divider, Popover, Skeleton, Typography, IconButton, Tooltip} from "@mui/material";
 import {useNavigate} from "react-router";
 import {useSecurity} from "../hooks/useSecurity.ts";
 import {PlayerView} from "../components/cards/PlayerView.tsx";
@@ -9,6 +9,8 @@ import {useAddFriend, useFriendsOfPlayer} from "../hooks/useFriends.ts";
 import {FriendView} from "../components/cards/FriendView.tsx";
 import {PlayerCard} from "../components/cards/PlayerCard.tsx";
 import type {User} from "../model/User.ts";
+import ChatIcon from '@mui/icons-material/Chat';
+import PersonAddIcon from '@mui/icons-material/PersonAdd';
 
 export function CommunityPage() {
     return (
@@ -23,6 +25,7 @@ export function CommunityPage() {
 function CommunityPageContent() {
     const {loggedInUser} = useSecurity();
     if (!loggedInUser) {
+        return null;
     }
 
     const {user} = usePlayerFromUser();
@@ -42,6 +45,22 @@ function CommunityPageContent() {
 
     const handleClose = () => {
         setAnchorEl(null);
+    };
+
+    const handleAddFriend = () => {
+        if (selectedPlayer) {
+            newFriendRequest(selectedPlayer.id);
+            handleClose();
+        }
+    };
+
+    const handleChatWithPlayer = (playerId: string) => {
+        navigate(`/chat/${playerId}`);
+        handleClose();
+    };
+
+    const handleChatWithFriend = (friendId: string) => {
+        navigate(`/chat/${friendId}`);
     };
 
     return (
@@ -99,15 +118,53 @@ function CommunityPageContent() {
                     }}
                     width="20rem"
                 >
-                    <Typography variant="h5" color="white" pb={2} pt={1} textAlign="center">Friends</Typography>
+                    <Typography variant="h5" color="white" pb={2} pt={1} textAlign="center">
+                        Friends ({friends.length})
+                    </Typography>
 
-                    {friends.map((friend) => (
-                        <FriendView
-                            key={friend.id}
-                            friend={friend}
-                            onClick={() => navigate("/lobby")}
-                        />
-                    ))}
+                    {friends.length === 0 ? (
+                        <Box p={3} textAlign="center">
+                            <Typography variant="body2" color="rgba(255,255,255,0.7)">
+                                No friends yet. Add some friends to start chatting!
+                            </Typography>
+                        </Box>
+                    ) : (
+                        friends.map((friend) => (
+                            <Box
+                                key={friend.id}
+                                sx={{
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "space-between",
+                                    p: 1.5,
+                                    backgroundColor: "primary.dark",
+                                    transition: "background-color 0.2s",
+                                    "&:hover": {
+                                        backgroundColor: "rgba(0, 0, 0, 0.2)",
+                                    }
+                                }}
+                            >
+                                <FriendView
+                                    friend={friend}
+                                    onClick={() => navigate("/lobby")}
+                                />
+                                <Tooltip title="Start chat">
+                                    <IconButton
+                                        size="small"
+                                        onClick={() => handleChatWithFriend(friend.id)}
+                                        sx={{
+                                            color: "white",
+                                            "&:hover": {
+                                                backgroundColor: "rgba(255, 255, 255, 0.1)",
+                                            }
+                                        }}
+                                    >
+                                        <ChatIcon />
+                                    </IconButton>
+                                </Tooltip>
+                            </Box>
+                        ))
+                    )}
                 </Box>
             </Box>
 
@@ -119,26 +176,57 @@ function CommunityPageContent() {
                     vertical: 'top',
                     horizontal: 'right',
                 }}
+                transformOrigin={{
+                    vertical: 'top',
+                    horizontal: 'left',
+                }}
             >
-                <Box p={1}
-                     sx={{
-                         cursor: "pointer",
-                         transition: "all 0.4s ease-in-out", // smooth animation
-                         backgroundColor: "#dbe8f1",
-                         border: (theme) => `${theme.palette.secondary.light} solid 4px`,
-                         "&:hover": {
-                             backgroundColor: (theme) => `${theme.palette.success.main}`,
-                             borderColor: (theme) => theme.palette.primary.main,
-                         },
-                     }}
-                     onClick={() => {
-                         if (selectedPlayer) {
-                             newFriendRequest(selectedPlayer.id);
-                             handleClose();
-                         }
-                     }}
-                >
-                    <Typography color={"primary"} fontWeight={"bold"} fontSize={"1rem"}>Add Friend</Typography>
+                <Box sx={{ display: 'flex', flexDirection: 'column' }}>
+                    <Box
+                        p={1.5}
+                        sx={{
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            transition: "all 0.3s ease-in-out",
+                            backgroundColor: "#dbe8f1",
+                            border: (theme) => `${theme.palette.secondary.light} solid 4px`,
+                            "&:hover": {
+                                backgroundColor: (theme) => `${theme.palette.info.light}`,
+                                borderColor: (theme) => theme.palette.primary.main,
+                            },
+                        }}
+                        onClick={() => selectedPlayer && handleChatWithPlayer(selectedPlayer.id)}
+                    >
+                        <ChatIcon color="primary" />
+                        <Typography color={"primary"} fontWeight={"bold"} fontSize={"1rem"}>
+                            Start Chat
+                        </Typography>
+                    </Box>
+
+                    <Box
+                        p={1.5}
+                        sx={{
+                            cursor: "pointer",
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            transition: "all 0.3s ease-in-out",  // smooth animation
+                            backgroundColor: "#dbe8f1",
+                            border: (theme) => `${theme.palette.secondary.light} solid 4px`,
+                            "&:hover": {
+                                backgroundColor: (theme) => `${theme.palette.success.main}`,
+                                borderColor: (theme) => theme.palette.primary.main,
+                            },
+                        }}
+                        onClick={handleAddFriend}
+                    >
+                        <PersonAddIcon color="primary" />
+                        <Typography color={"primary"} fontWeight={"bold"} fontSize={"1rem"}>
+                            Add Friend
+                        </Typography>
+                    </Box>
                 </Box>
             </Popover>
 
@@ -241,8 +329,7 @@ function ErrorFallback() {
                  style={{maxHeight: 800, marginLeft: 200}}/>
 
             <Alert severity="error" variant={"standard"}>
-                <Typography variant={"body1"}
-                >
+                <Typography variant={"body1"}>
                     Couldn't Get Users. (Server Might Be Down)
                 </Typography>
             </Alert>

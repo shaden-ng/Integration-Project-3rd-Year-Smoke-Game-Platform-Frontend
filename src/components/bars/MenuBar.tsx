@@ -17,6 +17,7 @@ import {
     ListItemAvatar,
     Avatar,
 } from "@mui/material";
+import ChatBubbleOutlineOutlinedIcon from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import { useSecurity } from "../../hooks/useSecurity.ts";
 import NotificationsIcon from '@mui/icons-material/Notifications';
 import SearchIcon from '@mui/icons-material/Search';
@@ -27,8 +28,10 @@ import SportsEsportsIcon from '@mui/icons-material/SportsEsports';
 import { useUnreadNotifications, useMarkNotificationAsRead, useDeleteNotification, usePlayerNotifications } from "../../hooks/useNotification.ts";
 import { NotificationPanel } from "../dialogs/NotificationPanel.tsx";
 import { useGetAllGames } from "../../hooks/useGames.ts";
+import { usePrivateChats } from "../../hooks/useChat.ts";
 import "./menubar.scss";
 import {useAcceptFriendRequest, useRemoveFriendRequest} from "../../hooks/useFriends.ts";
+import {RecentChatsPopover} from "../dialogs/RecentChatPopover.tsx";
 
 export function MenuBar() {
     const navigate = useNavigate();
@@ -37,6 +40,7 @@ export function MenuBar() {
     const [notificationPanelOpen, setNotificationPanelOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [searchAnchorEl, setSearchAnchorEl] = useState<HTMLElement | null>(null);
+    const [chatAnchorEl, setChatAnchorEl] = useState<HTMLElement | null>(null);
 
     const { data: inProgressLobby } = usePlayerInProgressLobby(loggedInUser?.id);
     const { data: unreadNotifications = [] } = useUnreadNotifications(loggedInUser?.id);
@@ -44,8 +48,10 @@ export function MenuBar() {
     const { mutate: markAsRead } = useMarkNotificationAsRead();
     const { mutate: deleteNotification } = useDeleteNotification();
     const { games } = useGetAllGames();
-    const { newFriend } = useAcceptFriendRequest()
-    const { removeFriend } = useRemoveFriendRequest()
+    const { newFriend } = useAcceptFriendRequest();
+    const { removeFriend } = useRemoveFriendRequest();
+
+    const { data: privateChats = [] } = usePrivateChats(loggedInUser?.id);
 
     const pages = [
         { name: 'Store', path: '/store' },
@@ -67,6 +73,12 @@ export function MenuBar() {
             )
             .slice(0, 5);
     }, [searchQuery, games]);
+
+    const recentChats = useMemo(() => {
+        return privateChats
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, 5);
+    }, [privateChats]);
 
     const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
         const value = event.target.value;
@@ -90,6 +102,22 @@ export function MenuBar() {
 
     const handleSearchClose = () => {
         setSearchAnchorEl(null);
+    };
+
+    const handleChatClick = (event: React.MouseEvent<HTMLButtonElement>) => {
+        setChatAnchorEl(event.currentTarget);
+    };
+
+    const handleChatClose = () => {
+        setChatAnchorEl(null);
+    };
+
+    const handleChatSelect = (chatRoom: any) => {
+        const otherUserId = chatRoom.participantIds.find((id: string) => id !== loggedInUser?.id);
+        if (otherUserId) {
+            navigate(`/chat/${otherUserId}`);
+            handleChatClose();
+        }
     };
 
     const handleMarkAsRead = (notificationId: string) => {
@@ -124,6 +152,8 @@ export function MenuBar() {
         handleMarkAsRead(notificationId);
     };
 
+    // TODO count unread messages across all chats
+    const unreadChatsCount = 0;
     return (
         <>
             <AppBar position="static">
@@ -235,6 +265,12 @@ export function MenuBar() {
                                     </IconButton>
                                 </Tooltip>
 
+                                <IconButton color="inherit" onClick={handleChatClick}>
+                                    <Badge badgeContent={unreadChatsCount} color="error">
+                                        <ChatBubbleOutlineOutlinedIcon />
+                                    </Badge>
+                                </IconButton>
+
                                 <IconButton
                                     color="inherit"
                                     onClick={() => setNotificationPanelOpen(true)}
@@ -260,6 +296,15 @@ export function MenuBar() {
                     )}
                 </Toolbar>
             </AppBar>
+
+            <RecentChatsPopover
+                anchorEl={chatAnchorEl}
+                open={Boolean(chatAnchorEl)}
+                recentChats={recentChats}
+                currentUserId={loggedInUser?.id}
+                onClose={handleChatClose}
+                onChatSelect={handleChatSelect}
+            />
 
             <NotificationPanel
                 open={notificationPanelOpen}
