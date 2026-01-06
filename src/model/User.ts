@@ -1,4 +1,4 @@
-export type User = { // TODO maybe rename to player for backend
+export type User = {
     id: string;
     userName: string;
     email: string;

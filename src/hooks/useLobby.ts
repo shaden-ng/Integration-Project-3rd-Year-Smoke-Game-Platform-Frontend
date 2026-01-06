@@ -159,17 +159,6 @@ export function useStartGame() {
     });
 }
 
-
-// export function useLobbyMatch(lobbyId: string) {
-//     return useQuery({
-//         queryKey: ['lobbies', lobbyId, 'matches'],
-//         queryFn: () => getLobbyMatch(lobbyId),
-//         enabled: !!lobbyId,
-//         retry: false,
-//         refetchInterval: false,
-//     });
-// }
-// TODO voor mergen, check als dit werkt anders revert
 export function useLobbyMatch(lobbyId: string) {
     return useQuery({
         queryKey: ['lobbies', lobbyId, 'matches'],

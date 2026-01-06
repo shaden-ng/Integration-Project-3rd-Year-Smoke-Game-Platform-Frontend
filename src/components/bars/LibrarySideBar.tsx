@@ -23,7 +23,7 @@ interface LibrarySideBarProps {
     filters: Filters;
     onFilterChange: (filters: Filters) => void;
 }
-//TODO might delete all games and favourite filter
+
 export function LibrarySideBar({ libraryStats, filters, onFilterChange }: LibrarySideBarProps) {
     const allActive = !filters.favorites && !filters.unplayed && !filters.multiplayer && !filters.singleplayer && !filters.available && !filters.unavailable;
 

@@ -15,10 +15,6 @@ export default defineConfig({
                 target: "http://localhost:8085/",
                 changeOrigin: true,
             },
-            // "/ttt": {
-            //     target: "http://localhost:5174/",
-            //     changeOrigin: true,
-            // }
         },
     },
 })

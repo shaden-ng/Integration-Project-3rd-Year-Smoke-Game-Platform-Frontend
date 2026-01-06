@@ -82,17 +82,6 @@ function LobbyDetailPageContent() {
     const [isStartingGame, setIsStartingGame] = useState(false);
     const [aiTimeoutElapsed, setAiTimeoutElapsed] = useState(false);
 
-    // useEffect(() => {
-    //     if (lobby?.state === 'IN_PROGRESS'
-    //         && isPlayerInLobby
-    //         && !hasAttemptedTransition
-    //     ) {
-    //         setHasAttemptedTransition(true);
-    //         navigate(`/match/${lobbyId}`);
-    //     }
-    // }, [lobby?.state, isPlayerInLobby, hasAttemptedTransition]);
-    // TODO voor mergen, check als dit werkt anders revert
-
     useEffect(() => {
         if (lobby?.state === 'IN_PROGRESS' && isPlayerInLobby && !hasAttemptedTransition) {
             setHasAttemptedTransition(true);

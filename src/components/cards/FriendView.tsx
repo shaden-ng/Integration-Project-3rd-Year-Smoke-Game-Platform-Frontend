@@ -16,7 +16,7 @@ export function FriendView({friend, onClick}: FriendProps) {
                 alignItems: "center",
                 gap: 4,
                 p: 1.5,
-                width: 200, //TODO
+                width: 200,
                 backgroundColor: "primary.dark",
             }}
         >
