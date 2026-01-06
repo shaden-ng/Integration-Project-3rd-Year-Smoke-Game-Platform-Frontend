@@ -27,6 +27,7 @@ import {AchievementToastProvider} from "./context/AchievementToastContext.tsx";
 import {AchievementToastMonitor} from "./components/AchievementToastMonitor.tsx";
 import {CommunityPage} from "./pages/CommunityPage.tsx";
 import {PlayerDashboardPage} from "./pages/PlayerDashboardPage.tsx";
+import {DirectMessagePage} from "./pages/DirectMessagePage.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -76,6 +77,7 @@ function AppContent() {
                     <Route path="/lobby" element={<RouteGuard><LobbyPage/></RouteGuard>}/>
                     <Route path="/lobby/:lobbyId" element={<RouteGuard><LobbyDetailPage/></RouteGuard>}/>
                     <Route path="/match/:lobbyId" element={<RouteGuard><MatchPage/></RouteGuard>}/>
+                    <Route path="/chat/:userId" element={<DirectMessagePage />} />
                     <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
                     <Route path="*" element={<ErrorPage/>}/>
                     <Route path="/store/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>

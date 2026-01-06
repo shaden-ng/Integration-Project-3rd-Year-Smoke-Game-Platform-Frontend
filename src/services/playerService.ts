@@ -10,3 +10,8 @@ export async function getPlayersExcept(userId: string) {
     const { data: users } = await axios.get<User[]>(`/api/players/except/${userId}`);
     return users;
 }
+
+export async function getPlayerById(playerId: string) {
+    const { data: user } = await axios.get<User>(`/api/players/${playerId}`);
+    return user;
+}
