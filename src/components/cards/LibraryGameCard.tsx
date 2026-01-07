@@ -121,7 +121,7 @@ export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverC
                     }}
                 >
                     {item.isFavourite ? (
-                        <FavoriteIcon sx={{ color: "#ff4444" }} />
+                        <FavoriteIcon sx={{ color: "error.main" }} />
                     ) : (
                         <FavoriteBorderIcon sx={{ color: "white" }} />
                     )}

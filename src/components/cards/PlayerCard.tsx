@@ -4,7 +4,7 @@ import type { MouseEvent } from "react";
 
 interface PlayerProps {
     player: User;
-    onClick: (event: MouseEvent<HTMLDivElement>) => void; // optional if you want
+    onClick: (event: MouseEvent<HTMLDivElement>) => void;
 }
 
 export function PlayerCard({ player, onClick}: PlayerProps) {

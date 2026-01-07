@@ -126,7 +126,7 @@ export function LibraryGameCardPopover({
                             bgcolor: item.isFavourite
                                 ? "rgba(255, 68, 68, 0.2)"
                                 : "rgba(255, 255, 255, 0.1)",
-                            color: item.isFavourite ? "#ff4444" : "white",
+                            color: item.isFavourite ? "error.main" : "white",
                             cursor: "pointer",
                             "&:hover": {
                                 bgcolor: item.isFavourite

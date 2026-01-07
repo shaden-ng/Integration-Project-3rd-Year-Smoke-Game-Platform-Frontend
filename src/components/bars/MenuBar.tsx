@@ -154,7 +154,6 @@ export function MenuBar() {
         handleMarkAsRead(notificationId);
     };
 
-    // TODO count unread messages across all chats
     const unreadChatsCount = 0;
     return (
         <>

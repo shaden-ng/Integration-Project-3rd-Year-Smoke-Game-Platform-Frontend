@@ -6,8 +6,8 @@ import {
     List,
     ListItem,
     ListItemText,
-    Chip,
-    Divider,
+    // Chip,
+    Divider, Avatar,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -16,7 +16,7 @@ import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import GroupAddIcon from '@mui/icons-material/GroupAdd';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import GamepadIcon from '@mui/icons-material/Gamepad';
-import type { Notification, NotificationType } from '../../model/Notification';
+import type {Notification, NotificationType} from '../../model/Notification';
 
 interface NotificationPanelProps {
     open: boolean;
@@ -32,36 +32,36 @@ interface NotificationPanelProps {
 function getNotificationIcon(type: NotificationType) {
     switch (type) {
         case 'NEW_ACHIEVEMENT':
-            return <EmojiEventsIcon />;
+            return <EmojiEventsIcon/>;
         case 'TURN_CHANGE':
-            return <GamepadIcon />;
+            return <GamepadIcon/>;
         case 'FRIEND_REQUEST_SENT':
-            return <GroupAddIcon />;
+            return <GroupAddIcon/>;
         case 'FRIEND_REQUEST_ACCEPTED':
-            return <GroupAddIcon />;
+            return <GroupAddIcon/>;
         case 'PURCHASE_CONFIRMATION':
-            return <ShoppingCartIcon />;
+            return <ShoppingCartIcon/>;
         default:
-            return <EmojiEventsIcon />;
+            return <EmojiEventsIcon/>;
     }
 }
 
 function getNotificationColor(
     type: NotificationType
-): 'primary' | 'success' | 'info' | 'warning' {
+): 'primary.main' | 'success.main' | 'info.main' | 'warning.main' {
     switch (type) {
         case 'NEW_ACHIEVEMENT':
-            return 'warning';
+            return 'warning.main';
         case 'TURN_CHANGE':
-            return 'info';
+            return 'info.main';
         case 'FRIEND_REQUEST_SENT':
-            return 'warning';
+            return 'success.main';
         case 'FRIEND_REQUEST_ACCEPTED':
-            return 'success';
+            return 'success.main';
         case 'PURCHASE_CONFIRMATION':
-            return 'primary';
+            return 'primary.main';
         default:
-            return 'primary';
+            return 'primary.main';
     }
 }
 
@@ -100,12 +100,12 @@ export function NotificationPanel({
             onClose={onClose}
             sx={{
                 '& .MuiDrawer-paper': {
-                    width: { xs: '100%', sm: 420 },
-                    bgcolor: 'background.default',
+                    width: {xs: '100%', sm: 420},
+                    bgcolor: '#96aebb',
                 },
             }}
         >
-            <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+            <Box sx={{display: 'flex', flexDirection: 'column', height: '100%'}}>
                 <Box
                     sx={{
                         p: 2,
@@ -120,21 +120,21 @@ export function NotificationPanel({
                         Notifications
                     </Typography>
                     <IconButton onClick={onClose} size="small">
-                        <CloseIcon />
+                        <CloseIcon/>
                     </IconButton>
                 </Box>
 
-                <Box sx={{ flex: 1, overflow: 'auto', p: 2 }}>
+                <Box sx={{flex: 1, overflow: 'auto', p: 2}}>
                     {isLoading ? (
                         <Typography
                             color="text.secondary"
                             textAlign="center"
-                            sx={{ mt: 4 }}
+                            sx={{mt: 4}}
                         >
                             Loading notifications...
                         </Typography>
                     ) : notifications.length === 0 ? (
-                        <Box sx={{ textAlign: 'center', mt: 8 }}>
+                        <Box sx={{textAlign: 'center', mt: 8}}>
                             <Typography variant="h6" color="text.secondary" gutterBottom>
                                 No notifications
                             </Typography>
@@ -149,89 +149,85 @@ export function NotificationPanel({
                                     <Typography
                                         variant="subtitle2"
                                         color="text.secondary"
-                                        sx={{ mb: 1, fontWeight: 600 }}
+                                        sx={{mb: 1, fontWeight: 600}}
                                     >
                                         NEW ({unreadNotifications.length})
                                     </Typography>
-                                    <List sx={{ mb: 2 }}>
+                                    <List sx={{mb: 2}}>
                                         {unreadNotifications.map(notification => (
                                             <ListItem
                                                 key={notification.id}
                                                 sx={{
-                                                    bgcolor: 'action.hover',
-                                                    borderRadius: 1,
+                                                    bgcolor: '#266480',
+                                                    borderRadius: 2,
                                                     mb: 1,
                                                     alignItems: 'flex-start',
                                                 }}
                                                 secondaryAction={
                                                     isFriendRequest(notification.type) ? (
-                                                        <Box sx={{ display: 'flex', gap: 0.5 }}>
+                                                        <Box sx={{display: 'flex', gap: 0.5}}>
                                                             <IconButton
-                                                                size="small"
+                                                                size="medium"
                                                                 onClick={() =>
                                                                     onAcceptFriendRequest(notification.id)
                                                                 }
                                                                 sx={{
                                                                     color: '#00d9ff',
-                                                                    '&:hover': { background: 'rgba(0, 217, 255, 0.2)' },
+                                                                    '&:hover': {backgroundColor: 'success.main'},
                                                                 }}
                                                             >
-                                                                <CheckIcon fontSize="small" />
+                                                                <CheckIcon fontSize="small"/>
                                                             </IconButton>
                                                             <IconButton
-                                                                size="small"
+                                                                size="medium"
                                                                 onClick={() =>
                                                                     onRejectFriendRequest(notification.id)
                                                                 }
                                                                 sx={{
-                                                                    color: '#ff6b6b',
-                                                                    '&:hover': { background: 'rgba(255, 107, 107, 0.2)' },
+                                                                    color: 'error.main',
+                                                                    '&:hover': {background: 'rgba(255, 107, 107, 0.2)'},
                                                                 }}
                                                             >
-                                                                <DeleteIcon fontSize="small" />
+                                                                <DeleteIcon fontSize="small"/>
                                                             </IconButton>
                                                         </Box>
                                                     ) : (
-                                                        <Box sx={{ display: 'flex', gap: 0.5 }}>
+                                                        <Box sx={{display: 'flex', gap: 0.5}}>
                                                             <IconButton
-                                                                size="small"
+                                                                size="medium"
                                                                 onClick={() =>
                                                                     onMarkAsRead(notification.id)
                                                                 }
                                                                 sx={{
                                                                     color: '#00d9ff',
-                                                                    '&:hover': { background: 'rgba(0, 217, 255, 0.2)' },
+                                                                    '&:hover': {background: 'rgba(0, 217, 255, 0.2)'},
                                                                 }}
                                                             >
-                                                                <CheckIcon fontSize="small" />
+                                                                <CheckIcon fontSize="small"/>
                                                             </IconButton>
                                                             <IconButton
-                                                                size="small"
+                                                                size="medium"
                                                                 onClick={() => onDelete(notification.id)}
                                                                 sx={{
-                                                                    color: '#ff6b6b',
-                                                                    '&:hover': { background: 'rgba(255, 107, 107, 0.2)' },
+                                                                    color: 'error.main',
+                                                                    '&:hover': {background: 'rgba(255, 107, 107, 0.2)'},
                                                                 }}
                                                             >
-                                                                <DeleteIcon fontSize="small" />
+                                                                <DeleteIcon fontSize="small"/>
                                                             </IconButton>
                                                         </Box>
                                                     )
                                                 }
                                             >
-                                                <Box sx={{ mr: 2, mt: 0.5 }}>
-                                                    <Chip
-                                                        icon={getNotificationIcon(notification.type)}
-                                                        label=""
-                                                        size="small"
-                                                        color={getNotificationColor(notification.type)}
+                                                <Box sx={{mr: 2, mt: 0.5}}>
+                                                    <Avatar
                                                         sx={{
                                                             width: 40,
                                                             height: 40,
                                                             borderRadius: '50%',
-                                                            '& .MuiChip-icon': { mx: 0 },
+                                                            color: getNotificationColor(notification.type)
                                                         }}
-                                                    />
+                                                    >{getNotificationIcon(notification.type)}</Avatar>
                                                 </Box>
                                                 <ListItemText
                                                     primary={
@@ -264,11 +260,11 @@ export function NotificationPanel({
 
                             {readNotifications.length > 0 && (
                                 <>
-                                    <Divider sx={{ my: 2 }} />
+                                    <Divider sx={{my: 2}}/>
                                     <Typography
                                         variant="subtitle2"
                                         color="text.secondary"
-                                        sx={{ mb: 1, fontWeight: 600 }}
+                                        sx={{mb: 1, fontWeight: 600}}
                                     >
                                         EARLIER
                                     </Typography>
@@ -277,33 +273,33 @@ export function NotificationPanel({
                                             <ListItem
                                                 key={notification.id}
                                                 sx={{
-                                                    borderRadius: 1,
+                                                    borderRadius: 2,
                                                     mb: 1,
-                                                    opacity: 0.7,
+                                                    opacity: 0.6,
                                                     alignItems: 'flex-start',
+                                                    backgroundColor: '#266480'
                                                 }}
                                                 secondaryAction={
                                                     <IconButton
-                                                        size="small"
+                                                        size="medium"
                                                         onClick={() => onDelete(notification.id)}
+                                                        sx={{
+                                                            '&:hover': {background: 'rgba(255, 107, 107, 0.2)'},
+                                                        }}
                                                     >
-                                                        <DeleteIcon fontSize="small" />
+                                                        <DeleteIcon fontSize="small" sx={{color: 'error.main'}}/>
                                                     </IconButton>
                                                 }
                                             >
-                                                <Box sx={{ mr: 2, mt: 0.5 }}>
-                                                    <Chip
-                                                        icon={getNotificationIcon(notification.type)}
-                                                        label=""
-                                                        size="small"
-                                                        variant="outlined"
+                                                <Box sx={{mr: 2, mt: 0.5}}>
+                                                    <Avatar
                                                         sx={{
                                                             width: 40,
                                                             height: 40,
                                                             borderRadius: '50%',
-                                                            '& .MuiChip-icon': { mx: 0 },
+                                                            color: "#8c3e00"
                                                         }}
-                                                    />
+                                                    >{getNotificationIcon(notification.type)} </Avatar>
                                                 </Box>
                                                 <ListItemText
                                                     primary={

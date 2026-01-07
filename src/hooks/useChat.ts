@@ -106,7 +106,6 @@ export function useGetOrCreatePrivateChat(
                 );
             } catch (error) {
 
-                console.log('Chat not found, creating new one...');
                 const newChat = await chatService.createPrivateChatRoom(
                     currentPlayerId,
                     otherPlayerId

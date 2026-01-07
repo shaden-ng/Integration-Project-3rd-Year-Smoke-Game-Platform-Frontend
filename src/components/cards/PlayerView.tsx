@@ -31,7 +31,7 @@ export function PlayerView({ player }: PlayerProps) {
                 }}
             >
                 <Box
-                    onClick={() => console.log("pressed")}
+                    onClick={() => {}}
                     component="img"
                     src={player.profilePicture}
                     alt={"player.userName"}

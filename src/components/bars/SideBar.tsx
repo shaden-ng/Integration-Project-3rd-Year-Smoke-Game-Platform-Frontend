@@ -10,15 +10,15 @@ export function SideBar() {
     ];
 
     const genreButtons = [
-        {label: "Strategy", onClick: () => console.log("")},
-        {label: "Puzzle", onClick: () => console.log("")},
-        {label: "Board Games", onClick: () => console.log("")},
-        {label: "Card Games", onClick: () => console.log("")},
+        {label: "Strategy", onClick: () => console.log("Strategy clicked")},
+        {label: "Puzzle", onClick: () => console.log("Puzzle clicked")},
+        {label: "Board Games", onClick: () => console.log("Board Games clicked")},
+        {label: "Card Games", onClick: () => console.log("Card Games clicked")},
     ];
 
     const featureButtons = [
-        {label: "AI Opponent", onClick: () => console.log("")},
-        {label: "Multiplayer", onClick: () => console.log("")},
+        {label: "AI Opponent", onClick: () => console.log("AI Opponent clicked")},
+        {label: "Multiplayer", onClick: () => console.log("Multiplayer clicked")},
     ];
 
     return (
