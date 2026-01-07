@@ -32,6 +32,7 @@ import { usePrivateChats } from "../../hooks/useChat.ts";
 import "./menubar.scss";
 import {useAcceptFriendRequest, useRemoveFriendRequest} from "../../hooks/useFriends.ts";
 import {RecentChatsPopover} from "../dialogs/RecentChatPopover.tsx";
+import { NavLink } from "react-router-dom";
 
 export function MenuBar() {
     const navigate = useNavigate();
@@ -41,6 +42,7 @@ export function MenuBar() {
     const [searchQuery, setSearchQuery] = useState("");
     const [searchAnchorEl, setSearchAnchorEl] = useState<HTMLElement | null>(null);
     const [chatAnchorEl, setChatAnchorEl] = useState<HTMLElement | null>(null);
+
 
     const { data: inProgressLobby } = usePlayerInProgressLobby(loggedInUser?.id);
     const { data: unreadNotifications = [] } = useUnreadNotifications(loggedInUser?.id);
@@ -216,13 +218,17 @@ export function MenuBar() {
 
                     <Box sx={{ flexGrow: 1, display: 'flex' }}>
                         {pages.map((page) => {
-                            const isActive = location.pathname === page.path;
                             return (
                                 <Button
+                                    component={NavLink}
+                                    to={page.path}
                                     color="inherit"
-                                    key={page.name}
-                                    onClick={() => navigate(page.path)}
-                                    className={`menu-bar__nav-button ${isActive ? 'menu-bar__nav-button--active' : ''}`}
+                                    className="menu-bar__nav-button"
+                                    sx={{
+                                        "&.active": {
+                                            borderBottom: "2px solid white",
+                                        },
+                                    }}
                                 >
                                     <Typography variant="h5" fontSize="1rem">{page.name}</Typography>
                                 </Button>
