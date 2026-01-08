@@ -17,15 +17,15 @@ export function PlayerCard({ player, onClick}: PlayerProps) {
                 pl: 3,
                 py: 1.5,
                 clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))',
-                background: 'linear-gradient(135deg, #14141f 0%, #1a1a2e 100%)',
-                border: '2px solid rgba(0, 217, 255, 0.4)',
-                marginTop: 2,
+                background: 'rgba(20, 31, 46, 0.7)',
+                backdropFilter: 'blur(10px)',
+                border: '1px solid rgba(0, 217, 255, 0.3)',
                 cursor: "pointer",
-                transition: "all 0.3s ease-in-out",
+                transition: "all 0.3s ease",
                 "&:hover": {
-                    transform: "scale(1.03)",
-                    border: '2px solid #00d9ff',
-                    boxShadow: "0 0 20px rgba(0, 217, 255, 0.4), 0 4px 20px rgba(0, 0, 0, 0.6)",
+                    transform: "translateY(-4px)",
+                    border: '1px solid rgba(0, 217, 255, 0.6)',
+                    boxShadow: "0 8px 32px rgba(0, 217, 255, 0.3)",
                 },
             }}
             onClick={onClick}

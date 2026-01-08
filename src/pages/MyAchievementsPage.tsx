@@ -73,7 +73,7 @@ function MyAchievementsPageContent() {
     }
 
     return (
-        <Box sx={{ p: 4, maxWidth: 1400, mx: 'auto' }}>
+        <Box sx={{ p: 4, maxWidth: 1400, mx: 'auto', mt: 8 }}>
             <Box display="flex" alignItems="center" gap={2} mb={4}>
                 <EmojiEventsIcon sx={{ fontSize: 48, color: 'warning.main' }} />
                 <Typography variant="h3" fontWeight="bold">

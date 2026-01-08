@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router";
 import {
     Box,
@@ -25,6 +25,18 @@ export function LibraryView() {
         available: false,
         unavailable: false,
     });
+    const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+        const saved = localStorage.getItem('librarySidebarCollapsed');
+        return saved ? JSON.parse(saved) : false;
+    });
+
+    useEffect(() => {
+        localStorage.setItem('librarySidebarCollapsed', JSON.stringify(sidebarCollapsed));
+    }, [sidebarCollapsed]);
+
+    const handleToggleSidebar = () => {
+        setSidebarCollapsed(!sidebarCollapsed);
+    };
 
     const handleGameClick = (gameId: string) => {
         navigate(`/store/game/${gameId}`);
@@ -78,6 +90,8 @@ export function LibraryView() {
                 libraryStats={stats}
                 filters={filters}
                 onFilterChange={setFilters}
+                collapsed={sidebarCollapsed}
+                onToggle={handleToggleSidebar}
             />
 
             <Box sx={{ flex: 1, pb: 4 }}>

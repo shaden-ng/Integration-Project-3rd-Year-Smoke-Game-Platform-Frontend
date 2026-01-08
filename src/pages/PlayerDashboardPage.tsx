@@ -59,7 +59,7 @@ function PlayerDashboardContent() {
     const totalPoints = playerAchievements.reduce((sum, a) => sum + a.pointsReward, 0);
 
     return (
-        <Box sx={{ p: 4, maxWidth: 1400, mx: 'auto' }}>
+        <Box sx={{ p: 4, maxWidth: 1400, mx: 'auto', mt: 8 }}>
             {/* Header */}
             <Box display="flex" alignItems="center" gap={2} mb={4}>
                 <DashboardIcon sx={{ fontSize: 48, color: 'primary.main' }} />

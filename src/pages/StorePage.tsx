@@ -25,7 +25,7 @@ function StorePageContent() {
     };
 
     return (
-        <Box display={"flex"} gap={4}>
+        <Box display={"flex"} gap={4} mt={8}>
             <SideBar/>
                 <Box>
                 <Typography variant="h4" color={"primary"} marginY={4}>

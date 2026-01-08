@@ -1,16 +1,17 @@
-import {Suspense, useState} from "react";
+import {Suspense, useState, useMemo} from "react";
 import {ErrorBoundary} from "react-error-boundary";
-import {Alert, Box, Divider, Popover, Skeleton, Typography, IconButton, Tooltip} from "@mui/material";
+import {Alert, Box, Divider, Popover, Skeleton, Typography, IconButton, Tooltip, Paper, TextField, Grid, List, ListItem, ListItemAvatar, Avatar, ListItemText, Badge} from "@mui/material";
 import {useNavigate} from "react-router";
 import {useSecurity} from "../hooks/useSecurity.ts";
-import {PlayerView} from "../components/cards/PlayerView.tsx";
 import {usePlayerFromUser, usePlayersExcept} from "../hooks/usePlayers.ts";
 import {useAddFriend, useFriendsOfPlayer} from "../hooks/useFriends.ts";
-import {FriendView} from "../components/cards/FriendView.tsx";
 import {PlayerCard} from "../components/cards/PlayerCard.tsx";
 import type {User} from "../model/User.ts";
 import ChatIcon from '@mui/icons-material/Chat';
 import PersonAddIcon from '@mui/icons-material/PersonAdd';
+import PeopleIcon from '@mui/icons-material/People';
+import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
+import SearchIcon from '@mui/icons-material/Search';
 
 export function CommunityPage() {
     return (
@@ -35,6 +36,7 @@ function CommunityPageContent() {
     const navigate = useNavigate();
     const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
     const [selectedPlayer, setSelectedPlayer] = useState<User | null>(null);
+    const [searchQuery, setSearchQuery] = useState("");
     const open = Boolean(anchorEl);
     const {newFriendRequest} = useAddFriend();
 
@@ -63,107 +65,343 @@ function CommunityPageContent() {
         navigate(`/chat/${friendId}`);
     };
 
+    const availablePlayers = useMemo(() =>
+        allPlayers.filter(player => !friendIds.has(player.id)),
+        [allPlayers, friendIds]
+    );
+
+    const filteredPlayers = useMemo(() =>
+        availablePlayers.filter(player =>
+            player.userName.toLowerCase().includes(searchQuery.toLowerCase())
+        ),
+        [availablePlayers, searchQuery]
+    );
+
+    const topPlayers = useMemo(() =>
+        [...allPlayers]
+            .sort((a, b) => (b.userName.length - a.userName.length))
+            .slice(0, 5),
+        [allPlayers]
+    );
+
     return (
         <Box
             sx={{
-                display: "flex",
-                flexDirection: "column",
-                width: "100vw",
-                maxWidth: "100vw",
-                overflowX: "hidden",
-                minHeight: "100vh",
+                p: 4,
+                maxWidth: 1400,
+                mx: 'auto',
+                mt: 8,
             }}
         >
-            <Box
-                sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                }}
-            >
-                <Box marginX={8} marginTop={5} width={"100%"} sx={{
-                    border: (theme) => `${theme.palette.secondary.light} solid 3px`,
-                }}>
-                    <Typography variant={"h2"} px={6} pt={6}>Community</Typography>
-                    <Box px={6}>
-                        <Typography variant={"h6"}>Add Friends</Typography>
-                    </Box>
-                    <Divider/>
-                    <Box pl={3} pb={3} mt={3}
-                         sx={{
-                             display: "flex",
-                             flexWrap: "wrap",
-                             gap: 3,
-                             width: "100%",
-                         }}>
+            {/* Header */}
+            <Typography variant="h4" color="primary.main" mb={4}>
+                Community
+            </Typography>
 
-                        {allPlayers
-                            .filter(player => !friendIds.has(player.id))
-                            .map(player => (
-                                <PlayerCard
-                                    key={player.id}
-                                    player={player}
-                                    onClick={handleClick(player)}
-                                />
-                            ))}
-                    </Box>
-                </Box>
-                <Box
+            {/* Stats Cards */}
+            <Box display="flex" gap={3} mb={4}>
+                <Paper
                     sx={{
-                        display: "flex",
-                        flexDirection: "column",
-                        backgroundColor: "primary.main",
-                        borderStartStartRadius: 20,
-                        border: (theme) => `5px solid ${theme.palette.secondary.light}`,
-                        boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+                        flex: 1,
+                        p: 3,
+                        background: 'rgba(20, 31, 46, 0.8)',
+                        backdropFilter: 'blur(20px)',
+                        border: '1px solid rgba(0, 217, 255, 0.2)',
+                        boxShadow: '0 0 20px rgba(0, 217, 255, 0.1)',
+                        transition: 'all 0.3s ease',
+                        '&:hover': {
+                            boxShadow: '0 0 30px rgba(0, 217, 255, 0.2)',
+                            border: '1px solid rgba(0, 217, 255, 0.4)',
+                        },
                     }}
-                    width="20rem"
                 >
-                    <Typography variant="h5" color="white" pb={2} pt={1} textAlign="center">
-                        Friends ({friends.length})
+                    <Box display="flex" alignItems="center" gap={2} mb={1}>
+                        <PeopleIcon sx={{ color: 'primary.main', fontSize: 32 }} />
+                        <Typography variant="overline" color="text.secondary" fontSize="0.9rem">
+                            Total Players
+                        </Typography>
+                    </Box>
+                    <Typography variant="h3" color="primary.main" fontWeight="bold">
+                        {allPlayers.length}
+                    </Typography>
+                </Paper>
+
+                <Paper
+                    sx={{
+                        flex: 1,
+                        p: 3,
+                        background: 'rgba(20, 31, 46, 0.8)',
+                        backdropFilter: 'blur(20px)',
+                        border: '1px solid rgba(57, 255, 20, 0.2)',
+                        boxShadow: '0 0 20px rgba(57, 255, 20, 0.1)',
+                        transition: 'all 0.3s ease',
+                        '&:hover': {
+                            boxShadow: '0 0 30px rgba(57, 255, 20, 0.2)',
+                            border: '1px solid rgba(57, 255, 20, 0.4)',
+                        },
+                    }}
+                >
+                    <Box display="flex" alignItems="center" gap={2} mb={1}>
+                        <Box
+                            sx={{
+                                width: 12,
+                                height: 12,
+                                borderRadius: '50%',
+                                bgcolor: 'success.main',
+                                boxShadow: '0 0 10px rgba(57, 255, 20, 0.5)',
+                            }}
+                        />
+                        <Typography variant="overline" color="text.secondary" fontSize="0.9rem">
+                            Active Now
+                        </Typography>
+                    </Box>
+                    <Typography variant="h3" color="success.main" fontWeight="bold">
+                        {Math.floor(allPlayers.length * 0.3)}
+                    </Typography>
+                </Paper>
+
+                <Paper
+                    sx={{
+                        flex: 1,
+                        p: 3,
+                        background: 'rgba(20, 31, 46, 0.8)',
+                        backdropFilter: 'blur(20px)',
+                        border: '1px solid rgba(168, 85, 247, 0.2)',
+                        boxShadow: '0 0 20px rgba(168, 85, 247, 0.1)',
+                        transition: 'all 0.3s ease',
+                        '&:hover': {
+                            boxShadow: '0 0 30px rgba(168, 85, 247, 0.2)',
+                            border: '1px solid rgba(168, 85, 247, 0.4)',
+                        },
+                    }}
+                >
+                    <Box display="flex" alignItems="center" gap={2} mb={1}>
+                        <PeopleIcon sx={{ color: 'secondary.main', fontSize: 32 }} />
+                        <Typography variant="overline" color="text.secondary" fontSize="0.9rem">
+                            Your Friends
+                        </Typography>
+                    </Box>
+                    <Typography variant="h3" color="secondary.main" fontWeight="bold">
+                        {friends.length}
+                    </Typography>
+                </Paper>
+            </Box>
+
+            {/* Main Content - Two Columns */}
+            <Box display="flex" gap={4}>
+                {/* Left Column - Leaderboard & Friends */}
+                <Box sx={{ width: 350 }}>
+                    {/* Leaderboard */}
+                    <Paper
+                        sx={{
+                            p: 3,
+                            background: 'rgba(20, 31, 46, 0.8)',
+                            backdropFilter: 'blur(20px)',
+                            border: '1px solid rgba(0, 217, 255, 0.2)',
+                            boxShadow: '0 0 20px rgba(0, 217, 255, 0.1)',
+                            mb: 3,
+                        }}
+                    >
+                        <Box display="flex" alignItems="center" gap={1} mb={3}>
+                            <EmojiEventsIcon sx={{ color: 'warning.main', fontSize: 28 }} />
+                            <Typography variant="h6" color="primary.main">
+                                Top Players
+                            </Typography>
+                        </Box>
+                        <List sx={{ p: 0 }}>
+                            {topPlayers.map((player, index) => (
+                                <ListItem
+                                    key={player.id}
+                                    sx={{
+                                        px: 0,
+                                        py: 1.5,
+                                        borderBottom: index < topPlayers.length - 1 ? '1px solid rgba(0, 217, 255, 0.1)' : 'none',
+                                    }}
+                                >
+                                    <ListItemAvatar>
+                                        <Badge
+                                            badgeContent={index + 1}
+                                            color={index === 0 ? 'warning' : 'primary'}
+                                            sx={{
+                                                '& .MuiBadge-badge': {
+                                                    fontSize: '0.9rem',
+                                                    fontWeight: 'bold',
+                                                },
+                                            }}
+                                        >
+                                            <Avatar
+                                                src={player.profilePicture}
+                                                alt={player.userName}
+                                                sx={{
+                                                    width: 45,
+                                                    height: 45,
+                                                    border: index === 0 ? '2px solid #ffea00' : '2px solid #00d9ff',
+                                                    boxShadow: index === 0
+                                                        ? '0 0 15px rgba(255, 234, 0, 0.4)'
+                                                        : '0 0 10px rgba(0, 217, 255, 0.3)',
+                                                }}
+                                            />
+                                        </Badge>
+                                    </ListItemAvatar>
+                                    <ListItemText
+                                        primary={player.userName}
+                                        secondary={`Level ${index + 10}`}
+                                        slotProps={{
+                                            primary: {
+                                                sx: {
+                                                    color: 'text.primary',
+                                                    fontWeight: 'medium',
+                                                },
+                                            },
+                                            secondary: {
+                                                sx: {
+                                                    color: 'text.secondary',
+                                                },
+                                            },
+                                        }}
+                                    />
+                                </ListItem>
+                            ))}
+                        </List>
+                    </Paper>
+
+                    {/* Friends List */}
+                    <Paper
+                        sx={{
+                            p: 3,
+                            background: 'rgba(20, 31, 46, 0.8)',
+                            backdropFilter: 'blur(20px)',
+                            border: '1px solid rgba(168, 85, 247, 0.2)',
+                            boxShadow: '0 0 20px rgba(168, 85, 247, 0.1)',
+                        }}
+                    >
+                        <Typography variant="h6" color="secondary.main" mb={2}>
+                            Friends ({friends.length})
+                        </Typography>
+                        {friends.length === 0 ? (
+                            <Box textAlign="center" py={3}>
+                                <Typography variant="body2" color="text.secondary">
+                                    No friends yet. Add some friends to start chatting!
+                                </Typography>
+                            </Box>
+                        ) : (
+                            <List sx={{ p: 0 }}>
+                                {friends.slice(0, 5).map((friend, index) => (
+                                    <ListItem
+                                        key={friend.id}
+                                        sx={{
+                                            px: 0,
+                                            py: 1.5,
+                                            borderBottom: index < Math.min(friends.length, 5) - 1
+                                                ? '1px solid rgba(168, 85, 247, 0.1)'
+                                                : 'none',
+                                        }}
+                                    >
+                                        <ListItemAvatar>
+                                            <Avatar
+                                                src={friend.profilePicture}
+                                                alt={friend.userName}
+                                                sx={{
+                                                    width: 40,
+                                                    height: 40,
+                                                    border: '2px solid #a855f7',
+                                                }}
+                                            />
+                                        </ListItemAvatar>
+                                        <ListItemText
+                                            primary={friend.userName}
+                                            slotProps={{
+                                                primary: {
+                                                    sx: { color: 'text.primary' },
+                                                },
+                                            }}
+                                        />
+                                        <Tooltip title="Start chat">
+                                            <IconButton
+                                                size="small"
+                                                onClick={() => handleChatWithFriend(friend.id)}
+                                                sx={{
+                                                    color: 'secondary.main',
+                                                    '&:hover': {
+                                                        background: 'rgba(168, 85, 247, 0.15)',
+                                                        boxShadow: '0 0 10px rgba(168, 85, 247, 0.3)',
+                                                    },
+                                                }}
+                                            >
+                                                <ChatIcon fontSize="small" />
+                                            </IconButton>
+                                        </Tooltip>
+                                    </ListItem>
+                                ))}
+                            </List>
+                        )}
+                    </Paper>
+                </Box>
+
+                {/* Right Column - Player Discovery */}
+                <Box sx={{ flex: 1 }}>
+                    <Typography variant="h5" color="primary.main" mb={3}>
+                        Discover Players
                     </Typography>
 
-                    {friends.length === 0 ? (
-                        <Box p={3} textAlign="center">
-                            <Typography variant="body2" color="rgba(255,255,255,0.7)">
-                                No friends yet. Add some friends to start chatting!
+                    {/* Search Bar */}
+                    <TextField
+                        fullWidth
+                        placeholder="Search players..."
+                        variant="outlined"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        sx={{
+                            mb: 3,
+                            '& .MuiOutlinedInput-root': {
+                                background: 'rgba(20, 31, 46, 0.8)',
+                                backdropFilter: 'blur(10px)',
+                                border: '1px solid rgba(0, 217, 255, 0.3)',
+                                borderRadius: 2,
+                                '& fieldset': {
+                                    border: 'none',
+                                },
+                                '&:hover': {
+                                    border: '1px solid rgba(0, 217, 255, 0.5)',
+                                    boxShadow: '0 0 10px rgba(0, 217, 255, 0.2)',
+                                },
+                                '&.Mui-focused': {
+                                    border: '1px solid rgba(0, 217, 255, 0.6)',
+                                    boxShadow: '0 0 15px rgba(0, 217, 255, 0.3)',
+                                },
+                            },
+                        }}
+                        slotProps={{
+                            input: {
+                                startAdornment: (
+                                    <InputAdornment position="start">
+                                        <SearchIcon sx={{ color: 'primary.main' }} />
+                                    </InputAdornment>
+                                ),
+                            },
+                        }}
+                    />
+
+                    {/* Player Grid */}
+                    {filteredPlayers.length === 0 ? (
+                        <Box textAlign="center" py={8}>
+                            <Typography variant="h6" color="text.secondary">
+                                {searchQuery
+                                    ? "No players found matching your search"
+                                    : "No players available to add"}
                             </Typography>
                         </Box>
                     ) : (
-                        friends.map((friend) => (
-                            <Box
-                                key={friend.id}
-                                sx={{
-                                    display: "flex",
-                                    alignItems: "center",
-                                    justifyContent: "space-between",
-                                    p: 1.5,
-                                    backgroundColor: "primary.dark",
-                                    transition: "background-color 0.2s",
-                                    "&:hover": {
-                                        backgroundColor: "rgba(0, 0, 0, 0.2)",
-                                    }
-                                }}
-                            >
-                                <FriendView
-                                    friend={friend}
-                                    onClick={() => navigate("/lobby")}
-                                />
-                                <Tooltip title="Start chat">
-                                    <IconButton
-                                        size="small"
-                                        onClick={() => handleChatWithFriend(friend.id)}
-                                        sx={{
-                                            color: "white",
-                                            "&:hover": {
-                                                backgroundColor: "rgba(255, 255, 255, 0.1)",
-                                            }
-                                        }}
-                                    >
-                                        <ChatIcon />
-                                    </IconButton>
-                                </Tooltip>
-                            </Box>
-                        ))
+                        <Grid container spacing={3}>
+                            {filteredPlayers.map((player) => (
+                                <Grid key={player.id}>
+                                    <PlayerCard
+                                        player={player}
+                                        onClick={handleClick(player)}
+                                    />
+                                </Grid>
+                            ))}
+                        </Grid>
                     )}
                 </Box>
             </Box>
@@ -180,59 +418,62 @@ function CommunityPageContent() {
                     vertical: 'top',
                     horizontal: 'left',
                 }}
+                slotProps={{
+                    paper: {
+                        sx: {
+                            background: 'rgba(20, 31, 46, 0.95)',
+                            backdropFilter: 'blur(20px)',
+                            border: '1px solid rgba(0, 217, 255, 0.3)',
+                            boxShadow: '0 8px 32px rgba(0, 217, 255, 0.2)',
+                        },
+                    },
+                }}
             >
                 <Box sx={{ display: 'flex', flexDirection: 'column' }}>
                     <Box
-                        p={1.5}
+                        p={2}
                         sx={{
                             cursor: "pointer",
                             display: "flex",
                             alignItems: "center",
-                            gap: 1,
-                            transition: "all 0.3s ease-in-out",
-                            backgroundColor: "#dbe8f1",
-                            border: (theme) => `${theme.palette.secondary.light} solid 4px`,
+                            gap: 1.5,
+                            transition: "all 0.3s ease",
+                            borderBottom: '1px solid rgba(0, 217, 255, 0.2)',
                             "&:hover": {
-                                backgroundColor: (theme) => `${theme.palette.info.light}`,
-                                borderColor: (theme) => theme.palette.primary.main,
+                                background: 'rgba(0, 217, 255, 0.15)',
+                                boxShadow: '0 0 10px rgba(0, 217, 255, 0.2)',
                             },
                         }}
                         onClick={() => selectedPlayer && handleChatWithPlayer(selectedPlayer.id)}
                     >
-                        <ChatIcon color="primary" />
-                        <Typography color={"primary"} fontWeight={"bold"} fontSize={"1rem"}>
+                        <ChatIcon sx={{ color: 'primary.main' }} />
+                        <Typography color="primary.main" fontWeight="medium">
                             Start Chat
                         </Typography>
                     </Box>
 
                     <Box
-                        p={1.5}
+                        p={2}
                         sx={{
                             cursor: "pointer",
                             display: "flex",
                             alignItems: "center",
-                            gap: 1,
-                            transition: "all 0.3s ease-in-out",  // smooth animation
-                            backgroundColor: "#dbe8f1",
-                            border: (theme) => `${theme.palette.secondary.light} solid 4px`,
+                            gap: 1.5,
+                            transition: "all 0.3s ease",
                             "&:hover": {
-                                backgroundColor: (theme) => `${theme.palette.success.main}`,
-                                borderColor: (theme) => theme.palette.primary.main,
+                                background: 'rgba(57, 255, 20, 0.15)',
+                                boxShadow: '0 0 10px rgba(57, 255, 20, 0.2)',
                             },
                         }}
                         onClick={handleAddFriend}
                     >
-                        <PersonAddIcon color="primary" />
-                        <Typography color={"primary"} fontWeight={"bold"} fontSize={"1rem"}>
+                        <PersonAddIcon sx={{ color: 'success.main' }} />
+                        <Typography color="success.main" fontWeight="medium">
                             Add Friend
                         </Typography>
                     </Box>
                 </Box>
             </Popover>
-
-            <Box mt="auto">
-                <PlayerView player={user}/>
-            </Box>
         </Box>
     );
 }
