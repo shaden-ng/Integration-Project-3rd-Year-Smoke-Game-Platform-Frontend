@@ -156,7 +156,16 @@ export function MenuBar() {
     const unreadChatsCount = 0;
     return (
         <>
-            <AppBar position="static">
+            <AppBar
+                position="static"
+                sx={{
+                    background: 'linear-gradient(90deg, rgba(0, 229, 255, 0.1) 0%, rgba(186, 104, 200, 0.1) 100%)',
+                    backdropFilter: 'blur(20px)',
+                    borderBottom: '1px solid',
+                    borderColor: 'primary.main',
+                    boxShadow: '0 4px 24px rgba(0, 229, 255, 0.15)',
+                }}
+            >
                 <Toolbar className="menu-bar__toolbar">
                     <Typography
                         variant="h4"

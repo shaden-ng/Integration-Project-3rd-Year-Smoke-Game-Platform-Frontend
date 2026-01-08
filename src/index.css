@@ -1,19 +1,83 @@
-@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Arapey&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Joan&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Newsreader&display=swap');
+/* Import modern gaming fonts */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
 
 :root {
-    margin: 0 auto;
-    color: white;
-    min-height: 100vh;
-    min-width: 100vw;
-    background-color: #96aebb;
+  margin: 0 auto;
+  color: white;
+  min-height: 100vh;
+  min-width: 100vw;
+
+  /* CSS Custom Properties for theming */
+  --gradient-primary: linear-gradient(135deg, #00BCD4 0%, #7B1FA2 100%);
+  --gradient-secondary: linear-gradient(135deg, #FF6F00 0%, #FFB300 100%);
+  --glass-bg-light: rgba(255, 255, 255, 0.85);
+  --glass-bg-dark: rgba(26, 31, 46, 0.75);
+  --glow-primary: 0 0 30px rgba(0, 229, 255, 0.4);
+
+  /* Smooth scrolling */
+  scroll-behavior: smooth;
+
+  /* Background gradient for dark mode (gaming mode) */
+  background: linear-gradient(180deg, #0A0E1A 0%, #1A1F2E 100%);
 }
 
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  font-family: 'Inter', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Global animation classes */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes glow {
+  from {
+    box-shadow: 0 0 10px rgba(0, 229, 255, 0.2);
+  }
+  to {
+    box-shadow: 0 0 30px rgba(0, 229, 255, 0.6);
+  }
+}
+
+/* Glass-morphism utility class */
+.glass-morphism {
+  background: var(--glass-bg-dark);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Custom scrollbar for dark theme */
+::-webkit-scrollbar {
+  width: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1A1F2E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #00BCD4 0%, #7B1FA2 100%);
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #00E5FF 0%, #BA68C8 100%);
 }

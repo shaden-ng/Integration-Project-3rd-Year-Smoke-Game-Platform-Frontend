@@ -172,8 +172,11 @@ export function NotificationPanel({
                                                                     onAcceptFriendRequest(notification.id)
                                                                 }
                                                                 sx={{
-                                                                    color: '#00d9ff',
-                                                                    '&:hover': { background: 'rgba(0, 217, 255, 0.2)' },
+                                                                    color: 'primary.light',
+                                                                    '&:hover': {
+                                                                        background: 'primary.main',
+                                                                        opacity: 0.2,
+                                                                    },
                                                                 }}
                                                             >
                                                                 <CheckIcon fontSize="small" />
@@ -184,8 +187,11 @@ export function NotificationPanel({
                                                                     onRejectFriendRequest(notification.id)
                                                                 }
                                                                 sx={{
-                                                                    color: '#ff6b6b',
-                                                                    '&:hover': { background: 'rgba(255, 107, 107, 0.2)' },
+                                                                    color: 'error.main',
+                                                                    '&:hover': {
+                                                                        background: 'error.main',
+                                                                        opacity: 0.2,
+                                                                    },
                                                                 }}
                                                             >
                                                                 <DeleteIcon fontSize="small" />
@@ -199,8 +205,11 @@ export function NotificationPanel({
                                                                     onMarkAsRead(notification.id)
                                                                 }
                                                                 sx={{
-                                                                    color: '#00d9ff',
-                                                                    '&:hover': { background: 'rgba(0, 217, 255, 0.2)' },
+                                                                    color: 'primary.light',
+                                                                    '&:hover': {
+                                                                        background: 'primary.main',
+                                                                        opacity: 0.2,
+                                                                    },
                                                                 }}
                                                             >
                                                                 <CheckIcon fontSize="small" />
@@ -209,8 +218,11 @@ export function NotificationPanel({
                                                                 size="small"
                                                                 onClick={() => onDelete(notification.id)}
                                                                 sx={{
-                                                                    color: '#ff6b6b',
-                                                                    '&:hover': { background: 'rgba(255, 107, 107, 0.2)' },
+                                                                    color: 'error.main',
+                                                                    '&:hover': {
+                                                                        background: 'error.main',
+                                                                        opacity: 0.2,
+                                                                    },
                                                                 }}
                                                             >
                                                                 <DeleteIcon fontSize="small" />

@@ -1,12 +1,15 @@
 @keyframes pulse {
   0% {
     transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.4));
   }
   50% {
     transform: scale(1.1);
+    filter: drop-shadow(0 0 12px rgba(0, 229, 255, 0.8));
   }
   100% {
     transform: scale(1);
+    filter: drop-shadow(0 0 4px rgba(0, 229, 255, 0.4));
   }
 }
 
@@ -68,13 +71,16 @@
     display: block;
     border-bottom: 2px solid transparent;
     border-radius: 4px;
+    transition: all 0.3s ease;
 
     &--active {
-      border-bottom: 2px solid white;
+      border-bottom: 2px solid #00E5FF;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15) 0%, rgba(186, 104, 200, 0.15) 100%);
     }
 
     &:hover {
       background-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
     }
   }
 

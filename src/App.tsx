@@ -64,7 +64,6 @@ function AppContent() {
                     <MenuBar/>
                 </Box>
             )}
-            <Box mt={8}>
                 <Routes>
                     <Route path="/login" element={<LoginPage/>}/>
                     <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
@@ -85,7 +84,6 @@ function AppContent() {
                     <Route path="/success" element={<RouteGuard><ConfirmationPage></ConfirmationPage></RouteGuard>}/>
                     <Route path="/cancelled" element={<RouteGuard><CancelPage></CancelPage></RouteGuard>}/>
                 </Routes>
-            </Box>
         </div>
     );
 }

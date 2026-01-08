@@ -83,7 +83,7 @@ function CommunityPageContent() {
                 <Box marginX={8} marginTop={5} width={"100%"} sx={{
                     border: (theme) => `${theme.palette.secondary.light} solid 3px`,
                 }}>
-                    <Typography variant={"h2"} px={6} pt={6}>Community</Typography>
+                    <Typography variant={"h5"} fontSize={54} px={6} pt={3} mb={1}>Community</Typography>
                     <Box px={6}>
                         <Typography variant={"h6"}>Add Friends</Typography>
                     </Box>

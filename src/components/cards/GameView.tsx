@@ -14,15 +14,19 @@ export function GameView({game, onClick}: GameProps) {
             sx={{
                 maxWidth: 400,
                 minWidth: 300,
-            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2)",
-            borderRadius: 2,
-            transition: "transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out",
-            "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
-                cursor: "pointer",
-            },
-        }}>
+                borderRadius: 3,
+                border: '1px solid',
+                borderColor: 'divider',
+                background: 'background.paper',
+                boxShadow: 2,
+                transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease',
+                "&:hover": {
+                    transform: "translateY(-8px)",
+                    boxShadow: '0 12px 32px rgba(0, 229, 255, 0.25), 0 0 30px rgba(0, 229, 255, 0.15)',
+                    borderColor: 'primary.main',
+                    cursor: "pointer",
+                },
+            }}>
             <CardMedia
                 component="img"
                 height="140"

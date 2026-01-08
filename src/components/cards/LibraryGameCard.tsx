@@ -84,13 +84,17 @@ export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverC
                     height: 380,
                     cursor: "pointer",
                     position: "relative",
-                    transition: "transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out",
-                    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2)",
-                    borderRadius: 2,
+                    borderRadius: 3,
                     overflow: "hidden",
+                    background: 'background.paper',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease',
+                    boxShadow: 2,
                     "&:hover": {
-                        transform: "scale(1.05)",
-                        boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
+                        transform: "scale(1.05) translateY(-8px)",
+                        boxShadow: '0 16px 48px rgba(0, 229, 255, 0.3), 0 0 40px rgba(0, 229, 255, 0.2)',
+                        borderColor: 'primary.main',
                     },
                 }}
                 onClick={onClick}
@@ -104,6 +108,11 @@ export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverC
                     image={item.mainImage}
                     alt={item.gameName}
                     sx={{ objectFit: "cover" }}
+                    onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.onerror = null;
+                        target.src = "https://static.vecteezy.com/system/resources/previews/022/059/000/non_2x/no-image-available-icon-vector.jpg";
+                    }}
                 />
 
                 <IconButton
@@ -121,7 +130,7 @@ export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverC
                     }}
                 >
                     {item.isFavourite ? (
-                        <FavoriteIcon sx={{ color: "#ff4444" }} />
+                        <FavoriteIcon sx={{ color: "error.main" }} />
                     ) : (
                         <FavoriteBorderIcon sx={{ color: "white" }} />
                     )}
