@@ -38,7 +38,7 @@ export function AchievementToast({
                             ) : (
                                 <EmojiEventsIcon
                                     className="achievement-toast__icon-default"
-                                    sx={{ fontSize: 48, color: 'warning.main' }}
+                                    sx={{ fontSize: 48, color: '#39ff14', filter: 'drop-shadow(0 0 8px rgba(57, 255, 20, 0.8))' }}
                                 />
                             )}
                         </Box>
@@ -47,7 +47,7 @@ export function AchievementToast({
                             <Typography
                                 variant="subtitle2"
                                 className="achievement-toast__label"
-                                sx={{ color: 'warning.main' }}
+                                sx={{ color: '#39ff14', textShadow: '0 0 10px rgba(57, 255, 20, 0.6)' }}
                             >
                                 ACHIEVEMENT UNLOCKED
                             </Typography>
@@ -69,7 +69,7 @@ export function AchievementToast({
                                 <Typography
                                     variant="caption"
                                     className="achievement-toast__points"
-                                    sx={{ color: 'warning.main', fontWeight: 600 }}
+                                    sx={{ color: '#39ff14', fontWeight: 600, textShadow: '0 0 5px rgba(57, 255, 20, 0.5)' }}
                                 >
                                     +{pointsReward} points
                                 </Typography>

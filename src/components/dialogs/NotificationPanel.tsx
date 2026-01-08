@@ -101,7 +101,8 @@ export function NotificationPanel({
             sx={{
                 '& .MuiDrawer-paper': {
                     width: {xs: '100%', sm: 420},
-                    bgcolor: '#96aebb',
+                    background: 'linear-gradient(to bottom, #0a0a0f 0%, #14141f 100%)',
+                    borderLeft: '1px solid rgba(0, 217, 255, 0.2)',
                 },
             }}
         >
@@ -112,14 +113,23 @@ export function NotificationPanel({
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        borderBottom: 1,
-                        borderColor: 'divider',
+                        borderBottom: '1px solid rgba(0, 217, 255, 0.2)',
                     }}
                 >
-                    <Typography variant="h6" fontWeight={600}>
+                    <Typography variant="h6" fontWeight={600} sx={{ color: '#e0e0ff' }}>
                         Notifications
                     </Typography>
-                    <IconButton onClick={onClose} size="small">
+                    <IconButton
+                        onClick={onClose}
+                        size="small"
+                        sx={{
+                            color: '#00d9ff',
+                            '&:hover': {
+                                bgcolor: 'rgba(0, 217, 255, 0.1)',
+                                boxShadow: '0 0 10px rgba(0, 217, 255, 0.3)',
+                            },
+                        }}
+                    >
                         <CloseIcon/>
                     </IconButton>
                 </Box>
@@ -158,10 +168,12 @@ export function NotificationPanel({
                                             <ListItem
                                                 key={notification.id}
                                                 sx={{
-                                                    bgcolor: '#266480',
+                                                    bgcolor: 'rgba(0, 217, 255, 0.08)',
+                                                    border: '1px solid rgba(0, 217, 255, 0.3)',
                                                     borderRadius: 2,
                                                     mb: 1,
                                                     alignItems: 'flex-start',
+                                                    boxShadow: '0 0 15px rgba(0, 217, 255, 0.15)',
                                                 }}
                                                 secondaryAction={
                                                     isFriendRequest(notification.type) ? (
@@ -225,7 +237,14 @@ export function NotificationPanel({
                                                             width: 40,
                                                             height: 40,
                                                             borderRadius: '50%',
-                                                            color: getNotificationColor(notification.type)
+                                                            bgcolor: '#14141f',
+                                                            border: `2px solid ${notification.type === 'NEW_ACHIEVEMENT' ? '#ffea00' : notification.type === 'FRIEND_REQUEST_SENT' || notification.type === 'FRIEND_REQUEST_ACCEPTED' ? '#39ff14' : '#00d9ff'}`,
+                                                            color: notification.type === 'NEW_ACHIEVEMENT' ? '#ffea00' : notification.type === 'FRIEND_REQUEST_SENT' || notification.type === 'FRIEND_REQUEST_ACCEPTED' ? '#39ff14' : '#00d9ff',
+                                                            boxShadow: notification.type === 'NEW_ACHIEVEMENT'
+                                                                ? '0 0 15px rgba(255, 234, 0, 0.4)'
+                                                                : notification.type === 'FRIEND_REQUEST_SENT' || notification.type === 'FRIEND_REQUEST_ACCEPTED'
+                                                                    ? '0 0 15px rgba(57, 255, 20, 0.4)'
+                                                                    : '0 0 15px rgba(0, 217, 255, 0.4)',
                                                         }}
                                                     >{getNotificationIcon(notification.type)}</Avatar>
                                                 </Box>
@@ -273,11 +292,12 @@ export function NotificationPanel({
                                             <ListItem
                                                 key={notification.id}
                                                 sx={{
+                                                    bgcolor: 'rgba(20, 20, 31, 0.5)',
+                                                    border: '1px solid rgba(0, 217, 255, 0.1)',
                                                     borderRadius: 2,
                                                     mb: 1,
-                                                    opacity: 0.6,
+                                                    opacity: 0.7,
                                                     alignItems: 'flex-start',
-                                                    backgroundColor: '#266480'
                                                 }}
                                                 secondaryAction={
                                                     <IconButton
@@ -297,7 +317,9 @@ export function NotificationPanel({
                                                             width: 40,
                                                             height: 40,
                                                             borderRadius: '50%',
-                                                            color: "#8c3e00"
+                                                            bgcolor: '#14141f',
+                                                            border: '1px solid rgba(156, 163, 175, 0.3)',
+                                                            color: '#9ca3af',
                                                         }}
                                                     >{getNotificationIcon(notification.type)} </Avatar>
                                                 </Box>

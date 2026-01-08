@@ -16,14 +16,16 @@ export function PlayerCard({ player, onClick}: PlayerProps) {
                 pr: 6,
                 pl: 3,
                 py: 1.5,
-                backgroundColor: "background.default",
-                border: (theme) => `${theme.palette.secondary.light} dashed 4px`,
+                clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))',
+                background: 'linear-gradient(135deg, #14141f 0%, #1a1a2e 100%)',
+                border: '2px solid rgba(0, 217, 255, 0.4)',
                 marginTop: 2,
                 cursor: "pointer",
+                transition: "all 0.3s ease-in-out",
                 "&:hover": {
                     transform: "scale(1.03)",
-                    boxShadow: 6,
-                    border: (theme) => `${theme.palette.secondary.light} dashed 4px`,
+                    border: '2px solid #00d9ff',
+                    boxShadow: "0 0 20px rgba(0, 217, 255, 0.4), 0 4px 20px rgba(0, 0, 0, 0.6)",
                 },
             }}
             onClick={onClick}
@@ -35,8 +37,8 @@ export function PlayerCard({ player, onClick}: PlayerProps) {
                         cursor: "pointer",
                         width: 50,
                         height: 50,
-                        boxShadow: 3,
-                        border: (theme) => `${theme.palette.secondary.light} solid 3px`,
+                        boxShadow: "0 0 15px rgba(0, 217, 255, 0.3)",
+                        border: '2px solid #00d9ff',
                     }}
                 />
 

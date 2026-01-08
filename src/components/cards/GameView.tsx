@@ -14,15 +14,19 @@ export function GameView({game, onClick}: GameProps) {
             sx={{
                 maxWidth: 400,
                 minWidth: 300,
-            boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2)",
-            borderRadius: 2,
-            transition: "transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out",
-            "&:hover": {
-                transform: "translateY(-4px)",
-                boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
-                cursor: "pointer",
-            },
-        }}>
+                clipPath: 'polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 20px))',
+                background: 'linear-gradient(135deg, #14141f 0%, #1a1a2e 100%)',
+                border: '1px solid rgba(0, 217, 255, 0.3)',
+                boxShadow: "0 4px 20px rgba(0, 0, 0, 0.6)",
+                borderRadius: 0,
+                transition: "all 0.3s ease-in-out",
+                "&:hover": {
+                    transform: "translateY(-8px)",
+                    border: '1px solid #00d9ff',
+                    boxShadow: "0 8px 40px rgba(0, 217, 255, 0.4), 0 0 20px rgba(0, 217, 255, 0.3)",
+                    cursor: "pointer",
+                },
+            }}>
             <CardMedia
                 component="img"
                 height="140"
@@ -36,7 +40,19 @@ export function GameView({game, onClick}: GameProps) {
                     <Typography variant="body2" >
                         {game.description}
                     </Typography>
-                    <Typography gutterBottom variant="h6" fontWeight={"bolder"} style={{textAlign: "end", paddingLeft: "9rem", }}>
+                    <Typography
+                        gutterBottom
+                        variant="h6"
+                        fontWeight={"bolder"}
+                        sx={{
+                            textAlign: "end",
+                            paddingLeft: "9rem",
+                            color: game.price === 0 ? '#39ff14' : '#00d9ff',
+                            textShadow: game.price === 0
+                                ? '0 0 10px rgba(57, 255, 20, 0.5)'
+                                : '0 0 10px rgba(0, 217, 255, 0.5)',
+                        }}
+                    >
                         {game.price === 0 ? "Free" : `€${game.price}`}
                     </Typography>
                 </CardContent>

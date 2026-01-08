@@ -28,12 +28,21 @@ export function AchievementCard({
             sx={{
                 width: 300,
                 height: 180,
-                opacity: isUnlocked ? 1 : 0.6,
-                transition: 'transform 0.2s, box-shadow 0.2s',
+                opacity: isUnlocked ? 1 : 0.7,
+                clipPath: 'polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px))',
+                background: 'linear-gradient(135deg, #14141f 0%, #1a1a2e 100%)',
+                border: isUnlocked ? '1px solid rgba(57, 255, 20, 0.5)' : '1px solid rgba(0, 217, 255, 0.2)',
+                boxShadow: isUnlocked
+                    ? "0 4px 20px rgba(57, 255, 20, 0.2)"
+                    : "0 4px 20px rgba(0, 0, 0, 0.5)",
+                transition: 'all 0.3s ease-in-out',
                 position: 'relative',
                 '&:hover': {
                     transform: 'translateY(-4px)',
-                    boxShadow: 6,
+                    border: isUnlocked ? '1px solid #39ff14' : '1px solid rgba(0, 217, 255, 0.4)',
+                    boxShadow: isUnlocked
+                        ? "0 6px 30px rgba(57, 255, 20, 0.4), 0 0 15px rgba(57, 255, 20, 0.3)"
+                        : "0 6px 30px rgba(0, 0, 0, 0.7), 0 0 15px rgba(0, 217, 255, 0.2)",
                 },
             }}
         >
@@ -44,7 +53,11 @@ export function AchievementCard({
                             width: 60,
                             height: 60,
                             borderRadius: '50%',
-                            bgcolor: isUnlocked ? 'warning.main' : 'grey.400',
+                            bgcolor: isUnlocked ? '#1a1a2e' : 'rgba(75, 85, 99, 0.5)',
+                            border: isUnlocked ? '2px solid #39ff14' : '2px solid rgba(156, 163, 175, 0.5)',
+                            boxShadow: isUnlocked
+                                ? "0 0 20px rgba(57, 255, 20, 0.5), inset 0 0 15px rgba(57, 255, 20, 0.2)"
+                                : "0 0 10px rgba(0, 0, 0, 0.5)",
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
@@ -63,9 +76,9 @@ export function AchievementCard({
                                 }}
                             />
                         ) : isUnlocked ? (
-                            <EmojiEventsIcon sx={{ fontSize: 40, color: 'white' }} />
+                            <EmojiEventsIcon sx={{ fontSize: 40, color: '#39ff14', filter: "drop-shadow(0 0 5px rgba(57, 255, 20, 0.8))" }} />
                         ) : (
-                            <LockIcon sx={{ fontSize: 40, color: 'white' }} />
+                            <LockIcon sx={{ fontSize: 40, color: '#9ca3af' }} />
                         )}
                     </Box>
                     <Box flex={1}>

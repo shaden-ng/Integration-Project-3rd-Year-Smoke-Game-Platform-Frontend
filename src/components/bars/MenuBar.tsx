@@ -225,7 +225,7 @@ export function MenuBar() {
                                     className="menu-bar__nav-button"
                                     sx={{
                                         "&.active": {
-                                            borderBottom: "2px solid white",
+                                            borderBottom: "2px solid #00d9ff",
                                         },
                                     }}
                                 >
@@ -266,7 +266,7 @@ export function MenuBar() {
                                         color="inherit"
                                         onClick={() => navigate('/achievements')}
                                     >
-                                        <EmojiEventsIcon sx={{ color: 'warning.main' }} />
+                                        <EmojiEventsIcon sx={{ color: '#ffea00' }} />
                                     </IconButton>
                                 </Tooltip>
 

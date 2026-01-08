@@ -84,13 +84,30 @@ export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverC
                     height: 380,
                     cursor: "pointer",
                     position: "relative",
-                    transition: "transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out",
-                    boxShadow: "0 4px 8px rgba(0, 0, 0, 0.3), 0 2px 4px rgba(0, 0, 0, 0.2)",
-                    borderRadius: 2,
+                    clipPath: 'polygon(0 0, calc(100% - 15px) 0, 100% 15px, 100% 100%, 15px 100%, 0 calc(100% - 15px))',
+                    background: 'linear-gradient(135deg, #14141f 0%, #1a1a2e 100%)',
+                    border: item.isFavourite ? '2px solid #ff006e' : '1px solid rgba(0, 217, 255, 0.3)',
+                    boxShadow: item.isFavourite
+                        ? "0 4px 20px rgba(255, 0, 110, 0.3)"
+                        : "0 4px 20px rgba(0, 0, 0, 0.6)",
+                    borderRadius: 0,
                     overflow: "hidden",
+                    transition: "all 0.3s ease-in-out",
+                    animation: item.isFavourite ? 'borderPulse 2s ease-in-out infinite' : 'none',
+                    "@keyframes borderPulse": {
+                        "0%, 100%": {
+                            borderColor: '#ff006e',
+                            boxShadow: "0 4px 20px rgba(255, 0, 110, 0.3)",
+                        },
+                        "50%": {
+                            borderColor: '#ff006e',
+                            boxShadow: "0 4px 30px rgba(255, 0, 110, 0.6), 0 0 20px rgba(255, 0, 110, 0.4)",
+                        },
+                    },
                     "&:hover": {
                         transform: "scale(1.05)",
-                        boxShadow: "0 12px 24px rgba(0, 0, 0, 0.5), 0 8px 16px rgba(0, 0, 0, 0.3)",
+                        border: '2px solid #00d9ff',
+                        boxShadow: "0 12px 40px rgba(0, 217, 255, 0.4), 0 0 20px rgba(0, 217, 255, 0.3)",
                     },
                 }}
                 onClick={onClick}
@@ -115,15 +132,21 @@ export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverC
                         position: "absolute",
                         top: 8,
                         right: 8,
-                        bgcolor: "rgba(0, 0, 0, 0.7)",
-                        "&:hover": { bgcolor: "rgba(0, 0, 0, 0.9)" },
+                        bgcolor: "rgba(10, 10, 15, 0.8)",
+                        border: item.isFavourite ? '1px solid #ff006e' : '1px solid rgba(0, 217, 255, 0.3)',
+                        "&:hover": {
+                            bgcolor: "rgba(10, 10, 15, 0.95)",
+                            boxShadow: item.isFavourite
+                                ? "0 0 15px rgba(255, 0, 110, 0.6)"
+                                : "0 0 15px rgba(0, 217, 255, 0.6)",
+                        },
                         zIndex: 2,
                     }}
                 >
                     {item.isFavourite ? (
-                        <FavoriteIcon sx={{ color: "error.main" }} />
+                        <FavoriteIcon sx={{ color: "#ff006e", filter: "drop-shadow(0 0 5px rgba(255, 0, 110, 0.8))" }} />
                     ) : (
-                        <FavoriteBorderIcon sx={{ color: "white" }} />
+                        <FavoriteBorderIcon sx={{ color: "#00d9ff" }} />
                     )}
                 </IconButton>
 
@@ -133,16 +156,17 @@ export function LibraryGameCard({ item, isPopoverOpen, onPopoverOpen, onPopoverC
                         bottom: 0,
                         left: 0,
                         right: 0,
-                        background: "linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.7) 70%, transparent 100%)",
+                        background: "linear-gradient(to top, rgba(10, 10, 15, 0.95) 0%, rgba(10, 10, 15, 0.8) 60%, transparent 100%)",
                         padding: 2,
                         opacity: 1,
                         transition: "opacity 0.3s",
+                        borderTop: "1px solid rgba(0, 217, 255, 0.2)",
                     }}
                 >
-                    <Typography variant="h6" fontWeight="bold" color="white">
+                    <Typography variant="h6" fontWeight="bold" sx={{ color: "#e0e0ff" }}>
                         {item.gameName}
                     </Typography>
-                    <Typography variant="body2" color="rgba(255,255,255,0.8)">
+                    <Typography variant="body2" sx={{ color: "#9ca3af" }}>
                         Click for details
                     </Typography>
                 </Box>
