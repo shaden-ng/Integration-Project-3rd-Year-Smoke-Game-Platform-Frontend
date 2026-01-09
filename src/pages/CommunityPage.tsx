@@ -1,6 +1,6 @@
 import {Suspense, useState, useMemo} from "react";
 import {ErrorBoundary} from "react-error-boundary";
-import {Alert, Box, Divider, Popover, Skeleton, Typography, IconButton, Tooltip, Paper, TextField, Grid, List, ListItem, ListItemAvatar, Avatar, ListItemText, Badge} from "@mui/material";
+import {Alert, Box, Divider, Popover, Skeleton, Typography, IconButton, Tooltip, Paper, TextField, Grid, List, ListItem, ListItemAvatar, Avatar, ListItemText, Badge, InputAdornment} from "@mui/material";
 import {useNavigate} from "react-router";
 import {useSecurity} from "../hooks/useSecurity.ts";
 import {usePlayerFromUser, usePlayersExcept} from "../hooks/usePlayers.ts";
@@ -12,6 +12,7 @@ import PersonAddIcon from '@mui/icons-material/PersonAdd';
 import PeopleIcon from '@mui/icons-material/People';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import SearchIcon from '@mui/icons-material/Search';
+import {useToast} from "../context/ToastContext.tsx";
 
 export function CommunityPage() {
     return (
@@ -39,6 +40,7 @@ function CommunityPageContent() {
     const [searchQuery, setSearchQuery] = useState("");
     const open = Boolean(anchorEl);
     const {newFriendRequest} = useAddFriend();
+    const {showToast} = useToast();
 
     const handleClick = (player: User) => (event: React.MouseEvent<HTMLElement>) => {
         setSelectedPlayer(player);
@@ -52,12 +54,14 @@ function CommunityPageContent() {
     const handleAddFriend = () => {
         if (selectedPlayer) {
             newFriendRequest(selectedPlayer.id);
+            showToast(`Friend request sent to ${selectedPlayer.userName}!`, "success");
             handleClose();
         }
     };
 
     const handleChatWithPlayer = (playerId: string) => {
         navigate(`/chat/${playerId}`);
+        showToast("Opening chat...", "info", 2000);
         handleClose();
     };
 
@@ -109,6 +113,7 @@ function CommunityPageContent() {
                         border: '1px solid rgba(0, 217, 255, 0.2)',
                         boxShadow: '0 0 20px rgba(0, 217, 255, 0.1)',
                         transition: 'all 0.3s ease',
+                        animation: 'fadeInScale 0.6s ease-out',
                         '&:hover': {
                             boxShadow: '0 0 30px rgba(0, 217, 255, 0.2)',
                             border: '1px solid rgba(0, 217, 255, 0.4)',
@@ -135,6 +140,7 @@ function CommunityPageContent() {
                         border: '1px solid rgba(57, 255, 20, 0.2)',
                         boxShadow: '0 0 20px rgba(57, 255, 20, 0.1)',
                         transition: 'all 0.3s ease',
+                        animation: 'fadeInScale 0.6s ease-out 0.1s backwards',
                         '&:hover': {
                             boxShadow: '0 0 30px rgba(57, 255, 20, 0.2)',
                             border: '1px solid rgba(57, 255, 20, 0.4)',
@@ -169,6 +175,7 @@ function CommunityPageContent() {
                         border: '1px solid rgba(168, 85, 247, 0.2)',
                         boxShadow: '0 0 20px rgba(168, 85, 247, 0.1)',
                         transition: 'all 0.3s ease',
+                        animation: 'fadeInScale 0.6s ease-out 0.2s backwards',
                         '&:hover': {
                             boxShadow: '0 0 30px rgba(168, 85, 247, 0.2)',
                             border: '1px solid rgba(168, 85, 247, 0.4)',

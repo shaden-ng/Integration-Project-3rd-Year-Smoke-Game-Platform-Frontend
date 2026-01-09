@@ -25,9 +25,13 @@ import {CancelPage} from "./pages/basket/CancelPage.tsx";
 import {MyAchievementsPage} from "./pages/MyAchievementsPage.tsx";
 import {AchievementToastProvider} from "./context/AchievementToastContext.tsx";
 import {AchievementToastMonitor} from "./components/AchievementToastMonitor.tsx";
+import {ToastProvider} from "./context/ToastContext.tsx";
+import {ToastContainer} from "./components/toast/ToastContainer.tsx";
 import {CommunityPage} from "./pages/CommunityPage.tsx";
 import {PlayerDashboardPage} from "./pages/PlayerDashboardPage.tsx";
 import {DirectMessagePage} from "./pages/DirectMessagePage.tsx";
+import {AnimatedBackground} from "./components/background/AnimatedBackground.tsx";
+import {PageTransition} from "./components/transitions/PageTransition.tsx";
 
 const queryClient = new QueryClient()
 const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -37,13 +41,15 @@ function App() {
     return (
         <QueryClientProvider client={queryClient}>
             <SecurityContextProvider>
-                <AchievementToastProvider>
-                    <BrowserRouter>
-                        <ThemeProvider theme={theme}>
-                            <AppContent/>
-                        </ThemeProvider>
-                    </BrowserRouter>
-                </AchievementToastProvider>
+                <ToastProvider>
+                    <AchievementToastProvider>
+                        <BrowserRouter>
+                            <ThemeProvider theme={theme}>
+                                <AppContent/>
+                            </ThemeProvider>
+                        </BrowserRouter>
+                    </AchievementToastProvider>
+                </ToastProvider>
             </SecurityContextProvider>
         </QueryClientProvider>
     );
@@ -58,7 +64,9 @@ function AppContent() {
 
     return (
         <div>
+            <AnimatedBackground />
             <AchievementToastMonitor />
+            <ToastContainer />
             {showNavbar && (
                 <Box sx={{position: 'fixed', top: 0, left: 0, width: '100%', zIndex: 1300}}>
                     <MenuBar/>
@@ -66,24 +74,22 @@ function AppContent() {
             )}
             <Box mt={8}>
                 <Routes>
-                    <Route path="/login" element={<LoginPage/>}/>
-                    <Route path="/store" element={<RouteGuard><StorePage/></RouteGuard>}/>
-                    <Route path="/achievements" element={<RouteGuard><MyAchievementsPage/></RouteGuard>}/>
-                    <Route path="/library" element={<RouteGuard><LibraryPage/></RouteGuard>}/>
-                    <Route path="/dashboard" element={<RouteGuard><PlayerDashboardPage/></RouteGuard>}/>
-                    <Route path="/community" element={<RouteGuard>
-                        <div><CommunityPage/></div>
-                    </RouteGuard>}/>
-                    <Route path="/lobby" element={<RouteGuard><LobbyPage/></RouteGuard>}/>
-                    <Route path="/lobby/:lobbyId" element={<RouteGuard><LobbyDetailPage/></RouteGuard>}/>
-                    <Route path="/match/:lobbyId" element={<RouteGuard><MatchPage/></RouteGuard>}/>
-                    <Route path="/chat/:userId" element={<DirectMessagePage />} />
+                    <Route path="/login" element={<PageTransition><LoginPage/></PageTransition>}/>
+                    <Route path="/store" element={<RouteGuard><PageTransition><StorePage/></PageTransition></RouteGuard>}/>
+                    <Route path="/achievements" element={<RouteGuard><PageTransition><MyAchievementsPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/library" element={<RouteGuard><PageTransition><LibraryPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/dashboard" element={<RouteGuard><PageTransition><PlayerDashboardPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/community" element={<RouteGuard><PageTransition><CommunityPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/lobby" element={<RouteGuard><PageTransition><LobbyPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/lobby/:lobbyId" element={<RouteGuard><PageTransition><LobbyDetailPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/match/:lobbyId" element={<RouteGuard><PageTransition><MatchPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/chat/:userId" element={<PageTransition><DirectMessagePage /></PageTransition>} />
                     <Route path="/" element={<Navigate to={isLoggedIn ? "/store" : "/login"}/>}/>
-                    <Route path="*" element={<ErrorPage/>}/>
-                    <Route path="/store/game/:gameId" element={<RouteGuard><GameDetailPage/></RouteGuard>}/>
-                    <Route path="/basket" element={<RouteGuard><BasketPage></BasketPage></RouteGuard>}/>
-                    <Route path="/success" element={<RouteGuard><ConfirmationPage></ConfirmationPage></RouteGuard>}/>
-                    <Route path="/cancelled" element={<RouteGuard><CancelPage></CancelPage></RouteGuard>}/>
+                    <Route path="*" element={<PageTransition><ErrorPage/></PageTransition>}/>
+                    <Route path="/store/game/:gameId" element={<RouteGuard><PageTransition><GameDetailPage/></PageTransition></RouteGuard>}/>
+                    <Route path="/basket" element={<RouteGuard><PageTransition><BasketPage></BasketPage></PageTransition></RouteGuard>}/>
+                    <Route path="/success" element={<RouteGuard><PageTransition><ConfirmationPage></ConfirmationPage></PageTransition></RouteGuard>}/>
+                    <Route path="/cancelled" element={<RouteGuard><PageTransition><CancelPage></CancelPage></PageTransition></RouteGuard>}/>
                 </Routes>
             </Box>
         </div>

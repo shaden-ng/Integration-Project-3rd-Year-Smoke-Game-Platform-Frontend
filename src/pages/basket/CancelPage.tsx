@@ -1,12 +1,19 @@
 import { useNavigate } from "react-router";
 import { Box, Button, Typography } from "@mui/material";
+import { useEffect } from "react";
 import CancelIcon from '@mui/icons-material/Cancel';
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
 import StorefrontIcon from '@mui/icons-material/Storefront';
 import "./cancelpage.scss";
+import { useToast } from "../../context/ToastContext.tsx";
 
 export function CancelPage() {
     const navigate = useNavigate();
+    const { showToast } = useToast();
+
+    useEffect(() => {
+        showToast("Payment cancelled. No charges made.", "warning", 4000);
+    }, [showToast]);
 
     const handleBackToBasket = () => {
         navigate('/basket');
